@@ -1,0 +1,47 @@
+{
+  "jmdict": {
+    "file": "jmdict-examples-eng-3.6.2+20261208010459.json.tgz",
+    "bytes": 14420077,
+    "sha256": "7c4b429dbfda6f48c7761657eed3bf98bb699c03372c9a6aa853cff72ce32823"
+  },
+  "kanjidic": {
+    "file": "kanjidic2-en-3.6.2+20261208010459.json.tgz",
+    "bytes": 1253440,
+    "sha256": "0dfb24d708c9550ae8433a7088ccafeced0a0af740f4eebd444da6e0a48e7bd0"
+  },
+  "kanjiLevels": {
+    "file": "kanji-data.json",
+    "bytes": 5508152,
+    "sha256": "561b72ea9df703c58fae0c68585812e172aaa7611d2fcee6719d55fd2dfd4fa4"
+  },
+  "vocab5": {
+    "file": "vocab-n5.csv",
+    "bytes": 24010,
+    "sha256": "07dc6f197b51cc076c65c3c9f23218d10c2b67f76545f5c1c4d9e3750495533a"
+  },
+  "vocab4": {
+    "file": "vocab-n4.csv",
+    "bytes": 24772,
+    "sha256": "a14dcc7fdc02259b22331a486c6ff66df74c16472c8aeb5a0ebe7e5fa8ee8eb4"
+  },
+  "vocab3": {
+    "file": "vocab-n3.csv",
+    "bytes": 88623,
+    "sha256": "bd4d68c59cfee861351e1bdf9d99818e434392201eabbed4d3657225fe53a3ac"
+  },
+  "vocab2": {
+    "file": "vocab-n2.csv",
+    "bytes": 95356,
+    "sha256": "42a4413326e857d701dc9659b2711637ab612304a339fe0d09f4f0f042d3a214"
+  },
+  "vocab1": {
+    "file": "vocab-n1.csv",
+    "bytes": 199103,
+    "sha256": "7a58f0584e9ec2b0299ccb9b109f3bd03e08b90d129a714307c0a1cb72f07b32"
+  },
+  "wordfreq": {
+    "file": "wordfreq-large_ja.msgpack.gz",
+    "bytes": 1217884,
+    "sha256": "e6ab743b939c1802fc03791f1d58dee2861e822ceecdcdee3f0e05b863ef26d8"
+  }
+}

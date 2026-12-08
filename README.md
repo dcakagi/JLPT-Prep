@@ -22,7 +22,7 @@ Other commands:
 | Command | What it does |
 |---|---|
 | `npm run check` | Typecheck, unit tests and production build (what CI runs before deploying) |
-| `npm run data` | Rebuild the study data in `public/data` from its sources (run by hand, then commit) |
+| `npm run data` | Rebuild the study data in `data/built` from its sources (run by hand, then commit) |
 | `npm run e2e` | End-to-end check against `npm run preview` (needs Playwright) |
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`. In the repository settings, Pages
@@ -30,5 +30,5 @@ must have its source set to "GitHub Actions".
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Study data under `public/data`: CC BY-SA 4.0, derived from the sources credited in
+Code: MIT (see `LICENSE`). Study data under `data/built`: CC BY-SA 4.0, derived from the sources credited in
 `DATA-LICENSE.md` and on the app's About page.

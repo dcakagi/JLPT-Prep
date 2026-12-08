@@ -1,0 +1,35 @@
+{
+  "jmdict": {
+    "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261208010459/jmdict-examples-eng-3.6.2%2B20261208010459.json.tgz",
+    "file": "jmdict-examples-eng-3.6.2+20261208010459.json.tgz",
+    "name": "JMdict (with Tatoeba examples), via jmdict-simplified",
+    "home": "https://www.edrdg.org/jmdict/j_jmdict.html",
+    "licence": "CC BY-SA 4.0"
+  },
+  "kanjidic": {
+    "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261208010459/kanjidic2-en-3.6.2%2B20261208010459.json.tgz",
+    "file": "kanjidic2-en-3.6.2+20261208010459.json.tgz",
+    "name": "KANJIDIC2, via jmdict-simplified",
+    "home": "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project",
+    "licence": "CC BY-SA 4.0"
+  },
+  "kanjiLevels": {
+    "url": "https://raw.githubusercontent.com/davidluzgouveia/kanji-data/master/kanji.json",
+    "file": "kanji-data.json",
+    "name": "kanji-data (JLPT levels of kanji only)",
+    "home": "https://github.com/davidluzgouveia/kanji-data",
+    "licence": "MIT; levels derived from KANJIDIC and Jonathan Waller's lists"
+  },
+  "vocab5": { "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/main/original_data/n5.csv", "file": "vocab-n5.csv", "name": "yomitan-jlpt-vocab (Jonathan Waller's JLPT word lists with JMdict IDs)", "home": "https://github.com/stephenmk/yomitan-jlpt-vocab", "licence": "CC BY-SA 4.0; Waller's lists CC BY" },
+  "vocab4": { "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/main/original_data/n4.csv", "file": "vocab-n4.csv" },
+  "vocab3": { "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/main/original_data/n3.csv", "file": "vocab-n3.csv" },
+  "vocab2": { "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/main/original_data/n2.csv", "file": "vocab-n2.csv" },
+  "vocab1": { "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/main/original_data/n1.csv", "file": "vocab-n1.csv" },
+  "wordfreq": {
+    "url": "https://raw.githubusercontent.com/rspeer/wordfreq/master/wordfreq/data/large_ja.msgpack.gz",
+    "file": "wordfreq-large_ja.msgpack.gz",
+    "name": "wordfreq (Japanese word frequencies)",
+    "home": "https://github.com/rspeer/wordfreq",
+    "licence": "CC BY-SA 4.0 (data)"
+  }
+}
