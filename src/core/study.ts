@@ -55,13 +55,18 @@ export function review(st: Study, a: Ask, r: Result, now: number): number[] {
   return changed
 }
 
-/** Said outright by the learner, not found by a quiz: this item is known, or it is not. No guess is possible, so
- * the level learns from it as from a quiz that cannot be guessed. What is known gets a memory as long as the level
- * allows for what is surely known; what is not is ten minutes old, and so is asked soon. */
-export function mark(st: Study, i: number, known: boolean, now: number, rnd: number): number[] {
-  const k = st.deck.kind[i], two = !!st.deck.two[i], x = st.deck.x[i]
-  observe(st.places[k], x, known, 0)
-  st.fits[k] = fit(st.places[k])
+/** Said outright by the learner, not found by a quiz: this item is known, or it is not. What is known gets a memory
+ * as long as the level allows for what is surely known; what is not is ten minutes old, and so is asked soon.
+ * asked: the app had put the item before the learner (a kanji of a word it asked), so the level learns from it as
+ * from a quiz that cannot be guessed. What the learner looked up and marked is their own choice of items, not a
+ * sample of what they know: were a few hard items marked as known to raise the level, everything easier would be
+ * taken as known with them, and never asked. */
+export function mark(st: Study, i: number, known: boolean, now: number, rnd: number, asked = false): number[] {
+  const k = st.deck.kind[i], two = !!st.deck.two[i]
+  if (asked) {
+    observe(st.places[k], st.deck.x[i], known, 0)
+    st.fits[k] = fit(st.places[k])
+  }
   st.cards[i] = meet(now, two, known, known, known ? 1 : 0, 0, rnd)
   return [i]
 }

@@ -7,6 +7,19 @@ keys; progress stays in your browser and can be exported to a file.
 Heavily inspired by [kanly](https://github.com/stared/kanly) by Piotr Migdał, whose memory model, question queue and
 answer checking are adapted here (MIT).
 
+## What it does
+
+- **Learn**: an endless stream of questions with no due dates. Each is the one most worth asking now: something
+  about to be forgotten, or the most useful thing not yet met. What lies well below your level is taken as known.
+- Kanji and words are asked by choice among four while new, and by typing reading and meaning once known. Grammar
+  patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning.
+- Every card shows real example sentences (Tatoeba), with furigana over the kanji you have not learned; kanji
+  cards have stroke order and components. A bad example can be flagged, an item hidden, a note added.
+- **Browse** every item by kind, level and standing, search by kanji, kana, romaji or English, and mark what you
+  know. **Stats** shows the days' questions and where every kind and level stands.
+- Works offline once opened, and installs to a phone's home screen. Progress is exported to and imported from one
+  file (Settings), which is also how a phone and a computer are brought together.
+
 ## Run it
 
 ```bash

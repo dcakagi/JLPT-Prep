@@ -34,8 +34,12 @@ export type Day = { n: number; ok: number; fresh: number }
 export type Flags = Record<string, (number | string)[]>
 
 /** seed: fixes this learner's random choices; sinceNew: questions since the last new item; backup: when progress
- * was last exported. */
-export type Meta = { seed: number; created: number; sinceNew: number; backup?: number }
+ * was last exported; nudged: when the reminder to export it was last put off. */
+export type Meta = { seed: number; created: number; sinceNew: number; backup?: number; nudged?: number }
+
+/** A backup is worth a reminder once there are this many cards, none was made for this long, and the reminder was
+ * not put off more recently than that. */
+const WORTH_KEEPING = 30, BACKUP_EVERY = 14 * DAY, PUT_OFF_FOR = 7 * DAY
 
 /** The day of a moment, as the learner's calendar has it: 2026-12-08. */
 export function dayOf(now: number): string {
@@ -58,6 +62,8 @@ export class Session {
   /** Cards kept under names the data does not have (an item since removed): carried along, and into backups. */
   orphans = new Map<string, Card>()
   flags: Flags = {}
+  /** What the learner wrote on a card, by the item's name. */
+  notes: Record<string, string> = {}
   /** The names of the items the learner hid: never asked. Those the data has are marked in study.off. */
   hid = new Set<string>()
   /** Rises with every change, for whatever shows the session. */
@@ -92,6 +98,8 @@ export class Session {
     }
     const flags = kv.get('flags')
     if (flags && typeof flags === 'object') s.flags = flags as Flags
+    const notes = kv.get('notes')
+    if (notes && typeof notes === 'object') s.notes = notes as Record<string, string>
     const hid = kv.get('off')
     if (Array.isArray(hid)) s.hid = new Set(hid.filter(name => typeof name === 'string'))
     s.study.off = new Uint8Array(data.deck.n)
@@ -151,17 +159,18 @@ export class Session {
    * answer, so it is asked by itself again. One never asked, taken as known for its level, is now not known. */
   async tripped(k: number, of: Aspect[], now: number): Promise<void> {
     const c = this.study.cards[k]
-    if (!c) return this.mark([k], false, now)
+    if (!c) return this.mark([k], false, now, true)
     this.study.cards[k] = of.reduce((card, aspect) => lapse(card, aspect, now), c)
     this.last = undefined
     this.changed()
     await this.store.write(this.cardPuts([k]))
   }
 
-  /** Said outright: these items are known, or are not. */
-  async mark(items: number[], known: boolean, now: number): Promise<void> {
+  /** Said outright: these items are known, or are not. asked: they were put before the learner by the app, not
+   * looked up, and so the level learns from them too. */
+  async mark(items: number[], known: boolean, now: number, asked = false): Promise<void> {
     const kinds = new Set<Kind>()
-    for (const i of items) { mark(this.study, i, known, now, Math.random()); kinds.add(this.data.deck.kind[i] as Kind) }
+    for (const i of items) { mark(this.study, i, known, now, Math.random(), asked); if (asked) kinds.add(this.data.deck.kind[i] as Kind) }
     this.changed()
     await this.store.write([...this.cardPuts(items), ...[...kinds].map(k => this.placePut(k))])
   }
@@ -186,6 +195,25 @@ export class Session {
     this.flags = on || rest.length ? { ...others, [name]: on ? [...rest, sentence] : rest } : others
     this.changed()
     await this.store.write([{ store: 'kv', key: 'flags', value: this.flags }])
+  }
+
+  noteOf(i: number): string { return this.notes[this.data.id[i]] ?? '' }
+
+  /** The learner's own note on an item; an empty one is none. */
+  async note(i: number, text: string): Promise<void> {
+    const name = this.data.id[i], { [name]: _, ...others } = this.notes
+    this.notes = text.trim() ? { ...others, [name]: text.trim() } : others
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'notes', value: this.notes }])
+  }
+
+  /** For how many days progress has gone without a backup, if that is long enough to say so; else nothing. */
+  backupDue(now: number): number | undefined {
+    const since = now - (this.meta.backup ?? this.meta.created)
+    if (since < BACKUP_EVERY || now - (this.meta.nudged ?? 0) < PUT_OFF_FOR) return undefined
+    let cards = 0
+    for (const c of this.study.cards) if (c && ++cards >= WORTH_KEEPING) return Math.floor(since / DAY)
+    return undefined
   }
 
   hidden(i: number): boolean { return !!this.study.off?.[i] }

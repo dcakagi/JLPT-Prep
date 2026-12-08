@@ -366,6 +366,131 @@ async function grammar(page, tag) {
   check(!/hidden and never asked/.test(await page.locator('.settings').innerText()), 'and can show it all again')
 }
 
+/** The other tabs: everything can be looked through and found, marked as known or not, and noted on; the day's
+ * work is counted and drawn; and the sources are named. */
+async function pages(page, tag) {
+  const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  for (let q = 0; q < 7; q++) { await answer(page, q % 3 !== 0); await think(page); await goOn(page) }
+
+  await page.goto(URL + '#browse')
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  check(await page.locator('.list li').count() === 60 && /7,832 words/.test(await page.locator('.tally').innerText()), 'browse lists the words, a screenful at a time')
+  await page.getByRole('button', { name: /Show more/ }).click()
+  check(await page.locator('.list li').count() === 180, 'and more when asked')
+  check(await page.getByRole('button', { name: /^I (don't )?know these/ }).count() === 0, 'the whole of a kind is not marked at once')
+  const cut = await page.evaluate(() => [...document.querySelectorAll('.list .gloss')].filter(g => g.clientWidth < 80).length)
+  check(cut === 0, 'every row has room for its meaning')
+  await shot(page, `${tag}-1-browse`)
+  await page.getByLabel('Kind').selectOption({ label: 'Kanji' })
+  await page.getByLabel('Level').selectOption({ label: 'N5' })
+  const tally = await page.locator('.tally').innerText()
+  check(/^\d+ kanji: /.test(tally) && /taken as known/.test(tally), `a kind and a level narrow the list, and say how its items stand (${tally})`)
+  check(await page.getByRole('button', { name: /I don't know these/ }).isEnabled(), 'so few can be marked as not known at once')
+  await page.getByLabel('Kind').selectOption({ label: 'Words' })
+  check(await page.getByRole('button', { name: /I don't know these/ }).isDisabled(), 'the hundreds of words of a level cannot')
+  await page.getByLabel('Level').selectOption({ label: 'All levels' })
+  const find = page.getByLabel('Search')
+  for (const [q, how] of [['gakkou', 'romaji'], ['がっこう', 'kana'], ['学校', 'kanji'], ['school', 'English']]) {
+    await find.fill(q)
+    check((await page.locator('.list .what b').allInnerTexts()).includes('学校'), `学校 is found by ${how}`)
+  }
+  await find.fill('gakkou')
+  check(await fitsNow(), 'the list fits the screen')
+  await page.locator('.list li button', { hasText: '学校' }).first().click()
+  const sheet = page.locator('.sheet')
+  check((await sheet.locator('.answer .form').innerText()) === '学校', 'an item opens as its card')
+  check(/Taken as known/.test(await sheet.locator('.standing').innerText()), 'which says how it stands: far below the level, taken as known')
+  await sheet.getByRole('button', { name: "I don't know this" }).click()
+  check(/Learning/.test(await sheet.locator('.standing').innerText()), 'and it can be marked as not known')
+  await sheet.getByRole('button', { name: 'Add a note' }).click()
+  await sheet.getByLabel('Your note').fill('がっ + こう')
+  await shot(page, `${tag}-2-card`)
+  await page.keyboard.press('Escape')
+  check(await sheet.count() === 0, 'Escape closes the card, from the note being written too')
+  check(/learning/.test(await page.locator('.tally').innerText()), 'the list shows it')
+  await page.reload()
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  check((await find.inputValue()) === 'gakkou', 'the list is as it was after a reload')
+  await page.locator('.list li button', { hasText: '学校' }).first().click()
+  check((await sheet.getByLabel('Your note').inputValue()) === 'がっ + こう', 'a note written on a card is kept')
+  await sheet.getByRole('button', { name: 'I know this' }).click()
+  check(/Known/.test(await sheet.locator('.standing').innerText()), 'and it can be marked as known')
+  await page.keyboard.press('Escape')
+  check(await sheet.count() === 0, 'and closed by Escape after that')
+  // several at once
+  await page.getByLabel('Kind').selectOption({ label: 'Grammar' })
+  await find.fill('because')
+  const some = await page.locator('.list li').count()
+  page.once('dialog', d => d.accept())
+  await page.getByRole('button', { name: /^I know these/ }).click()
+  await page.getByText(/marked as known/).waitFor()
+  await page.getByLabel('Standing').selectOption({ value: 'known' })
+  check(some > 3 && await page.locator('.list li').count() === some, `what is listed can be marked as known all at once (${some} patterns)`)
+
+  await page.goto(URL + '#stats')
+  await page.getByRole('heading', { name: 'Stats' }).waitFor()
+  const tiles = await page.locator('.tile').allInnerTexts()
+  check(/Questions today\s+7\b/.test(tiles[0]) && /Days in a row\s+1\b/.test(tiles[1]) && /%/.test(tiles[2]), `the day is counted: ${tiles.map(t => t.replace(/\s+/g, ' ')).join(' | ')}`)
+  check(await page.locator('.activity .col').count() === 30 && await page.locator('.activity .col .bar').count() === 1, 'and drawn among the last thirty')
+  await page.locator('.activity .col').last().hover()
+  check(/7 questions/.test(await page.locator('.told').innerText()) && /Today/.test(await page.locator('.told').innerText()), 'a day says its figures when pointed at')
+  await page.locator('.activity summary').click()
+  check(await page.locator('.activity tbody tr').count() === 1, 'and all are there as a table')
+  check(await page.locator('table.stand').count() === 3 && await page.locator('table.stand tbody tr').count() === 15, 'every kind and level says how its items stand')
+  const row = await page.locator('table.stand').nth(1).locator('tfoot td').allInnerTexts()
+  check(row.slice(1).reduce((a, x) => a + +x.replace(/,/g, ''), 0) === 7832, `and the words add up (${row.slice(1).join(' + ')})`)
+  await shot(page, `${tag}-3-stats`)
+  const inside = await page.evaluate(() => [...document.querySelectorAll('table.stand, .activity, .tiles')].every(el => {
+    const card = el.closest('section'), edge = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight)
+    return el.getBoundingClientRect().right <= edge + 1 && el.scrollWidth <= el.clientWidth + 1
+  }))
+  check(await fitsNow() && inside, 'the figures fit the screen, and their card')
+
+  await page.goto(URL + '#about')
+  await page.getByRole('heading', { name: 'About' }).waitFor()
+  check(await page.locator('.sources li').count() === 8 && await page.locator('.sources a[href*="tatoeba.org"]').count() === 1 && await page.locator('.sources a[href*="hanabira.org"]').count() === 1, 'the sources are named, each with its licence')
+  await page.getByText(/works offline/).waitFor({ timeout: 20_000 }).catch(() => {})
+  check(await page.getByText(/works offline/).count() === 1, 'and the app says that it is kept for offline use')
+  await shot(page, `${tag}-4-about`)
+  check(await fitsNow(), 'the page fits the screen')
+}
+
+/** Once it has been opened, the app needs no network: it starts, asks, and shows cards with their sentences. */
+async function offline(page, context) {
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  // everything is fetched in the background after the first start
+  await page.waitForFunction(async () => {
+    let n = 0
+    for (const name of await caches.keys()) n += (await (await caches.open(name)).keys()).length
+    return n >= 70
+  }, null, { timeout: 60_000 })
+  await context.setOffline(true)
+  await page.reload()
+  await ready(page)
+  check(true, 'with no network, the app starts')
+  let cards = 0, sentences = 0
+  for (let q = 0; q < 12; q++) {
+    await answer(page, true)
+    cards += await page.locator('.answer .form').count()
+    await page.locator('.answer .examples li, .answer .strokes .ink path').first().waitFor({ timeout: 3000 }).catch(() => {})
+    sentences += await page.locator('.answer .examples li').count() ? 1 : 0
+    await think(page)
+    await goOn(page)
+  }
+  check(cards === 12, 'asks its questions and shows their cards')
+  check(sentences > 3, `with their sentences (${sentences} of 12 cards had some)`)
+  await page.goto(URL + '#browse')
+  await page.getByLabel('Search').fill('taberu')
+  await page.locator('.list li button', { hasText: '食べる' }).first().click()
+  await page.locator('.sheet .answer .examples li').first().waitFor()
+  check(true, 'and any card can be looked up')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  check(/12 today/.test(await (await page.goto(URL + '#learn'), ready(page), page.locator('.bar').innerText())), 'progress made offline is kept')
+  await context.setOffline(false)
+}
+
 async function firstRun(page, tag) {
   await page.clock.install({ time: new Date() })
   await page.goto(URL)
@@ -452,6 +577,21 @@ try {
     let any = false
     for (let q = 0; q < 8; q++) { any ||= await typedNow(page); await answer(page, true); await think(page); await goOn(page) }
     check(!any, 'with typing switched off, nothing is typed')
+  })
+
+  await run('pages', { width: 1100, height: 800 }, async page => {
+    await firstRun(page, 'pages')
+    await pages(page, 'pages')
+  })
+
+  await run('pages-phone', { width: 390, height: 844 }, async page => {
+    await firstRun(page, 'pages-phone')
+    await pages(page, 'pages-phone')
+  })
+
+  await run('offline', { width: 390, height: 844 }, async (page, context) => {
+    await firstRun(page, 'offline')
+    await offline(page, context)
   })
 
   await run('grammar', { width: 1100, height: 800 }, async page => {

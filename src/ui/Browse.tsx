@@ -1,0 +1,138 @@
+import { useEffect, useMemo, useState } from 'react'
+import { toHiragana } from '../core/ja.ts'
+import { GRAMMAR, KANJI, KINDS, standing, WORD, type Kind, type Standing } from '../core/queue.ts'
+import { romaji } from '../core/romaji.ts'
+import { shown, type Data } from '../data/deck.ts'
+import { KEYS } from '../data/types.ts'
+import { bare } from '../quiz/cloze.ts'
+import type { Session } from '../store/session.ts'
+import { CardView } from './CardView.tsx'
+import { KINDS_NAME, levelName, STANDING_NAME } from './text.ts'
+import { useSession } from './useSession.ts'
+
+/** What is listed: a kind, a level (0: all), how the items stand (or all, or those hidden), and words to find. */
+type Filter = { kind: Kind; level: number; state: 'all' | Standing | 'hidden'; q: string }
+const STATES: Filter['state'][] = ['all', 'new', 'learning', 'known', 'assumed', 'hidden']
+const STATE_NAME: Record<Filter['state'], string> = { all: 'Any standing', ...STANDING_NAME, hidden: 'Hidden' }
+
+/** A filter as the rest of the address, and back: `w/1/learning/kakeru`. */
+const toRest = (f: Filter) => [KEYS[f.kind], f.level, f.state, encodeURIComponent(f.q)].join('/')
+function fromRest(rest: string): Filter | undefined {
+  const [key, level, state, ...q] = rest.split('/')
+  const kind = (KEYS as readonly string[]).indexOf(key)
+  if (kind < 0) return undefined
+  return { kind: kind as Kind, level: +level >= 1 && +level <= 5 ? +level : 0, state: (STATES as string[]).includes(state) ? state as Filter['state'] : 'all', q: q.join('/') }
+}
+/** The list as it was left, for coming back to it from another tab. */
+let last: Filter = { kind: WORD, level: 0, state: 'all', q: '' }
+
+/** What an item can be found by, in one line: as written, as read (kana and romaji), and its meaning. */
+const HAY = new WeakMap<Data, string[]>()
+function hay(d: Data): string[] {
+  let all = HAY.get(d)
+  if (!all) {
+    all = Array.from({ length: d.deck.n }, (_, i) => {
+      const me = shown(d, i), read = me.readings.map(r => toHiragana(r.replace('.', '')))
+      return [me.form, me.kind === GRAMMAR ? bare(me.form) : '', ...read, ...read.slice(0, 2).map(r => romaji(r)), me.gloss].join('\t').toLowerCase()
+    })
+    HAY.set(d, all)
+  }
+  return all
+}
+
+const SHOWN = 60, MORE = 120
+/** More than this many are not marked as not known at once: each is asked right away. */
+const AT_ONCE = 100
+
+/** Everything there is to learn, to look through: by kind, level and standing, or by a search. Any item opens as
+ * its card. What is listed can be marked as known, or as not known, all at once. */
+export function Browse({ s, rest }: { s: Session; rest: string }) {
+  useSession(s)
+  const d = s.data
+  const [f, setF] = useState<Filter>(() => fromRest(rest) ?? last)
+  const [limit, setLimit] = useState(SHOWN)
+  const [peek, setPeek] = useState<number>()
+  const [said, setSaid] = useState<string>()
+  const set = (some: Partial<Filter>) => { setF(was => ({ ...was, ...some })); setLimit(SHOWN); setSaid(undefined) }
+  useEffect(() => { last = f; history.replaceState(null, '', `#browse/${toRest(f)}`) }, [f])
+
+  // the items of the kind and level that match the search: what the counts are of
+  const found = useMemo(() => {
+    const q = f.q.trim().toLowerCase(), kana = toHiragana(q), all = q ? hay(d) : undefined
+    const out: number[] = []
+    for (let i = d.from[f.kind]; i < d.from[f.kind + 1]; i++) {
+      if (f.level && d.level[i] !== f.level) continue
+      if (all && !all[i].includes(q) && !all[i].includes(kana)) continue
+      out.push(i)
+    }
+    return out
+  }, [d, f.kind, f.level, f.q])
+  const stands = (i: number): Filter['state'] => s.hidden(i) ? 'hidden' : standing(s.study, i)
+  const counts: Record<string, number> = { new: 0, assumed: 0, learning: 0, known: 0, hidden: 0 }
+  for (const i of found) counts[stands(i)]++
+  const list = f.state === 'all' ? found : found.filter(i => stands(i) === f.state)
+
+  const unit = (n: number) => f.kind === KANJI ? 'kanji' : f.kind === WORD ? (n === 1 ? 'word' : 'words') : (n === 1 ? 'pattern' : 'patterns')
+  // marking: as known, what is not yet; as not known, what is known or taken to be
+  // several can be marked at once, once the list has been narrowed to them: never the whole of a kind
+  const narrowed = list.length > 0 && (f.level !== 0 || f.state !== 'all' || f.q.trim() !== '')
+  const toKnow = list.filter(i => !s.hidden(i) && standing(s.study, i) !== 'known')
+  const toLearn = list.filter(i => !s.hidden(i) && (standing(s.study, i) === 'known' || standing(s.study, i) === 'assumed'))
+  const mark = async (items: number[], known: boolean) => {
+    const n = items.length.toLocaleString('en')
+    const ask = known
+      ? `Mark ${n} ${unit(items.length)} as known? They will not be asked for a long time, and the app will take you to know more of what is like them.`
+      : `Mark ${n} ${unit(items.length)} as not known? Each will be asked soon, and taught.`
+    if (items.length > 3 && !confirm(ask)) return
+    await s.mark(items, known, Date.now())
+    setSaid(`${n} ${unit(items.length)} marked as ${known ? 'known' : 'not known'}.`)
+  }
+
+  return (
+    <section className="panel browse">
+      <h1>Browse</h1>
+      <div className="filters">
+        <select aria-label="Kind" value={f.kind} onChange={e => set({ kind: +e.target.value as Kind })}>
+          {KINDS.map(k => <option key={k} value={k}>{KINDS_NAME[k]}</option>)}
+        </select>
+        <select aria-label="Level" value={f.level} onChange={e => set({ level: +e.target.value })}>
+          <option value={0}>All levels</option>
+          {[5, 4, 3, 2, 1].map(l => <option key={l} value={l}>{levelName(l)}</option>)}
+        </select>
+        <select aria-label="Standing" value={f.state} onChange={e => set({ state: e.target.value as Filter['state'] })}>
+          {STATES.map(st => <option key={st} value={st}>{STATE_NAME[st]}{st !== 'all' && ` (${counts[st].toLocaleString('en')})`}</option>)}
+        </select>
+        <input className="find" type="search" aria-label="Search" placeholder="Search: 漢字, かな, romaji or English" value={f.q}
+          autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={e => set({ q: e.target.value })} />
+      </div>
+      <p className="muted small tally" role="status">
+        {list.length.toLocaleString('en')} {unit(list.length)}
+        {f.state === 'all' && found.length > 0 && <>: {(['known', 'learning', 'assumed', 'new'] as const).filter(st => counts[st]).map(st => `${counts[st].toLocaleString('en')} ${STANDING_NAME[st].toLowerCase()}`).join(', ')}{counts.hidden > 0 && `, ${counts.hidden} hidden`}</>}
+      </p>
+      {narrowed && (toKnow.length > 0 || toLearn.length > 0) && (
+        <div className="buttons">
+          {toKnow.length > 0 && <button onClick={() => void mark(toKnow, true)}>I know {toKnow.length === 1 ? 'this one' : `these ${toKnow.length.toLocaleString('en')}`}</button>}
+          {toLearn.length > 0 && <button disabled={toLearn.length > AT_ONCE} onClick={() => void mark(toLearn, false)}
+            title={toLearn.length > AT_ONCE ? `Each is asked right away: narrow the list to ${AT_ONCE} or fewer` : undefined}>
+            I don't know {toLearn.length === 1 ? 'this one' : `these ${toLearn.length.toLocaleString('en')}`}</button>}
+        </div>
+      )}
+      {said && <p className="verdict good" role="status">{said}</p>}
+      {list.length === 0
+        ? <p className="muted">Nothing matches.</p>
+        : <ul className="rows list">
+          {list.slice(0, limit).map(i => {
+            const me = shown(d, i), st = stands(i)
+            return <li key={i}><button onClick={() => setPeek(i)} className={st === 'hidden' ? 'off' : undefined}>
+              <span className={`what ${me.kind === GRAMMAR ? 'pattern' : ''}`} lang="ja"><b>{me.form}</b>{me.kind === WORD && me.readings[0] ? <span className="muted"> {me.readings[0]}</span> : null}</span>
+              <span className="muted gloss">{me.gloss}</span>
+              {!f.level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
+              <span className={`dot ${st}`} title={STATE_NAME[st]} role="img" aria-label={STATE_NAME[st]} />
+            </button></li>
+          })}
+        </ul>}
+      {list.length > limit && <div className="buttons"><button onClick={() => setLimit(n => n + MORE)}>Show more ({(list.length - limit).toLocaleString('en')} left)</button></div>}
+      {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} mark />}
+    </section>
+  )
+}

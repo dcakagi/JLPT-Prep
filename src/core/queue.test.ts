@@ -122,20 +122,25 @@ it('a known kanji is asked through a known word that has it, and a word read rig
   expect(next(st, later + MIN, { fresh: false, only })).toEqual({ i: a, kind: 'review' })
 })
 
-it('what the learner says outright moves the level and makes a card', () => {
+it('what the learner says outright makes a card, and moves the level only for what the app had asked', () => {
   const deck = fakeDeck()
   const st = study(deck)
   const easy = deck.first[WORD] + 5, mu = st.fits[WORD].mu
   expect(standing(st, easy)).toBe('assumed')
   mark(st, easy, false, 0, 0.5)                                       // an N5 word not known: a hole far below the level
   expect(standing(st, easy)).toBe('learning')
-  expect(st.fits[WORD].mu).toBeLessThan(mu)
   expect(next(st, 5 * MIN, { fresh: false })).toEqual({ i: easy, kind: 'review' })
   const hard = deck.first[WORD + 1] - 5
   expect(standing(st, hard)).toBe('new')
   mark(st, hard, true, 0, 0.5)
   expect(standing(st, hard)).toBe('known')
   expect(st.cards[hard]!.m.s).toBeGreaterThan(1000)
+  // items the learner chose say nothing of the rest: the hardest marked as known, and nothing else is taken as known for it
+  expect(st.fits[WORD].mu).toBe(mu)
+  expect(standing(st, hard - 1)).toBe('new')
+  // one the app had put before them does
+  mark(st, easy + 1, false, 0, 0.5, true)
+  expect(st.fits[WORD].mu).toBeLessThan(mu)
 })
 
 it('more new items with a faster pace, fewer with a slower one; a kind switched off is not asked', () => {

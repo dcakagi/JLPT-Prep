@@ -5,23 +5,23 @@ import { applyUpdate } from '../pwa/update.ts'
 import { openStore } from '../store/db.ts'
 import { Session } from '../store/session.ts'
 import aliases from '../../data/aliases.json'
+import { About } from './About.tsx'
+import { Browse } from './Browse.tsx'
 import { Learn } from './Learn.tsx'
 import { TABS, route } from './route.ts'
 import { Settings } from './Settings.tsx'
 import { Setup } from './Setup.tsx'
+import { Stats } from './Stats.tsx'
 import { useSession } from './useSession.ts'
 
-function Ready({ s, tab }: { s: Session; tab: typeof TABS[number] }) {
+function Ready({ s, tab, rest }: { s: Session; tab: typeof TABS[number]; rest: string }) {
   useSession(s)
+  if (tab === 'about') return <About s={s} />
   if (s.settings.level === undefined) return <Setup s={s} />
   if (tab === 'learn') return <Learn s={s} />
-  if (tab === 'settings') return <Settings s={s} />
-  return (
-    <section className="panel">
-      <h1>{tab}</h1>
-      <p className="muted">This part of the app is being built.</p>
-    </section>
-  )
+  if (tab === 'browse') return <Browse s={s} rest={rest} />
+  if (tab === 'stats') return <Stats s={s} />
+  return <Settings s={s} />
 }
 
 export default function App() {
@@ -50,7 +50,7 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {session ? <Ready s={session} tab={at.tab} />
+        {session ? <Ready s={session} tab={at.tab} rest={at.rest} />
           : failed ? <section className="panel"><h1>Could not start</h1><p className="verdict bad">{failed}</p><p className="muted">Reload the page. If you are offline and have not opened the app on this device before, connect once so it can keep its data.</p></section>
           : <section className="panel"><p className="muted">Loading…</p></section>}
       </main>

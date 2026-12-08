@@ -124,7 +124,7 @@ export function Learn({ s }: { s: Session }) {
       const on = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return
       // Enter goes on, pressed anew (a held key would run through the questions to come); on another button it presses that
-      if (done) { if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() } return }
+      if (done) { if (on?.closest?.('textarea')) return; if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() } return }
       if (q.typed || !steps?.[at] || on?.closest?.('input, textarea, select')) return
       const n = steps[at].choices.options.length
       if (e.key >= '1' && e.key <= '9' && +e.key <= n) { e.preventDefault(); pick(+e.key - 1) }
@@ -143,6 +143,15 @@ export function Learn({ s }: { s: Session }) {
     </footer>
   )
 
+  // between questions, when progress has long gone without a backup: a reminder, which can be put off
+  const overdue = !q || done ? s.backupDue(Date.now()) : undefined
+  const nudge = overdue !== undefined && (
+    <p className="nudge small" role="status">
+      Your progress is kept in this browser only, and {s.meta.backup ? `was last backed up ${overdue} days ago` : 'has never been backed up'}.{' '}
+      <a href="#settings">Export a backup</a> · <button className="link" onClick={() => void s.setMeta({ nudged: Date.now() })}>Later</button>
+    </p>
+  )
+
   if (!q) return (
     <section className="panel idle">
       <h1>Nothing to ask right now</h1>
@@ -151,6 +160,7 @@ export function Learn({ s }: { s: Session }) {
         : 'Everything you have learned is fresh in memory. Come back later, or take on new items.'}</p>
       {!fresh && <button className="go" onClick={() => setFresh(true)}>Learn new items</button>}
       {foot}
+      {nudge}
     </section>
   )
 
@@ -220,6 +230,7 @@ export function Learn({ s }: { s: Session }) {
         </div>
       )}
       {foot}
+      {nudge}
       {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} />}
     </section>
   )

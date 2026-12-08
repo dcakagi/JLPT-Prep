@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { status } from '../core/srs.ts'
 import { shown, type Data } from '../data/deck.ts'
@@ -118,11 +119,25 @@ function GrammarBody({ d, i, s }: { d: Data; i: number; s: Session }) {
   </>
 }
 
+/** The learner's own note on an item: written under its card, and kept when the field is left. */
+function Note({ s, i, open }: { s: Session; i: number; open: boolean }) {
+  const saved = s.noteOf(i)
+  const [text, setText] = useState(saved)
+  // kept when the field is left, and when the card is closed with the field still in use
+  const keep = useRef(() => {})
+  keep.current = () => { if (text.trim() !== s.noteOf(i)) void s.note(i, text) }
+  useEffect(() => () => keep.current(), [])
+  if (!open && !saved) return null
+  return <textarea className="note" aria-label="Your note" placeholder="Your note: a way to remember it, a correction, a sentence of your own" rows={2}
+    value={text} autoFocus={open && !saved} onChange={e => setText(e.target.value)} onBlur={() => keep.current()} />
+}
+
 /** An item in full, as shown after its question. open: shows another item's card, where one is named.
  * At its foot the learner can hide the item: one that is wrong, or not worth their while, is then never asked. */
 export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
   useSession(s)
   const d = s.data, me = shown(d, i), hidden = s.hidden(i)
+  const [noting, setNoting] = useState<number>()        // the item a note was asked for
   return (
     <div className="answer">
       <div className="head">
@@ -131,7 +146,9 @@ export function Answer({ s, i, level = true, open }: { s: Session; i: number; le
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
       </div>
       {me.kind === KANJI ? <KanjiBody key={i} d={d} i={i} s={s} open={open} /> : me.kind === WORD ? <WordBody key={i} d={d} i={i} s={s} open={open} /> : <GrammarBody key={i} d={d} i={i} s={s} />}
+      <Note key={`note${i}`} s={s} i={i} open={noting === i} />
       <p className="manage muted small">
+        {!s.noteOf(i) && noting !== i && <><button className="link" onClick={() => setNoting(i)}>Add a note</button>{' · '}</>}
         {hidden ? 'Hidden: this will not be asked. ' : ''}
         <button className="link" onClick={() => void s.hide([i], !hidden)}>{hidden ? 'Ask it again' : `Never ask this ${KIND_NAME[me.kind].toLowerCase()}${me.kind === GRAMMAR ? ' pattern' : ''}`}</button>
       </p>

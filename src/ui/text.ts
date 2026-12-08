@@ -5,6 +5,8 @@ export const KIND_NAME = ['Kanji', 'Word', 'Grammar'] as const
 export const kindName = (k: Kind) => KIND_NAME[k]
 export const KINDS_NAME = ['Kanji', 'Words', 'Grammar'] as const
 export const levelName = (l: number) => l ? `N${l}` : 'Beginner'
+/** How an item stands with the learner (queue.ts, standing), in words. */
+export const STANDING_NAME = { new: 'New', learning: 'Learning', known: 'Known', assumed: 'Taken as known' } as const
 export { GRAMMAR, KANJI }
 
 /** A wait, in days, in words: "a few minutes", "about 3 hours", "about 9 days", "about 2 years". */
