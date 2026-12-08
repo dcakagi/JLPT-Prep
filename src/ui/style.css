@@ -1,0 +1,58 @@
+:root {
+  --bg: #faf8f4;
+  --panel: #ffffff;
+  --ink: #1f1d1a;
+  --muted: #6f6a62;
+  --line: #e4dfd6;
+  --accent: #b5442c;
+  --accent-ink: #ffffff;
+  --good: #2f7d4f;
+  --bad: #b3261e;
+  --soft: #f1ede5;
+  --n5: #4f8f5b; --n4: #3f8a9a; --n3: #5a6fb8; --n2: #9a5aa8; --n1: #b5442c;
+  --ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  --ja-serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a29c92; --line: #34322d;
+    --accent: #e0745c; --accent-ink: #1a1512; --good: #6fc08d; --bad: #f08a80; --soft: #2a2824;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a29c92; --line: #34322d;
+  --accent: #e0745c; --accent-ink: #1a1512; --good: #6fc08d; --bad: #f08a80; --soft: #2a2824;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.5 var(--ui);
+  -webkit-text-size-adjust: 100%;
+}
+:lang(ja), .ja { font-family: var(--ja); }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.app { max-width: 46rem; margin: 0 auto; padding: 0 1rem calc(2rem + env(safe-area-inset-bottom)); }
+.top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: calc(.9rem + env(safe-area-inset-top)) 0 .7rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem;
+}
+.brand { font-weight: 700; text-decoration: none; letter-spacing: .01em; }
+.top nav { display: flex; gap: .15rem; flex-wrap: wrap; }
+.top nav a {
+  text-decoration: none; text-transform: capitalize; color: var(--muted);
+  padding: .3rem .6rem; border-radius: .5rem;
+}
+.top nav a:hover { color: var(--ink); background: var(--soft); }
+.top nav a[aria-current="page"] { color: var(--ink); background: var(--soft); font-weight: 600; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; padding: 1.2rem 1.3rem; }
+.panel h1 { margin: 0 0 .4rem; font-size: 1.25rem; text-transform: capitalize; }
+.muted { color: var(--muted); }
