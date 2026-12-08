@@ -82,12 +82,15 @@ const index: Index = {
 }
 write('index.json', index)
 
+/** A sense's field, register and usage note, in words. That a word is usually written in kana is left out: the
+ * card is in kana then, or the kana is given as its reading. */
+const note = (tags: string[]) => tags.length ? { n: tags.map(t => jmdict.tags[t] ?? t).join('; ') } : {}
 const wordDetail = (w: WordCard): WordDetail => ({
   ...(w.other.length && { a: w.other }),
   ...(!w.readings.length && w.kana.length > 1 && { kn: w.kana }),
   s: w.senses.map(s => ({
     p: s.partOfSpeech.join(','), g: s.gloss.map(g => g.text),
-    ...((s.misc.length || s.field.length || s.info.length) && { n: [...s.field, ...s.misc, ...s.info].map(t => jmdict.tags[t] ?? t).join('; ') }),
+    ...note([...s.field, ...s.misc.filter(t => t !== 'uk'), ...s.info]),
   })),
 })
 const kanjiDetail = (k: KanjiCard): KanjiDetail => ({ m: k.meanings, ...(k.grade && { gr: k.grade }) })

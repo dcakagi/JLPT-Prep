@@ -81,4 +81,4 @@ Kanji with a level from their words, not from the list: 分 N5 無 N5 可 N5 誰
 
 ## Files
 
-57 files, 2.04 MB in all. index.json: 704 KB.
+57 files, 1.98 MB in all. index.json: 704 KB.

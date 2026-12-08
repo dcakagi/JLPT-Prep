@@ -36,6 +36,8 @@ export default defineConfig({
       clientsClaim: true,
     },
   })],
+  // the data files are fetched by name, never inlined into the script: each is read only when a card needs it
+  build: { assetsInlineLimit: 0 },
   server: { port: 5210, strictPort: true },
   preview: { port: 5211, strictPort: true },
   test: { testTimeout: 60_000, include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'] },

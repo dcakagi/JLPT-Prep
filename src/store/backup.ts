@@ -1,0 +1,78 @@
+// Progress as one file: to keep a copy, and to carry it between devices. Nothing is sent anywhere.
+import { MUS, TS, type Placement } from '../core/placement.ts'
+import { KINDS } from '../core/queue.ts'
+import { lastAsked, type Card } from '../core/srs.ts'
+import type { Put, Store } from './db.ts'
+import type { Day, Meta, Session, Settings } from './session.ts'
+
+type SavedPlace = { start: Placement['start']; ll: number[]; n: number }
+export type Backup = {
+  app: 'jlpt-prep'; v: 1; at: number
+  cards: Record<string, Card>
+  settings: Settings
+  places: SavedPlace[]
+  days: Record<string, Day>
+  meta: Meta
+}
+
+export function exportBackup(s: Session, now: number): Backup {
+  const cards: Record<string, Card> = Object.fromEntries(s.orphans)
+  s.study.cards.forEach((c, i) => { if (c) cards[s.data.id[i]] = c })
+  return {
+    app: 'jlpt-prep', v: 1, at: now, cards, settings: s.settings, days: s.days, meta: { ...s.meta, backup: now },
+    // rounded: the fit does not need sixteen digits, and the file is a third the size
+    places: s.study.places.map(p => ({ start: p.start, n: p.n, ll: Array.from(p.ll, v => Math.round(v * 1e4) / 1e4) })),
+  }
+}
+
+const isMem = (m: unknown) => !!m && typeof m === 'object' && Number.isFinite((m as Card['m']).s) && (m as Card['m']).s > 0 && Number.isFinite((m as Card['m']).t)
+const isCard = (c: unknown): c is Card => !!c && typeof c === 'object' && isMem((c as Card).m) && ((c as Card).r === undefined || isMem((c as Card).r))
+  && Number.isFinite((c as Card).n) && Number.isFinite((c as Card).c)
+
+/** A backup file's text as a backup, or an error that says what is wrong with it. */
+export function parseBackup(text: string): Backup {
+  let b: Backup
+  try { b = JSON.parse(text) as Backup } catch { throw new Error('This is not a backup file: it is not JSON.') }
+  if (!b || b.app !== 'jlpt-prep') throw new Error('This file is not a JLPT Prep backup.')
+  if (b.v !== 1) throw new Error(`This backup is from a newer version of the app (format ${b.v}). Update the app, then import it.`)
+  if (!b.cards || typeof b.cards !== 'object') throw new Error('This backup has no cards.')
+  for (const [name, c] of Object.entries(b.cards)) if (!isCard(c)) throw new Error(`This backup is damaged: the card ${name} cannot be read.`)
+  return b
+}
+
+const toPlace = (p: SavedPlace | undefined): Placement | undefined =>
+  p && p.start && Array.isArray(p.ll) && p.ll.length === TS.length * MUS.length ? { start: p.start, n: p.n, ll: Float64Array.from(p.ll) } : undefined
+
+/** Writes a backup into the store. replace: this device's progress is dropped for the backup's. merge: of each
+ * card the one asked more recently is kept, of each day the fuller count, and of each level's answers the longer
+ * record; what was set on this device stays. Returns how many cards the backup had, and how many were taken.
+ * The session in memory is stale afterwards: open it again. */
+export async function importBackup(s: Session, store: Store, b: Backup, how: 'replace' | 'merge'): Promise<{ had: number; taken: number }> {
+  const puts: Put[] = []
+  const mine = new Map<string, Card>(s.orphans)
+  s.study.cards.forEach((c, i) => { if (c) mine.set(s.data.id[i], c) })
+  let taken = 0
+  for (const [name, card] of Object.entries(b.cards)) {
+    const have = how === 'merge' ? mine.get(name) : undefined
+    if (have && lastAsked(have) >= lastAsked(card)) continue
+    puts.push({ store: 'cards', key: name, value: card })
+    taken++
+  }
+  const places = (b.places ?? []).map(toPlace)
+  if (how === 'replace') {
+    await store.clear('cards')
+    await store.clear('kv')
+    puts.push({ store: 'kv', key: 'settings', value: b.settings }, { store: 'kv', key: 'days', value: b.days ?? {} }, { store: 'kv', key: 'meta', value: b.meta })
+    for (const k of KINDS) if (places[k]) puts.push({ store: 'kv', key: `place:${k}`, value: places[k] })
+  } else {
+    const days = { ...s.days }
+    for (const [day, d] of Object.entries(b.days ?? {})) if (!days[day] || d.n > days[day].n) days[day] = d
+    puts.push({ store: 'kv', key: 'days', value: days })
+    puts.push({ store: 'kv', key: 'meta', value: { ...s.meta, created: Math.min(s.meta.created, b.meta?.created ?? Infinity) } })
+    for (const k of KINDS) if (places[k] && places[k].n > s.study.places[k].n) puts.push({ store: 'kv', key: `place:${k}`, value: places[k] })
+    // a device not yet set up takes the backup's settings: the level above all
+    if (s.settings.level === undefined && b.settings) puts.push({ store: 'kv', key: 'settings', value: b.settings })
+  }
+  await store.write(puts)
+  return { had: Object.keys(b.cards).length, taken }
+}
