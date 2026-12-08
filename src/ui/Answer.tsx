@@ -1,10 +1,15 @@
 import { KANJI, WORD } from '../core/queue.ts'
 import { status } from '../core/srs.ts'
 import { keyOf, shown, type Data } from '../data/deck.ts'
-import type { KanjiDetail, WordDetail } from '../data/types.ts'
+import { itemId, type KanjiDetail, type Sentence, type WordDetail } from '../data/types.ts'
 import type { Session } from '../store/session.ts'
+import { Sentences } from './Sentences.tsx'
+import { Strokes } from './Strokes.tsx'
 import { levelName, posLabel } from './text.ts'
-import { useDetail } from './useSession.ts'
+import { useDetail, useDetails } from './useSession.ts'
+
+/** Shows another item's card. */
+type Open = (i: number) => void
 
 /** A kun reading as written: あ.う is あう with the part outside the kanji lighter. */
 function Kun({ r }: { r: string }) {
@@ -12,7 +17,7 @@ function Kun({ r }: { r: string }) {
   return <span>{stem}{tail && <span className="tail">{tail}</span>}</span>
 }
 
-function WordBody({ d, i, s }: { d: Data; i: number; s: Session }) {
+function WordBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: Open }) {
   const me = shown(d, i), more = useDetail('w', me.row) as WordDetail | undefined
   const parts = d.deck.parts[i] ?? []
   return <>
@@ -26,39 +31,72 @@ function WordBody({ d, i, s }: { d: Data; i: number; s: Session }) {
         </li>
       ))}
     </ol>
-    {parts.length > 0 && (
-      <ul className="parts">
+    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} /></> : null}
+    {parts.length > 0 && <>
+      <h2>Kanji</h2>
+      <ul className="rows parts">
         {parts.map(k => {
           const kanji = shown(d, k), st = status(s.study.cards[k])
-          return <li key={k}><span className="ch" lang="ja">{kanji.form}</span><span>{kanji.gloss}</span><span className={`dot ${st}`} title={st} /></li>
+          return <li key={k}><button disabled={!open} onClick={() => open?.(k)}>
+            <span className="ch" lang="ja">{kanji.form}</span><span>{kanji.gloss}</span><span className={`dot ${st}`} title={st} />
+          </button></li>
         })}
       </ul>
-    )}
+    </>}
   </>
 }
 
-function KanjiBody({ d, i }: { d: Data; i: number }) {
+/** How many of a kanji's words give a sentence to its card. */
+const FROM_WORDS = 3
+
+function KanjiBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: Open }) {
   const me = shown(d, i), more = useDetail('k', me.row) as KanjiDetail | undefined
   const { k } = d.index
   const on = k.on[me.row] ? k.on[me.row].split(',') : [], kun = k.kun[me.row] ? k.kun[me.row].split(',') : []
-  // the words it is most met in
+  // the words it is most met in; its sentences are theirs, one of each
   const words = [...(d.deck.usedIn[i] ?? [])].sort((a, b) => d.deck.use[b] - d.deck.use[a]).slice(0, 6)
+  const theirs = useDetails('w', words.map(w => shown(d, w).row)) as (WordDetail | undefined)[]
+  const examples = theirs.map(w => w?.ex?.[0]).filter((ex): ex is Sentence => !!ex).slice(0, FROM_WORDS)
   return <>
-    <dl className="readings">
-      {on.length > 0 && <><dt>on</dt><dd lang="ja">{on.join('、')}</dd></>}
-      {kun.length > 0 && <><dt>kun</dt><dd lang="ja">{kun.map((r, j) => <span key={r}>{j > 0 && '、'}<Kun r={r} /></span>)}</dd></>}
-    </dl>
-    <p className="meanings">{(more?.m ?? [me.gloss]).join('; ')}</p>
-    {words.length > 0 && (
-      <ul className="words">
-        {words.map(w => { const word = shown(d, w); return <li key={w}><span lang="ja"><b>{word.form}</b> {word.readings[0]}</span><span className="muted">{word.gloss}</span></li> })}
+    <div className="drawn">
+      {more?.st?.length ? <Strokes paths={more.st} /> : <div className="strokes none" />}
+      <div>
+        <dl className="readings">
+          {on.length > 0 && <><dt>on</dt><dd lang="ja">{on.join('、')}</dd></>}
+          {kun.length > 0 && <><dt>kun</dt><dd lang="ja">{kun.map((r, j) => <span key={r}>{j > 0 && '、'}<Kun r={r} /></span>)}</dd></>}
+        </dl>
+        <p className="meanings">{(more?.m ?? [me.gloss]).join('; ')}</p>
+        <p className="muted small">{k.sc[me.row]} strokes{more?.gr ? ` · ${more.gr <= 6 ? `taught in grade ${more.gr}` : 'taught in secondary school'}` : ''}</p>
+      </div>
+    </div>
+    {more?.parts?.length ? <>
+      <h2>Made of</h2>
+      <ul className="made">
+        {more.parts.map(([part, means]) => {
+          const at = d.at.get(itemId('k', part))
+          return <li key={part}><button disabled={!open || at === undefined || at === i} onClick={() => at !== undefined && open?.(at)}>
+            <span className="ch" lang="ja">{part}</span>{means && <span>{means}</span>}
+          </button></li>
+        })}
       </ul>
-    )}
+    </> : null}
+    {words.length > 0 && <>
+      <h2>Words</h2>
+      <ul className="rows words">
+        {words.map(w => {
+          const word = shown(d, w)
+          return <li key={w}><button disabled={!open} onClick={() => open?.(w)}>
+            <span lang="ja"><b>{word.form}</b> {word.readings[0]}</span><span className="muted">{word.gloss}</span>
+          </button></li>
+        })}
+      </ul>
+    </>}
+    {examples.length > 0 && <><h2>Examples</h2><Sentences s={s} list={examples} /></>}
   </>
 }
 
-/** An item in full, as shown after its question. */
-export function Answer({ s, i, level = true }: { s: Session; i: number; level?: boolean }) {
+/** An item in full, as shown after its question. open: shows another item's card, where one is named. */
+export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
   const d = s.data, me = shown(d, i)
   return (
     <div className="answer">
@@ -67,7 +105,7 @@ export function Answer({ s, i, level = true }: { s: Session; i: number; level?: 
         {me.kind === WORD && me.readings.length > 0 && <span className="reading" lang="ja">{me.readings.join('、')}</span>}
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
       </div>
-      {me.kind === KANJI ? <KanjiBody d={d} i={i} /> : keyOf(d, i) === 'w' ? <WordBody d={d} i={i} s={s} /> : <p>{me.gloss}</p>}
+      {me.kind === KANJI ? <KanjiBody d={d} i={i} s={s} open={open} /> : keyOf(d, i) === 'w' ? <WordBody d={d} i={i} s={s} open={open} /> : <p>{me.gloss}</p>}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { applyUpdate } from '../pwa/update.ts'
 import { choiceSeed, meaningChoices, readingChoices, type Choices } from '../quiz/options.ts'
 import type { Session } from '../store/session.ts'
 import { Answer } from './Answer.tsx'
+import { CardView } from './CardView.tsx'
 import { kindName, levelName, POS_CLASS, wait } from './text.ts'
 import { useSession } from './useSession.ts'
 
@@ -19,6 +20,7 @@ export function Learn({ s }: { s: Session }) {
   const [fresh, setFresh] = useState(true)
   const [picked, setPicked] = useState<number[]>([])
   const [saved, setSaved] = useState<string>()
+  const [peek, setPeek] = useState<number>()      // a card looked up from the answer
 
   // fixed for the question: it must not change under the learner when the answer moves the cards
   const q = useMemo(() => {
@@ -42,15 +44,16 @@ export function Learn({ s }: { s: Session }) {
   }, [q, picked, s])
   const next = useCallback(() => {
     applyUpdate()
-    setPicked([]); setTurn(t => t + 1)
+    setPicked([]); setPeek(undefined); setTurn(t => t + 1)
   }, [])
 
   // keys: 1 to 4 choose, 0 is "don't know", Enter goes on
-  const live = useRef({ pick, next, done, q, at: picked.length })
-  live.current = { pick, next, done, q, at: picked.length }
+  const live = useRef({ pick, next, done, q, at: picked.length, peek })
+  live.current = { pick, next, done, q, at: picked.length, peek }
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      const { pick, next, done, q, at } = live.current
+      const { pick, next, done, q, at, peek } = live.current
+      if (peek !== undefined) { if (e.key === 'Escape') setPeek(undefined); return }
       if (e.metaKey || e.ctrlKey || e.altKey || !q || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
       if (done) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next() } return }
       const n = q.steps[at].choices.options.length
@@ -99,7 +102,7 @@ export function Learn({ s }: { s: Session }) {
         <div className={`prompt ${me.kind === KANJI ? 'kanji' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
         {twins && <p className="hint muted">{POS_CLASS[d.index.w.p[me.row]]}</p>}
       </>}
-      {done && <Answer s={s} i={q.i} level={false} />}
+      {done && <Answer s={s} i={q.i} level={false} open={setPeek} />}
       {q.steps.map((step, j) => j <= picked.length && (
         <div key={j} className={`step ${j < picked.length ? 'past' : ''}`}>
           {!done && <p className="asks">{step.asks}</p>}
@@ -125,6 +128,7 @@ export function Learn({ s }: { s: Session }) {
         </div>
       )}
       {foot}
+      {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} />}
     </section>
   )
 }

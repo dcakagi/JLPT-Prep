@@ -17,3 +17,16 @@ export function useDetail<K extends Key>(key: K, row: number): Detail[K] | undef
   }, [key, row])
   return got && got.key === key && got.row === row ? got.value : undefined
 }
+
+/** The details of several items of a kind, each once it is read. */
+export function useDetails<K extends Key>(key: K, rows: number[]): (Detail[K] | undefined)[] {
+  const want = rows.join(',')
+  const [got, setGot] = useState<{ key: Key; want: string; values: (Detail[K] | undefined)[] }>()
+  useEffect(() => {
+    let live = true
+    const list = want ? want.split(',').map(Number) : []
+    Promise.all(list.map(row => detail(key, row).catch(() => undefined))).then(values => { if (live) setGot({ key, want, values }) })
+    return () => { live = false }
+  }, [key, want])
+  return got && got.key === key && got.want === want ? got.values : []
+}

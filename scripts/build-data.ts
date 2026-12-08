@@ -12,7 +12,9 @@ import { csv, fetchAll, gunzip, untarOne, type Source } from './lib/fetch.ts'
 import { frequencies } from './lib/freq.ts'
 import type { JMdict, Kanjidic } from './lib/jmdict.ts'
 import { buildKanji, shortMeaning, type KanjiCard } from './lib/kanji.ts'
+import { readKanjiVG } from './lib/kanjivg.ts'
 import { wordfreq } from './lib/msgpack.ts'
+import { entryCounts, loadTatoeba, pickExamples, plain } from './lib/tatoeba.ts'
 import { buildWords, type Row, type WordCard, type WordOverrides } from './lib/words.ts'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -27,16 +29,32 @@ const raw = (key: string) => at('data/raw', sources[key].file)
 console.log('frequencies')
 const freq = frequencies(wordfreq(gunzip(raw('wordfreq'))))
 
-console.log('words')
+console.log('dictionary')
 const jmdict = JSON.parse(untarOne(raw('jmdict'))) as JMdict
+
+console.log('words')
 const rows: Row[] = LEVELS.flatMap(level => csv(readFileSync(raw(`vocab${level}`), 'utf8'))
   .map(r => ({ seq: r.jmdict_seq, kana: r.kana, kanji: r.kanji, def: r.waller_definition, level })))
 const fixes = JSON.parse(readFileSync(at('data/overrides/words.json'), 'utf8')) as WordOverrides
-const { cards: words, notes } = buildWords(rows, jmdict.words, freq, fixes)
+const sents = loadTatoeba({ index: raw('tatoebaIndex'), jpn: raw('tatoebaJpn'), eng: raw('tatoebaEng'), links: raw('tatoebaLinks'), furigana: raw('tatoebaFurigana') }, jmdict.words, new Set(rows.map(r => r.seq)))
+const counts = entryCounts(sents)
+const { cards: words, notes } = buildWords(rows, jmdict.words, freq, fixes, counts)
 
 console.log('kanji')
 const kanjidic = JSON.parse(untarOne(raw('kanjidic'))) as Kanjidic
 const kanji = buildKanji(kanjidic.characters, JSON.parse(readFileSync(raw('kanjiLevels'), 'utf8')), words, freq)
+
+console.log('examples, strokes')
+// the sentences JMdict itself gives for an entry: chosen by its editors as examples of a sense
+const curated = new Map<string, Set<number>>()
+for (const w of jmdict.words) for (const sense of w.sense) for (const ex of sense.examples ?? []) {
+  if (ex.source.type !== 'tatoeba') continue
+  const ids = curated.get(w.id) ?? new Set()
+  curated.set(w.id, ids.add(+ex.source.value))
+}
+const { examples, notes: exNotes } = pickExamples(words, sents, curated)
+const drawn = readKanjiVG(gunzip(raw('kanjivg')).toString('utf8'), new Set(kanji.map(k => k.ch)))
+const means = new Map(kanjidic.characters.map(c => [c.literal, c.readingMeaning?.groups.flatMap(g => g.meanings).find(m => m.lang === 'en')?.value ?? '']))
 
 // --- order, and usefulness on one scale -------------------------------------------------------------------------
 
@@ -69,7 +87,10 @@ const two = (n: number) => String(n).padStart(2, '0')
 const index: Index = {
   v: 1,
   built: new Date().toISOString().slice(0, 10),
-  src: { jmdict: `${jmdict.version} (${jmdict.dictDate})`, kanjidic: `${kanjidic.version} (${kanjidic.dictDate})` },
+  src: {
+    jmdict: `${jmdict.version} (${jmdict.dictDate})`, kanjidic: `${kanjidic.version} (${kanjidic.dictDate})`,
+    tatoeba: sources.tatoebaIndex.file.slice(8, 18), kanjivg: sources.kanjivg.file.slice(8, 16),
+  },
   k: {
     ch: kanji.map(k => k.ch).join(''), l: kanji.map(k => k.level).join(''), u: kanji.map(k => u(kanjiUse.get(k)!)),
     on: kanji.map(k => k.on.join(',')), kun: kanji.map(k => k.kun.join(',')), g: kanji.map(k => shortMeaning(k.meanings)), sc: kanji.map(k => k.strokes),
@@ -88,12 +109,19 @@ const note = (tags: string[]) => tags.length ? { n: tags.map(t => jmdict.tags[t]
 const wordDetail = (w: WordCard): WordDetail => ({
   ...(w.other.length && { a: w.other }),
   ...(!w.readings.length && w.kana.length > 1 && { kn: w.kana }),
+  ...(examples.has(w.id) && { ex: examples.get(w.id) }),
   s: w.senses.map(s => ({
     p: s.partOfSpeech.join(','), g: s.gloss.map(g => g.text),
     ...note([...s.field, ...s.misc.filter(t => t !== 'uk'), ...s.info]),
   })),
 })
-const kanjiDetail = (k: KanjiCard): KanjiDetail => ({ m: k.meanings, ...(k.grade && { gr: k.grade }) })
+const kanjiDetail = (k: KanjiCard): KanjiDetail => {
+  const d = drawn.get(k.ch)
+  return {
+    m: k.meanings, ...(k.grade && { gr: k.grade }),
+    ...(d && { st: d.strokes }), ...(d?.parts.length && { parts: d.parts.map(p => [p, means.get(p) ?? '']) }),
+  }
+}
 for (let c = 0; c * CHUNK.w < words.length; c++) write(`w-${two(c)}.json`, words.slice(c * CHUNK.w, (c + 1) * CHUNK.w).map(wordDetail))
 for (let c = 0; c * CHUNK.k < kanji.length; c++) write(`k-${two(c)}.json`, kanji.slice(c * CHUNK.k, (c + 1) * CHUNK.k).map(kanjiDetail))
 
@@ -155,6 +183,31 @@ ${notes.reading.map(r => `  - ${r}`).join('\n')}
 - ${notes.inKanji.length} words JMdict marks as usually written in kana, asked in kanji as they are written so at least ${0.3} times as often as in kana: ${notes.inKanji.join(' ')}
 - ${notes.dropped.length} cards left out, by hand (data/overrides/words.json) or as never met in the frequency list: ${notes.dropped.join('; ')}
 - Words written the same and asked on different cards: ${sameForm} spellings
+- ${notes.capped.length} short words in hiragana or of one kanji taken as rarer than their spelling is, by how few example sentences have them: ${notes.capped.slice(0, 60).join('; ')}${notes.capped.length > 60 ? ' …' : ''}
+
+## Example sentences
+
+From Tatoeba: ${sents.filter(x => x.indexed).length} Japanese sentences with an English translation in its index of sentences by
+dictionary word, and ${sents.filter(x => !x.indexed).length} others; ${sents.filter(x => x.reviewed).length} with furigana checked by a person. A word's sentences are those
+the index gives it. ${exNotes.searched.length} words the index has no sentence for have theirs from a search of the text, by spelling and
+furigana: ${exNotes.searched.slice().sort((a, b) => b.freq - a.freq).slice(0, 60).map(w => w.form).join(' ')}${exNotes.searched.length > 60 ? ' …' : ''}
+
+| | N5 | N4 | N3 | N2 | N1 | all |
+|---|---|---|---|---|---|---|
+${row('Words with sentences', LEVELS.map(l => exNotes.perLevel[l]?.[0] ?? 0))}
+${row('Words without', LEVELS.map(l => (exNotes.perLevel[l]?.[1] ?? 0) - (exNotes.perLevel[l]?.[0] ?? 0)))}
+
+${exNotes.kept} sentences kept, ${(exNotes.kept / (words.length - exNotes.none.length)).toFixed(1)} a word that has any; ${Math.round(100 * exNotes.reviewed / exNotes.kept)}% with checked furigana.
+
+Words without a sentence: ${exNotes.none.slice().sort((a, b) => b.freq - a.freq).slice(0, 150).map(w => w.form).join(' ')}${exNotes.none.length > 150 ? ' …' : ''}
+
+| Level | Word | Sentence | Translation |
+|---|---|---|---|
+${LEVELS.flatMap(l => sample(l, 6).filter(w => examples.has(w.id)).map(w => { const [ja, en, , from, to] = examples.get(w.id)![0]; const text = plain(ja); return `| N${l} | ${w.form} | ${from === undefined ? text : `${text.slice(0, from)}**${text.slice(from, to)}**${text.slice(to)}`} | ${en} |` })).join('\n')}
+
+## Strokes
+
+${kanji.filter(k => drawn.has(k.ch)).length} of ${kanji.length} kanji have stroke order from KanjiVG. Without: ${kanji.filter(k => !drawn.has(k.ch)).map(k => k.ch).join(' ') || 'none'}
 
 ## Samples
 

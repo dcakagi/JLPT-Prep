@@ -32,6 +32,7 @@ export type WordNotes = {
   rare: string[]        // rows in a spelling JMdict calls rare, asked in the usual one
   inKanji: string[]     // words usually written in kana, asked in kanji as they are written often enough
   dropped: string[]     // cards left out: by hand, or never met in the frequency list at all
+  capped: string[]      // cards taken as rarer than their spelling is, by their example sentences
 }
 
 /** How often, of the times it is in kana, a word usually written in kana must be in kanji to be asked in kanji. */
@@ -78,8 +79,15 @@ export function shortGloss(senses: JSense[]): string {
 type Surface = { text: string; count: number; own: number }
 type Draft = WordCard & { surfaces: Surface[]; extra: number }
 
-export function buildWords(rows: Row[], all: JWord[], freq: Freq, fixes: WordOverrides = {}): { cards: WordCard[]; notes: WordNotes } {
-  const notes: WordNotes = { noSeq: [], noEntry: [], reading: [], merged: 0, moved: [], rare: [], inKanji: [], dropped: [] }
+/** How many times as common as its count of example sentences says a word may be taken to be, where the count of
+ * how it is written cannot be trusted: Tatoeba's sentences are everyday speech, and a word of the written language
+ * is in few of them. */
+const TRUSTED = 20
+
+/** counts: for each dictionary entry, how many example sentences have it, in all and in each spelling
+ * (entryCounts in tatoeba.ts): the one count that is of the word and not only of how it is written. */
+export function buildWords(rows: Row[], all: JWord[], freq: Freq, fixes: WordOverrides = {}, counts?: Map<string, number>): { cards: WordCard[]; notes: WordNotes } {
+  const notes: WordNotes = { noSeq: [], noEntry: [], reading: [], merged: 0, moved: [], rare: [], inKanji: [], dropped: [], capped: [] }
   const dict = new Map(all.map(w => [w.id, w]))
   const written = new Map<string, JWord[]>()
   for (const w of all) for (const j of w.kanji) written.set(j.text, [...(written.get(j.text) ?? []), w])
@@ -188,18 +196,33 @@ export function buildWords(rows: Row[], all: JWord[], freq: Freq, fixes: WordOve
   }
 
   // How often each is met. The counts are of what is written, so words written the same share one count: つける is
-  // 付ける and 点ける, 一日 is いちにち and ついたち. It is split by what else is known: how often each is written in
-  // kanji of its own, and failing that the easier word is taken as ten times as common for each level between
-  // them (なる "to become" against 生る "to bear fruit").
+  // 付ける and 点ける, 一日 is いちにち and ついたち. It is split as the example sentences have them, in that
+  // spelling (なる is "to become" in 1,533 and "to bear fruit" in 9; 外 is そと far more often than ほか, common as
+  // ほか is written 他). Without those: by how often each is written in kanji of its own,
+  // and failing that the easier word is taken as ten times as common for each level between them.
   const holders = new Map<string, { d: Draft; s: Surface }[]>()
   for (const d of drafts) for (const s of d.surfaces) holders.set(s.text, [...(holders.get(s.text) ?? []), { d, s }])
   for (const same of holders.values()) {
     const count = Math.max(...same.map(h => h.s.count))
-    const weight = (h: typeof same[number]) => Math.min(h.s.own, count) + count * 0.01 * 10 ** (h.d.level - 5)
+    const weight = (h: typeof same[number]) => counts ? (counts.get(`${h.d.seq}\t${signature(h.s.text)}`) ?? 0) + 0.5 : Math.min(h.s.own, count) + count * 0.01 * 10 ** (h.d.level - 5)
     const total = same.reduce((a, h) => a + weight(h), 0)
     for (const h of same) {
       const share = same.length === 1 ? count : total ? count * weight(h) / total : 0
       h.d.freq += share + (h.s.text === h.d.form ? Math.min(h.d.extra, share) : 0)
+    }
+  }
+  // A short word in hiragana, or of one kanji, may be written as something far more common is: まし "better" as the
+  // ます of every polite verb, 的 "target" as the 的 of 積極的. Such a word is taken as no more common than its
+  // example sentences allow: what a word with as many sentences usually counts, times TRUSTED.
+  if (counts) {
+    const sentences = (d: Draft) => counts.get(d.readings.length ? `${d.seq}\t${signature(d.form)}` : d.seq) ?? 0
+    const sure = drafts.filter(d => [...signature(d.form)].length >= 2 && sentences(d) >= 5 && d.freq > 0 && d.surfaces.every(s => holders.get(s.text)!.length === 1))
+    const perSentence = sure.map(d => d.freq / sentences(d)).sort((a, b) => a - b)[sure.length >> 1]
+    if (perSentence) for (const d of drafts) {
+      const n = [...d.form].length
+      if (!(n === 1 && d.readings.length) && !(n <= 3 && /^[ぁ-ゖー]+$/.test(d.form))) continue
+      const most = TRUSTED * perSentence * (sentences(d) + 1)
+      if (d.freq > most) { notes.capped.push(`${d.form} (${d.gloss}): ${sentences(d)} sentences`); d.freq = most }
     }
   }
   const out = new Set(fixes.drop)

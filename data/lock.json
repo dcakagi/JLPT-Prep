@@ -43,5 +43,35 @@
     "file": "wordfreq-large_ja.msgpack.gz",
     "bytes": 1217884,
     "sha256": "e6ab743b939c1802fc03791f1d58dee2861e822ceecdcdee3f0e05b863ef26d8"
+  },
+  "tatoebaIndex": {
+    "file": "tatoeba-2026-12-08-jpn_indices.tar.bz2",
+    "bytes": 2872814,
+    "sha256": "1af7bbe3683f1bc989c5f7cca59749a8e452bb79d81d8fe8c429eda113f13f4a"
+  },
+  "tatoebaJpn": {
+    "file": "tatoeba-2026-12-08-jpn_sentences.tsv.bz2",
+    "bytes": 3419224,
+    "sha256": "00dbadaabd9c5af96094c6c584976e1fc53c8113ee2c71e146cc9e42e8be5e22"
+  },
+  "tatoebaEng": {
+    "file": "tatoeba-2026-12-08-eng_sentences.tsv.bz2",
+    "bytes": 24971714,
+    "sha256": "06f0fe7ea94fb93fda0d5d75822890cfd0e7160ae5f535c6b8fea7e2c04db1fd"
+  },
+  "tatoebaLinks": {
+    "file": "tatoeba-2026-12-08-jpn-eng_links.tsv.bz2",
+    "bytes": 1456814,
+    "sha256": "f2085e3efb49cf8b441da11435998e86725806bfba2868f6896ea8313e43ca2d"
+  },
+  "tatoebaFurigana": {
+    "file": "tatoeba-2026-12-08-jpn_transcriptions.tsv.bz2",
+    "bytes": 4281977,
+    "sha256": "ab6e49efe64769e2d6a9f81fcbaf91fa193d4b25fbf7502d0402a766053a346d"
+  },
+  "kanjivg": {
+    "file": "kanjivg-20260714.xml.gz",
+    "bytes": 3608635,
+    "sha256": "d4a8e5e11533fe6a5d81a158b2c153964322641d2982c90a919461f3c06dca6b"
   }
 }

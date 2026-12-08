@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { plain } from '../src/core/furigana.ts'
 import { hasKanji, isKana, kanjiOf } from '../src/core/ja.ts'
 import { CHUNK, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
 
@@ -81,6 +82,44 @@ describe('built data', () => {
       }
       expect(rows).toBe(n)
     }
+  })
+
+  it('has real sentences for most words, each with the word where it is said to be', () => {
+    const files = readdirSync(path.join(dir, 'built')).filter(f => f.startsWith('w-')).sort()
+    const have = [0, 0, 0, 0, 0, 0]
+    let row = 0
+    for (const file of files) for (const item of read<WordDetail[]>(file)) {
+      const form = w.f[row], level = +w.l[row++]
+      if (!item.ex?.length) continue
+      have[level]++
+      expect(item.ex.length).toBeLessThanOrEqual(4)
+      for (const [ja, en, src, from, to] of item.ex) {
+        expect(typeof src === 'number' && src > 0 && en.length > 0, form).toBe(true)
+        const text = plain(ja)
+        expect(text.length).toBeGreaterThanOrEqual(5)
+        if (from === undefined) continue
+        expect(from >= 0 && to! > from && to! <= text.length, `${form}: ${text}`).toBe(true)
+        // the word as it stands in the sentence shares its first letter with the card, or is its kana
+        if (hasKanji(form)) expect(kanjiOf(text.slice(from, to)).some(ch => form.includes(ch)) || !hasKanji(text.slice(from, to)), `${form}: ${text.slice(from, to)}`).toBe(true)
+      }
+    }
+    // the share of each level's words with a sentence when last looked at, less a little: N5 99%, N1 88%
+    const of = perLevel(w.l)
+    ;[0.97, 0.97, 0.96, 0.92, 0.85].forEach((floor, i) => expect(have[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
+  })
+
+  it('has every kanji drawn, with as many strokes as it has', () => {
+    const files = readdirSync(path.join(dir, 'built')).filter(f => f.startsWith('k-')).sort()
+    let row = 0, off = 0
+    for (const file of files) for (const item of read<KanjiDetail[]>(file)) {
+      const ch = kanji[row], count = k.sc[row++]
+      expect(item.st?.length, ch).toBeGreaterThan(0)
+      for (const d of item.st!) expect(/^[Mm][-\d., a-zA-Z]+$/.test(d), `${ch}: ${d}`).toBe(true)
+      // KANJIDIC and KanjiVG count a few kanji differently, by the form each takes as standard
+      if (item.st!.length !== count) off++
+      for (const [part] of item.parts ?? []) expect(part && part !== ch, ch).toBeTruthy()
+    }
+    expect(off).toBeLessThan(kanji.length * 0.01)
   })
 
   it('is small', () => {

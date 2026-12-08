@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "data": "node scripts/build-data.ts",
+    "data": "node --max-old-space-size=6144 scripts/build-data.ts",
     "check": "npm run typecheck && npm test && npm run build",
     "e2e": "node e2e/smoke.mjs",
     "icons": "node scripts/icons.mjs"

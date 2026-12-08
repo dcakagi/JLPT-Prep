@@ -40,8 +40,9 @@ export type Sentence = [ja: string, en: string, src: number | string, from?: num
 export type WordDetail = { a?: string[]; kn?: string[]; s: { p: string; g: string[]; n?: string }[]; ex?: Sentence[] }
 
 /** m: all meanings. gr: school grade (8: taught in secondary school; none: not a jōyō kanji).
- * st: strokes, as SVG paths in a 109 × 109 box. parts: what it is made of. */
-export type KanjiDetail = { m: string[]; gr?: number; st?: string[]; parts?: string[]; ex?: Sentence[] }
+ * st: strokes in the order written, as SVG paths in a 109 × 109 box. parts: what it is made of, each with what
+ * that means where it is known. Its example sentences are those of the words it is in. */
+export type KanjiDetail = { m: string[]; gr?: number; st?: string[]; parts?: [part: string, means: string][] }
 
 /** short, long: explanations. form: how it is formed. ex: real sentences; hx: examples written for the lesson. */
 export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: [ja: string, en: string][] }

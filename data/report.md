@@ -33,52 +33,105 @@ Kanji with a level from their words, not from the list: 分 N5 無 N5 可 N5 誰
 - 180 words JMdict marks as usually written in kana, asked in kanji as they are written so at least 0.3 times as often as in kana: 色々 美味しい お巡りさん 鞄 可愛い 沢山 煙草 付ける 所 無くす 葉書 真っ直ぐ 皆 良く 分かる 致す 頂く 上手い 玩具 随分 凄い 大体 大抵 大分 駄目 無くなる 髭 酷い 葡萄 宜しい 悪戯 従兄弟 言わば 兎 恐らく 籠 被る 可哀想 諺 猿 叱る 従って 喋る 既に 全て 度々 掴む 繋ぐ 共に 無し 何で 何とか 馬鹿 鋏 轢く 紐 埃 当てはまる 炙る 溢れる 一旦 お洒落 大人しい 兼ねる 被せる 剃刀 痒い 屑 草臥れる 胡椒 拵える 御覧 遡る 囁く 匙 流石 痺れる 済まない 逸れる 算盤 大層 畳む 溜まる 躊躇う 千切る 繋がり 繋がる 繋げる 躓く 所々 何となく 睨む 鋸 呑気 剥がす 梯子 嵌める 捻る 平仮名 塞がる 箒 撒く 跨ぐ 瞼 間もなく 稀 剥く 銘々 面倒臭い 元々 物凄い 揉む 煉瓦 蝋燭 誂える 予め 弄る 労る 団扇 鬱陶しい 雄 自ずから 疎か 踵 微か 霞む 辛うじて 癌 嘴 貶す 漕ぐ 誤魔化す 囀る 攫う 躾 萎びる 染みる 皺 掬う 逸らす 逞しい 辿る 容易い 弛む 段々 畜生 辻褄 呟く 瞑る 摘む 到底 咄嗟 尚更 詰る 懐く 何だか 滲む 捻れる 長閑 捗る 儚い 剥げる 蓮 蜂蜜 遥か 馬鹿馬鹿しい 一頃 雛 相応しい 斑 綻びる 賄う 丸ごと 無茶苦茶 雌 専ら 揉める 脆い 余程 藁
 - 10 cards left out, by hand (data/overrides/words.json) or as never met in the frequency list: あ (2394370, N4: ah; oh); しかる (1394730, N4: that kind of; such a); お (2826528, N3: honorific/polite/humble prefix); ド (2252690, N3: extreme; ultra; mega); 佚 (1585390:佚, N2: being comfortable; relaxing); 含嗽 (2797680:含嗽, N1: gargling; rinsing one's mouth); か (2220320, N1: counter used with Sino-Japanese words); ご (1270190, N1: honorific/polite/humble prefix); 秭 (2542020:秭, N1: 10^24; septillion); と (1008490, N1: if; when)
 - Words written the same and asked on different cards: 128 spellings
+- 100 short words in hiragana or of one kanji taken as rarer than their spelling is, by how few example sentences have them: あれ (huh?; eh?; what?): 5 sentences; 一 (one; 1): 31 sentences; じゃ (then; well; so): 42 sentences; 年 (year; age): 115 sentences; けれど (but; however; although): 0 sentences; うがい (gargling; rinsing one's mouth): 0 sentences; 帯 (obi): 2 sentences; 学 (learning; scholarship; study): 4 sentences; 旧 (old; former; ex-): 3 sentences; 局 (bureau; department): 2 sentences; 位 (throne; crown; (nobleman's) seat): 3 sentences; 県 (prefecture; county; department): 9 sentences; 小 (smallness; small item): 1 sentences; 正 ((logical) true; regular): 0 sentences; 性 (nature; sex): 30 sentences; 田 (rice field): 0 sentences; たま (occasional; infrequent; rare): 1 sentences; 地 (earth; ground; land): 8 sentences; 出 (coming out; going out; outflow): 12 sentences; 不 (un-; non-): 0 sentences; 不 (un-; non-): 0 sentences; 松 (pine tree; highest): 0 sentences; 無 (nothing; naught; nought): 7 sentences; 飯 (cooked rice; meal): 1 sentences; 元 (former; ex-; past): 7 sentences; 素 (origin; source; beginning): 0 sentences; よる (to be due to; to be caused by): 4 sentences; 来 (next; coming): 2 sentences; 各 (each; you): 0 sentences; おやつ (between-meal snack): 3 sentences; 郡 (district; county): 2 sentences; しいん (silently; quietly): 2 sentences; ついで (opportunity; occasion; chance): 0 sentences; 丼 (porcelain bowl; donburi): 0 sentences; ならう (to imitate; to follow; to copy): 1 sentences; はんこ (seal; stamp; chop): 0 sentences; 相 (together; mutually; reciprocally): 0 sentences; 垢 (dirt; filth; grime): 0 sentences; 麻 (cannabis; hemp): 0 sentences; あられ (hail; graupel): 0 sentences; いとま ((spare) time; free time; leisure): 0 sentences; 古 (antiquity; ancient times; bygone days): 0 sentences; 員 (member): 8 sentences; 器 (bowl; vessel; container): 3 sentences; 重 (-fold; -ply): 0 sentences; 園 (garden; orchard; park): 2 sentences; おいて (at (a time or place); in; on): 1 sentences; 長 (head; chief; leader): 0 sentences; 科 (department; course): 0 sentences; か (counter used with Sino-Japanese words): 1 sentences; 画 (stroke): 1 sentences; 観 (look; appearance): 3 sentences; 館 ((large) building; public building; hall): 1 sentences; がる (to show signs of being; to feel; to think): 1 sentences; 期 (period; time): 3 sentences; 甲 (first sign of the Chinese calendar): 0 sentences; 共 (together with; same): 0 sentences; 区 (ward; borough; city): 3 sentences; 頃 (qing): 0 sentences; 系 (system; lineage; group): 4 sentences …
+
+## Example sentences
+
+From Tatoeba: 148170 Japanese sentences with an English translation in its index of sentences by
+dictionary word, and 85862 others; 101632 with furigana checked by a person. A word's sentences are those
+the index gives it. 353 words the index has no sentence for have theirs from a search of the text, by spelling and
+furigana: 合わせ 申し訳 フリー 二十 一通り 現れ 慣れ 閲覧 運用 経る 匂う 具体 本格 いただきます 芸能 割と 中継 民主 正規 バン アウト マッチ 司法 切り替える こんばんは 合成 保育 八日 共和 ペア マッサージ 修行 自主 本名 合理 松 状 等 罰 果てる 零 公認 六日 特許 お祭り 軽減 合同 立体 グランド 留まる 分散 振動 主導 盛る 盛る 個体 レンジ 濃度 構え 共産 …
+
+| | N5 | N4 | N3 | N2 | N1 | all |
+|---|---|---|---|---|---|---|
+| Words with sentences | 667 | 626 | 1645 | 1669 | 2706 | 7313 |
+| Words without | 5 | 6 | 24 | 105 | 379 | 519 |
+
+25438 sentences kept, 3.5 a word that has any; 50% with checked furigana.
+
+Words without a sentence: できもの かたかな 始めに 一別 その外 強いて 下番 主なる 何々 サークル 体付き 旧事 悪日 規格 眼鏡 抽選 けれど うがい 正 田 不 不 素 各 ついで 丼 はんこ 相 麻 あられ いとま 古 重 長 科 甲 頃 魂 業 杯 商 代 殿 助 たれ 反 未 単 歩 まとめ もって かな 優 奴 流 堀 館 溶く 直 庁 棟 蔵 難 斬る 膜 しもべ 穂 伊 九日 故 画期 無 予言 とろける 自衛 返還 来場 ずれ 威力 溝 園 筒 住 原 了 いっそ 動員 桐 埋め込む 先先週 股 丁々 くぐる 改定 云々 ゼミ サンキュー 生 配列 トーン 亜科 釜 座標 スプリング 地盤 共存 横綱 御主人 宝器 水産 強行 並びに 蒸す おおい 過疎 遣い 土木 歌謡 道場 公募 目安 仙 女子 一律 えい 文芸 タイムリー 基 衆 掌 赴任 灯 瓦 断面 土俵 元年 質疑 貯蔵 下地 特産 先先月 渦 着色 養護 空き間 失調 何卒 インターナショナル 等級 結束 …
+
+| Level | Word | Sentence | Translation |
+|---|---|---|---|
+| N5 | いる | 台所に猫が**いる**。 | There is a cat in the kitchen. |
+| N5 | 待つ | バスを**待っています**。 | I'm waiting for the bus. |
+| N5 | 歩く | **歩いて**行きますか？それともバスで行きますか？ | Will you go on foot or by bus? |
+| N5 | 軽い | 私は気が短いし、口も**軽い**男だ。 | I'm short-tempered, and a loose-tongued man. |
+| N5 | 図書館 | 私たちの学校には立派な**図書館**があります。 | We have a nice school library. |
+| N5 | 紅茶 | **紅茶**２杯とコーヒー１杯ください。 | Two teas and a coffee, please. |
+| N4 | 思う | 彼は正しいと**思う**。 | I think that he is right. |
+| N4 | 大事 | 彼は私たちにとって**大事な**人だ。 | He is precious to us. |
+| N4 | 落とす | 道の途中で鍵を**落とした**に違いない。 | I must have lost my key along the way. |
+| N4 | 両方 | この手袋は**両方**がそろっていない。 | Their gloves are not in pairs. |
+| N4 | 包む | 彼女は贈り物を紙に**包んだ**。 | She wrapped the present in paper. |
+| N4 | 焼ける | 地面が日に**焼けて**、からからに乾いて固くなった。 | The sun baked the ground dry. |
+| N3 | こと | 「Ｕ．Ｆ．Ｏとは何を表しているの」「未確認飛行物体の**こと**だと思う」 | "What does U.F.O. stand for?" "It means Unidentified Flying Object, I guess." |
+| N3 | 明らか | その船が沈んだのは**明らか**だ。 | It is clear that the ship sank. |
+| N3 | 拡大 | この顕微鏡は物を１００倍に**拡大**する。 | This microscope magnifies objects by 100 times. |
+| N3 | 訳 | あなたの**訳**を彼の訳と比べてみなさい。 | Compare your translation with his. |
+| N3 | 留学 | 私は自分の力で**留学**するつもりだ。 | I will study abroad on my own. |
+| N3 | 鋭い | ここに**鋭い**痛みがあります。 | I have a sharp pain here. |
+| N2 | そのため | **そのため**、派遣労働者は劣悪な労働条件の下で働いている。 | For that reason, temporary workers are working under inferior conditions. |
+| N2 | 自治 | その教師は学生**自治**委員会の決定を支持した。 | The teacher affirmed the decision of the student council. |
+| N2 | 気配 | 秋の**気配**が感じられた。 | There was a hint of fall in the air. |
+| N2 | 金魚 | **金魚**に餌をやってるの。 | I'm feeding the goldfish. |
+| N2 | 目下 | **目下**の者をないがしろにするな。 | Don't ignore your subordinates. |
+| N1 | これ | **これ**は面白い本だよ。 | This is an interesting book. |
+| N1 | 保管 | 領収書は必ず**保管**してください。 | Make sure you save the receipt. |
+| N1 | フォーム | これらの**フォーム**のアカウントを私はもってません。 | I do not have an account in these forums. |
+| N1 | 緩む | 普通ネジはね、のの字に回すと締まって、のの字の反対に回すと**緩む**んだよ。 | Normal screws when turned clockwise will tighten and when turned anti-clockwise will loosen. |
+| N1 | 仰ぐ | 彼は彼らの師と**仰がれた**。 | He was respected as their teacher. |
+| N1 | モーテル | この通りの**モーテル**はどこも満室だ。 | All the motels on this road are full. |
+
+## Strokes
+
+2315 of 2315 kanji have stroke order from KanjiVG. Without: none
 
 ## Samples
 
 | Level | Form | Readings | Gloss | Part of speech | −log10 frequency |
 |---|---|---|---|---|---|
-| N5 | ある |  | to be; to exist; to live | v (v5r-i,vi) | 1.75 |
-| N5 | しかし |  | however; but | x (conj) | 3.43 |
-| N5 | 始まる | はじまる | to begin; to start; to commence | v (v5r,vi) | 3.79 |
-| N5 | 右 | みぎ | right; right-hand side | n (n,adj-no) | 4.02 |
-| N5 | 後ろ | うしろ | back; behind; rear | n (n,adj-no) | 4.24 |
-| N5 | 時計 | とけい | clock; watch; timepiece | n (n) | 4.48 |
-| N5 | スカート |  | skirt | n (n) | 4.70 |
-| N5 | 厚い | あつい | thick; deep; heavy | i (adj-i) | 5.05 |
+| N5 | いる |  | to be; to exist | v (v1,vi) | 1.65 |
+| N5 | 読む | よむ | to read; to recite | v (v5m,vt) | 3.45 |
+| N5 | ニュース |  | news | n (n) | 3.80 |
+| N5 | 動物 | どうぶつ | animal; living creature; beast | n (n) | 4.03 |
+| N5 | 軽い | かるい / かろい | light; feeling light | i (adj-i) | 4.27 |
+| N5 | 辺 | へん | area; vicinity; region | n (n) | 4.49 |
+| N5 | おばさん |  | aunt | n (n) | 4.71 |
+| N5 | 茶色 | ちゃいろ | brown; light brown; tawny | n (n,adj-no) | 5.10 |
 | N4 | 思う | おもう | to think; to consider; to believe | v (v5u,vt) | 2.62 |
-| N4 | 進む | すすむ | to advance; to go forward; to move forward | v (v5m,vi) | 3.79 |
-| N4 | 止める | とめる | to stop; to turn off | v (v1,vt) | 3.99 |
-| N4 | プレゼント |  | present; gift | n (n,vs,vt) | 4.17 |
-| N4 | 運ぶ | はこぶ | to carry; to transport; to move | v (v5b,vt) | 4.38 |
-| N4 | 細かい | こまかい | small; fine | i (adj-i) | 4.60 |
-| N4 | なるべく |  | as (much) as possible; as (much) as one can | d (adv) | 4.82 |
-| N4 | アクセサリー |  | accessory; jewelry | n (n) | 5.17 |
-| N3 | こと |  | thing; matter | n (n) | 2.27 |
-| N3 | 誕生 | たんじょう | birth; nativity | n (n,vs,vi) | 3.98 |
-| N3 | 友 | とも | friend; companion; comrade | n (n) | 4.22 |
-| N3 | たった |  | only; merely; but | a (adj-f,adv) | 4.37 |
-| N3 | 離婚 | りこん | divorce | n (n,vs,vi) | 4.52 |
-| N3 | 評判 | ひょうばん | reputation; (public) estimation; popularity | n (n,adj-no) | 4.68 |
-| N3 | 幕 | まく | curtain; act | n (n) | 4.85 |
-| N3 | 歩道 | ほどう | footpath; walkway; sidewalk | n (n) | 5.13 |
-| N2 | ならう |  | to imitate; to follow; to copy | v (v5u,vi) | 3.47 |
-| N2 | 比較的 | ひかくてき | comparatively; relatively | d (adv) | 4.59 |
-| N2 | 派手 | はで | showy; loud; flashy | n (adj-na,n) | 4.85 |
+| N4 | 変える | かえる | to change; to alter; to transform | v (v1,vt) | 3.79 |
+| N4 | 決まる | きまる | to be decided; to be settled; to be fixed | v (v5r,vi) | 4.00 |
+| N4 | 地震 | じしん | earthquake | n (n) | 4.17 |
+| N4 | 珍しい | めずらしい | rare; uncommon; unusual | i (adj-i) | 4.39 |
+| N4 | もうすぐ |  | soon; shortly; before long | d (exp,adv) | 4.60 |
+| N4 | 泊まる | とまる | to stay at; to be docked | v (v5r,vi) | 4.83 |
+| N4 | ジャム |  | jam | n (n) | 5.19 |
+| N3 | こと |  | thing; matter | n (n) | 2.26 |
+| N3 | 残す | のこす | to leave | v (v5s,vt) | 4.00 |
+| N3 | 連れ | つれ | companion; company | n (n) | 4.23 |
+| N3 | 来 | らい | next; coming | x (pref) | 4.38 |
+| N3 | 必死 | ひっし | frantic; frenetic; desperate | a (adj-na,adj-no) | 4.53 |
+| N3 | 孫 | まご | grandchild | n (n) | 4.69 |
+| N3 | クリーム |  | cream; ice cream | n (n) | 4.86 |
+| N3 | インク |  | ink | n (n) | 5.15 |
+| N2 | そのため |  | hence; for that reason | x (exp) | 3.65 |
+| N2 | 国立 | こくりつ | national | n (adj-no,n) | 4.59 |
+| N2 | 自然科学 | しぜんかがく | natural science | n (n) | 4.85 |
 | N2 | 酢 | す | vinegar | n (n) | 5.06 |
 | N2 | 金魚 | きんぎょ | goldfish | n (n) | 5.25 |
 | N2 | 貯蔵 | ちょぞう | storage; preservation; stocking | n (n,vs,vt) | 5.46 |
-| N2 | 錆びる | さびる | to rust; to become rusty | v (v1,vi) | 5.68 |
-| N2 | 通ずる | つうずる | to be open; to lead; to connect | v (vz,vi) | 6.00 |
-| N1 | まし |  | better; preferable; less objectionable | a (adj-na) | 2.64 |
-| N1 | 配置 | はいち | arrangement; deployment; stationing | n (n,vs,vt) | 4.50 |
-| N1 | 上回る | うわまわる | to exceed; to surpass; to be more than | v (v5r,vt) | 4.83 |
-| N1 | 抜け出す | ぬけだす | to slip out; to sneak away; to break free | v (v5s,vi) | 5.06 |
-| N1 | 免除 | めんじょ | exemption; exoneration; discharge | n (n,vs,vt) | 5.26 |
-| N1 | 黒字 | くろじ | (being in) the black; surplus | n (n) | 5.48 |
-| N1 | 土手 | どて | embankment; bank | n (n) | 5.72 |
-| N1 | 束の間 | つかのま | moment; brief space of time | n (exp,n,adj-no) | 6.11 |
+| N2 | 暖める | あたためる / あっためる | to warm; to heat | v (v1,vt) | 5.68 |
+| N2 | 経度 | けいど | longitude | n (n) | 6.01 |
+| N1 | これ |  | this; this one | n (pn) | 2.69 |
+| N1 | 文書 | ぶんしょ / もんじょ | document; writing; letter | n (n) | 4.52 |
+| N1 | 流通 | りゅうつう | circulation; distribution | n (n,vs,vi) | 4.84 |
+| N1 | 人体 | じんたい | human body | n (n) | 5.05 |
+| N1 | 負債 | ふさい | debt; liabilities | n (n) | 5.25 |
+| N1 | 出社 | しゅっしゃ | going to work; coming to work | n (n,vs,vi) | 5.47 |
+| N1 | 法学 | ほうがく | law; jurisprudence | n (n) | 5.71 |
+| N1 | 肉親 | にくしん | blood relationship; blood relative | n (n) | 6.06 |
 
 ## Files
 
-57 files, 1.98 MB in all. index.json: 704 KB.
+57 files, 7.60 MB in all. index.json: 704 KB.

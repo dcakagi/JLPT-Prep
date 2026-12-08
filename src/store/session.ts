@@ -1,10 +1,11 @@
 // One learner's progress: the cards, the level of each kind, what was set, and the count of each day. Kept in
 // memory while the app runs, and written after every answer.
-import { fit, MUS, place, restart, TS, type Placement } from '../core/placement.ts'
-import { KINDS, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
+import { fit, MUS, pKnown, place, restart, TS, type Placement } from '../core/placement.ts'
+import { KANJI, KINDS, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
 import { DAY, status, type Card } from '../core/srs.ts'
 import { first, mark, review, type Result, type Study } from '../core/study.ts'
 import { edge, type Data } from '../data/deck.ts'
+import { itemId } from '../data/types.ts'
 import type { Put, Store } from './db.ts'
 
 /** level: the level declared, 5 to 1, or 0 for a beginner; unset until the first run.
@@ -20,6 +21,9 @@ export type Settings = {
   every: number
   typing: boolean
 }
+/** How likely a kanji never asked must be known, for sentences to leave its furigana out. */
+const READS = 0.8
+
 export const DEFAULTS: Settings = { on: [true, true, true], mix: [1, 4, 2], pace: 0, every: 10, typing: true }
 
 /** A day's count: questions, those all right, and new items among them. */
@@ -153,6 +157,14 @@ export class Session {
   }
 
   today(now: number): Day { return this.days[dayOf(now)] ?? { n: 0, ok: 0, fresh: 0 } }
+  /** Whether a kanji is one the learner reads: learned here, or as likely as READS to be known for being below
+   * their level. A sentence shows no furigana over these. */
+  reads = (ch: string): boolean => {
+    const k = this.data.at.get(itemId('k', ch))
+    if (k === undefined) return false
+    const c = this.study.cards[k]
+    return c ? status(c, 'r') === 'known' : pKnown(this.data.deck.x[k], this.study.fits[KANJI]) >= READS
+  }
   learning(): number { return this.study.cards.reduce((a, c) => a + (c && status(c) === 'learning' ? 1 : 0), 0) }
 
   private cardPuts(items: number[]): Put[] {

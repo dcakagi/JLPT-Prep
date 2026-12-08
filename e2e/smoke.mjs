@@ -73,6 +73,44 @@ const shot = (page, name) => page.screenshot({ path: path.join(out, `${name}.png
  * moved on by hand, so that the run takes seconds. */
 const think = (page, seconds = 9) => page.clock.fastForward(seconds * 1000)
 
+/** From the answer of a word: its sentences, and the card of one of its kanji looked up and closed again.
+ * Returns whether this answer had what is needed to try. */
+async function lookUp(page, tag) {
+  if (await page.locator('.answer .parts button').count() === 0) return false
+  await page.locator('.answer .examples li').first().waitFor({ timeout: 3000 }).catch(() => {})
+  if (await page.locator('.answer .examples li').count() === 0) return false
+  check(await page.locator('.answer .examples mark').count() > 0, 'a word\'s sentences mark the word')
+  check(await page.locator('.answer .examples a.src').first().getAttribute('href').then(h => /^https:\/\/tatoeba\.org\/sentences\/show\/\d+$/.test(h)), 'each sentence links to its source')
+  const ja = page.locator('.answer .examples .ja').first(), ruby = () => ja.locator('rt').count(), few = await ruby()
+  await ja.click()
+  check(await ruby() >= few && await ruby() > 0, 'a tap on a sentence shows all its furigana')
+  await shot(page, `${tag}-word`)
+  await ja.click()
+  check(await ruby() === few, 'and another hides it again')
+
+  const ch = await page.locator('.answer .parts button .ch').first().innerText()
+  await page.locator('.answer .parts button').first().click()
+  const sheet = page.locator('.sheet')
+  await sheet.locator('.strokes .ink path').first().waitFor()
+  check((await sheet.locator('.answer .form').innerText()) === ch, 'a kanji of a word opens as a card')
+  check(await sheet.locator('.strokes .ink path').count() === index.k.sc[kanji.indexOf(ch)], 'with every stroke drawn')
+  // the strokes are drawn one after another: each is waiting or moving, and all are there at the end
+  const drawing = await sheet.locator('.strokes .ink path').evaluateAll(ps => ps.map(p => p.getAnimations().length))
+  check(drawing.every(n => n === 1), 'one stroke after another')
+  await sheet.locator('.strokes .ink path').evaluateAll(ps => ps.forEach(p => p.getAnimations().forEach(a => a.finish())))
+  check(await sheet.locator('.strokes .ink path').evaluateAll(ps => ps.every(p => parseFloat(getComputedStyle(p).strokeDashoffset) === 0)), 'until the kanji is whole')
+  await page.screenshot({ path: path.join(out, `${tag}-kanji.png`) })
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'the card fits the screen')
+  if (await sheet.locator('.words button').count()) {
+    await sheet.locator('.words button').first().click()
+    await sheet.getByRole('button', { name: /Back/ }).click()
+    check((await sheet.locator('.answer .form').innerText()) === ch, 'a word looked up from it leads back to it')
+  }
+  await page.keyboard.press('Escape')
+  check(await sheet.count() === 0, 'Escape closes it')
+  return true
+}
+
 async function firstRun(page, tag) {
   await page.clock.install({ time: new Date() })
   await page.goto(URL)
@@ -100,16 +138,18 @@ try {
     await page.locator('.prompt').waitFor()
 
     const asked = [first]
-    let back = false
+    let back = false, looked = false
     for (let q = 0; q < 30; q++) {
       const form = await page.locator('.prompt').innerText()
       if (form === first) back = true
       asked.push(await answer(page, true))
       if (q === 3) await shot(page, 'desktop-4-right')
+      looked ||= await lookUp(page, 'desktop-6')
       await think(page)
       await page.getByRole('button', { name: /Next/ }).click()
       await page.locator('.prompt').waitFor()
     }
+    check(looked, 'a word with sentences and kanji was among the questions')
     check(back, 'what was missed comes back within the sitting')
     check(new Set(asked).size > 10, `different items are asked (${new Set(asked).size} of ${asked.length})`)
     const bar = await page.locator('.bar').innerText()
@@ -153,6 +193,14 @@ try {
     await shot(page, 'phone-3-answer')
     const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
     check(!wide, 'nothing is wider than the screen')
+    let looked = await lookUp(page, 'phone-6')
+    for (let q = 0; q < 12 && !looked; q++) {
+      await page.getByRole('button', { name: /Next/ }).click()
+      await page.locator('.prompt').waitFor()
+      await answer(page, true)
+      looked = await lookUp(page, 'phone-6')
+    }
+    check(looked, 'a word with sentences and kanji was among the questions')
     await page.getByRole('button', { name: /Next/ }).click()
     await page.locator('.prompt').waitFor()
     await page.goto(URL + '#settings')
