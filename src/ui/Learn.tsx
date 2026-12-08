@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { KANJI, WORD } from '../core/queue.ts'
+import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { status, type Aspect } from '../core/srs.ts'
 import type { Result } from '../core/study.ts'
 import { shown } from '../data/deck.ts'
@@ -128,7 +128,7 @@ export function Learn({ s }: { s: Session }) {
         <span className="muted">{isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
       </div>
       {!done && <>
-        <div className={`prompt ${me.kind === KANJI ? 'kanji' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
+        <div className={`prompt ${me.kind === KANJI ? 'kanji' : me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
         {twins && <p className="hint muted">{POS_CLASS[d.index.w.p[me.row]]}</p>}
       </>}
       {/* what was typed stays where it was typed, judged, and the card comes under it */}

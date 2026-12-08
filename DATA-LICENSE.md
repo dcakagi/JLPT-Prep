@@ -15,20 +15,30 @@ level in this data is a community estimate.
 | Kanji levels | [kanji-data](https://github.com/davidluzgouveia/kanji-data) by David Gouveia (the `jlpt_new` field) | MIT; KANJIDIC-derived data CC BY-SA |
 | Word levels | [yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) by Stephen Kraus, from [Jonathan Waller's JLPT lists](https://www.tanos.co.uk/jlpt/) | CC BY-SA 4.0; Waller's lists CC BY |
 | Word and kanji frequency | [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer (the `large_ja` list) | Data CC BY-SA 4.0 |
-
 | Example sentences, their translations and furigana; which sentence has which word | [Tatoeba](https://tatoeba.org): its sentences, links, transcriptions and the sentence index made for [WWWJDIC](https://www.edrdg.org/wiki/index.php/Sentence-Dictionary_Linking) | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
 | Stroke order and components of kanji | [KanjiVG](https://kanjivg.tagaini.net) © Ulrich Apel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Grammar patterns: their names, levels, explanations, how they are formed, and the examples written for each lesson | [hanabira.org](https://hanabira.org), from its [content repository](https://github.com/tristcoil/hanabira.org-japanese-content) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Each sentence is kept with its Tatoeba number, and the app links it to its page there, where its authors are
 named. Sentences are shown as written; only the choice among them is this project's.
 
-Still to come, as the feature that uses it is built: grammar points from [hanabira.org](https://hanabira.org)
-(CC BY 4.0).
+A grammar pattern's real sentences are Tatoeba's too, found by this project's own search (below). Where that
+search finds fewer than three, the pattern keeps the examples hanabira.org wrote for its lesson; the app shows
+those under their own heading, with a link to hanabira.org.
 
 ## What was changed
 
 The data is not a copy of any source. Words are joined across sources by JMdict entry number; rows of the lists
 that differ only in kana are merged; spellings JMdict marks as rare are replaced by the usual one; glosses are
 shortened for the quiz; a few rows are corrected or left out by hand (`data/overrides`). Stroke paths are rounded
-to a tenth of a unit, and only the first level of a kanji's components is kept. `data/report.md` lists
-what each build merged, moved and left out.
+to a tenth of a unit, and only the first level of a kanji's components is kept.
+
+Grammar lessons that name the same pattern are merged into one, at the easiest of their levels; a pattern's short
+meaning is the glosses quoted in its lesson's explanation. The sentences shown for a pattern are found by splitting
+every Tatoeba sentence into words with [kuromoji](https://github.com/takuyaa/kuromoji.js) and its IPA dictionary,
+and looking for the pattern's words in the forms and positions they take in the lesson's own examples. That
+search goes by form, not sense, so a sentence may use the same words another way. The tokeniser and its
+dictionary are used only while building: neither is part of the built data. The furigana on a lesson's own
+examples is the tokeniser's, not a person's.
+
+`data/report.md` lists what each build merged, moved and left out, and what it found for each grammar pattern.

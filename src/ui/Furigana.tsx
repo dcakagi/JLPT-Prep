@@ -3,16 +3,16 @@ import { pieces } from '../core/furigana.ts'
 import { isKanji } from '../core/ja.ts'
 
 /** A sentence with its furigana (furigana.ts). Furigana is shown over what has a kanji the reader does not know
- * yet (`known` says which they do), or over everything if `all`. The stretch from `from` to `to`, counted in the
- * sentence without furigana, is marked: the word the sentence is an example of. */
-export function Furigana({ text, known, all, from, to }: { text: string; known?: (ch: string) => boolean; all?: boolean; from?: number; to?: number }) {
-  const hit = (a: number, b: number) => from !== undefined && to !== undefined && a < to && b > from
+ * yet (`known` says which they do), or over everything if `all`. The stretches in `marks` (a from and a to for
+ * each, counted in the sentence without furigana) are marked: what the sentence is an example of. */
+export function Furigana({ text, known, all, marks = [] }: { text: string; known?: (ch: string) => boolean; all?: boolean; marks?: number[] }) {
+  const hit = (a: number, b: number) => marks.some((from, j) => j % 2 === 0 && a < marks[j + 1] && b > from)
   const out: ReactNode[] = []
   for (const p of pieces(text)) {
     const end = p.at + p.base.length
     if (p.ruby === undefined) {
       // plain text: cut where the marked stretch begins and ends
-      const cuts = [p.at, ...[from, to].filter((c): c is number => c !== undefined && c > p.at && c < end), end]
+      const cuts = [p.at, ...[...new Set(marks)].filter(c => c > p.at && c < end).sort((a, b) => a - b), end]
       for (let j = 0; j + 1 < cuts.length; j++) {
         const part = p.base.slice(cuts[j] - p.at, cuts[j + 1] - p.at)
         out.push(hit(cuts[j], cuts[j + 1]) ? <mark key={`${p.at}.${j}`}>{part}</mark> : part)

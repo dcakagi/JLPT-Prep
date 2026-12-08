@@ -83,6 +83,809 @@ Words without a sentence: できもの かたかな 始めに 一別 その外 �
 | N1 | 階層 | **階層**問題に対する、消費社会論の著である。 | It is a literary work confronting the class problem of a consumer society. |
 | N1 | 変遷 | 表面上、本書の大部分は一連の事例の**変遷**を記録したものである。 | On the surface the book consists mostly of a series of case histories. |
 
+## Grammar
+
+828 lessons from hanabira.org, 776 patterns: 52 lessons name a pattern an easier lesson has, and are left to it.
+A pattern is looked for in the Tatoeba sentences if it is found in at least three in five of its own lessons' examples and
+is long enough to tell from other uses. With 3 real sentences or more it shows those; with fewer, also the examples
+written for its lesson.
+
+| | N5 | N4 | N3 | N2 | N1 | all |
+|---|---|---|---|---|---|---|
+| Patterns | 135 | 119 | 114 | 172 | 236 | 776 |
+| Looked for | 107 | 112 | 105 | 161 | 211 | 696 |
+| With 5 real sentences | 93 | 109 | 93 | 106 | 62 | 463 |
+| With 3 or 4 | 4 | 2 | 3 | 12 | 17 | 38 |
+| With 1 to 2 | 5 | 1 | 7 | 23 | 55 | 91 |
+| Looked for, none found | 5 | 0 | 2 | 20 | 77 | 104 |
+| Not looked for | 28 | 7 | 9 | 11 | 25 | 80 |
+
+Lessons left to an easier one: Verb ています (N5; also N5); Verb ることができる (N5; also N4); Noun くらい～ (N5; also N3); A より B のほうが～ (N5; also N4); Noun で～ (N5; also N4); Noun に～ (N5; also N4); Noun も～ (N5; also N4); ～の (N5; also N3); Verb ている (N4; also N3); ～まで (N4; also N3); Verb ように (N4; also N3, N3, N3); ～という (N4; also N3); ～という Noun (N4; also N1); Verb てみる (N4; also N3); Verb ながら (N4; also N2); Verb たところ (N4; also N3, N2); ～まま (N4; also N3); ～みたいだ (N4; also N3); Noun ばかり (N4; also N3); Verb てほしい (N4; also N3); Verb ように言う (N4; also N3); Verb させられる (N4; also N1); ～かなあ (N4; also N3); A。それで B (N4; also N2); Verb ようと思う (N4; also N3); ～ても / でも (N4; also N3); ～うちに (N3; also N2); ～に対して (N3; also N2); ～わけではない (N3; also N2); ～ことになっている (N3; also N2); ～において (N3; also N2); ～とおり (N3; also N2); ～っぱなし (N3; also N2); ～としたら (N3; also N2); ～わけにはいかない (N3; also N2); ～わけだ (N3; also N2); ～くせに (N3; also N2); ～たとたん (N3; also N2); ～わけがない (N3; also N2); ～から～にかけて (N3; also N2); ～ばかりか～も (N3; also N2); ～ないことはない (N3; also N2); ～ざるを得ない (N2; also N1); ～そうにない (N2; also N1); ～ようがない (N2; also N1); ～てこそ (N2; also N1); Noun のことだから (N2; also N1); ～にしろ～にしろ (N2; also N1); ～につけ～につけ (N2; also N1)
+
+Not looked for:
+
+- N5 A は B が～: too short to tell from other uses
+- N5 A は B より～: too short to tell from other uses
+- N5 A。では、～B: too short to tell from other uses
+- N5 Noun か Noun か～: too short to tell from other uses
+- N5 Noun から Noun まで: too short to tell from other uses
+- N5 Noun で～: too short to tell from other uses
+- N5 Noun と～: too short to tell from other uses
+- N5 Noun に～: too short to tell from other uses
+- N5 Noun は～: too short to tell from other uses
+- N5 Noun も～: too short to tell from other uses
+- N5 Noun や Noun など～: too short to tell from other uses
+- N5 Noun を～: too short to tell from other uses
+- N5 Verb て～: too short to tell from other uses
+- N5 Verb るの～: too short to tell from other uses
+- N5 あまり～ありません: found in 1 of its 4 examples
+- N5 い-Adjective く Verb: too short to tell from other uses
+- N5 い-Adjective て: too short to tell from other uses
+- N5 い-Adjective: Negative Polite Form: nothing to look for in the title
+- N5 な-Adjective で～: too short to tell from other uses
+- N5 な-Adjective に Verb: too short to tell from other uses
+- N5 なん～: found in 2 of its 4 examples
+- N5 ～からもらいます: found in 0 of its 4 examples
+- N5 ～が: too short to tell from other uses
+- N5 ～が、～: too short to tell from other uses
+- N5 ～が私にくれます: found in 0 of its 4 examples
+- N5 ～にあげます: found in 0 of its 4 examples
+- N5 ～にもらいます: found in 0 of its 4 examples
+- N5 ～の: too short to tell from other uses
+- N4 A は B ほど～ない: too short to tell from other uses
+- N4 Noun しか～ない: found in 2 of its 4 examples
+- N4 Verb 方: found in 0 of its 4 examples
+- N4 ～し、～し、～: too short to tell from other uses
+- N4 ～たらいかがですか: found in 1 of its 4 examples
+- N4 ～ても / でも: too short to tell from other uses
+- N4 ～のに: too short to tell from other uses
+- N3 もし～ても: too short to tell from other uses
+- N3 ～くらい～は～ない: found in 0 of its 4 examples
+- N3 ～さ: too short to tell from other uses
+- N3 ～ずに: too short to tell from other uses
+- N3 ～たて: found in 2 of its 4 examples
+- N3 ～っぱい: found in 0 of its 4 examples
+- N3 ～ば～のに: too short to tell from other uses
+- N3 ～ば～ほど: too short to tell from other uses
+- N3 ～めったにない: found in 2 of its 4 examples
+- N2 ～かける: found in 2 of its 4 examples
+- N2 ～から言うと: found in 2 of its 4 examples
+- N2 ～がい: left out by hand
+- N2 ～ことに: left out by hand
+- N2 ～さえ～ば: too short to tell from other uses
+- N2 ～ところ: left out by hand
+- N2 ～にしたら: left out by hand
+- N2 ～ば～というものでもない: found in 2 of its 4 examples
+- N2 ～まで～て: too short to tell from other uses
+- N2 ～ままに: found in 2 of its 4 examples
+- N2 ～も～ば～も～: too short to tell from other uses
+- N1 A うが B うが: found in 1 of its 4 examples
+- N1 A だの B だの: found in 2 of its 4 examples
+- N1 Noun からする: left out by hand
+- N1 Noun こそ～が: too short to tell from other uses
+- N1 Noun にして: left out by hand
+- N1 Noun ぬいた Noun: left out by hand
+- N1 Noun ぬいて: left out by hand
+- N1 Noun のいかんだ: found in 0 of its 4 examples
+- N1 Noun はおろか～すら: found in 1 of its 4 examples
+- N1 Noun1 が Noun1 なら、 Noun2 も Noun2 だ: too short to tell from other uses
+- N1 Noun1 も Noun1 なら、Noun2 も Noun2 だ: too short to tell from other uses
+- N1 Verb たら Verb たで: too short to tell from other uses
+- N1 Verb つ Verb つ: too short to tell from other uses
+- N1 Verb ては: too short to tell from other uses
+- N1 Verb ては Verb: too short to tell from other uses
+- N1 Verb よう: left out by hand
+- N1 Verb ようが Verb るまいが: found in 2 of its 4 examples
+- N1 Verb ようにも Verb れない: found in 1 of its 4 examples
+- N1 Verb るにも: too short to tell from other uses
+- N1 Verb るにも Verb れない: found in 1 of its 4 examples
+- N1 ～が Verb られる: found in 0 of its 4 examples
+- N1 ～と言わんばかりに: found in 2 of its 4 examples
+- N1 ～ながらに: found in 2 of its 4 examples
+- N1 ～びた: found in 0 of its 4 examples
+- N1 ～びる: found in 0 of its 4 examples
+
+Every pattern looked for, with how many sentences have it and the best one. To mend one, see data/overrides/grammar.json.
+
+| Level | Pattern | Meaning | Sentences | The best | Tatoeba |
+|---|---|---|---|---|---|
+| N5 | Verb ています | is doing; is doing (continuous); has been doing | 4555 | いつも何曜日なら空い**ています**か？ | 74746 77063 77640 78667 79318 |
+| N5 | Verb ること～ | the act of; doing | 4546 | 裕子は外国人と話した**こと**がない。 | 79217 84584 84639 126507 143881 |
+| N5 | もう～ | already; anymore; soon | 2389 | 隆、**もう**お風呂に入った？ | 78216 79059 85897 145794 147880 |
+| N5 | よく～ | doing something well; often | 2124 | 風邪をひくと**よく**気管支炎になります。 | 83948 84627 84649 85261 85838 |
+| N5 | Verb てください | please do | 2056 | 表彰式？表彰台？のポディウムの綴りを教え**てください**。 | 75739 76003 76813 77403 78642 |
+| N5 | どこ～ | where | 1654 | **どこ**に住んでいますか？ | 48302 76622 77980 77981 79170 |
+| N5 | いつも～ | always; usually | 1622 | **いつも**何曜日なら空いていますか？ | 74746 83089 83093 84750 122141 |
+| N5 | まだ～ | still; not yet | 1543 | 容疑者の行方は**まだ**分からない。 | 78903 158866 158867 158873 158889 |
+| N5 | Noun だけ～ | only; just; merely | 1336 | 欲しい**だけ**取りなさい。 | 78777 148606 148698 151945 162870 |
+| N5 | ～から、～ | because; since; so | 1169 | 「あばたもえくぼ」って言う**から**ね。 | 4982 76582 76874 78564 79880 |
+| N5 | もっと～ | more; even more | 1038 | 母は私に**もっと**野菜を食べろと言う。 | 82972 84880 150201 161056 167916 |
+| N5 | Verb ることができる | can; be able to; is possible | 918 | 猫は暗闇の中でもものを見る**ことができる**。 | 121955 142037 160596 169861 184692 |
+| N5 | すぐに～ | Immediately or right away; used to express promptness or quickness | 894 | お子さんが車をおりたら**すぐに**車を出してください。 | 76813 138033 138052 141975 186983 |
+| N5 | だから、～ | because; so; therefore | 882 | 梅雨時でもないん**だから**、傘は要らないんじゃない。 | 74802 75539 75880 85921 169914 |
+| N5 | Verb ましょう | let's; shall we | 870 | 一緒に食べに行き**ましょう**。 | 75107 76139 79003 80533 80637 |
+| N5 | ～とき | when; at the time | 860 | 暇な**とき**は何をしていますか。 | 186820 4976 5100 686551 909469 |
+| N5 | ほとんど～ | almost; nearly; most | 824 | 朝食をとる時間が**ほとんど**ないんです。 | 126191 152798 224018 225694 403364 |
+| N5 | どの Noun | which | 808 | 隣の村まで**どの**くらいありますか。 | 77764 84946 85595 127013 137896 |
+| N5 | ～あります | there is; there are | 777 | 雹が降るのを見たことが**あります**か。 | 77062 79637 79778 81612 81625 |
+| N5 | ～(場所)に～があります | Express the existence or presence of something in a place | 746 | 広島**に**口和というところ**があります**。 | 76174 79494 82713 84947 121361 |
+| N5 | どんな Noun | what kind; what type | 706 | **どんな**ことがあっても私はそれを手放しません。 | 199595 4769 4866 5290 891338 |
+| N5 | ～けど、～ | but; however; although | 691 | 今朝こんなの無かった**けど**・・・誰かが不法投棄したみたい。 | 76150 191498 191499 10553470 196244 |
+| N5 | Verb ませんか。 | won't you; why don't you; shall we | 557 | 旅行に一緒に行き**ませんか**。 | 78176 80241 80246 83903 124462 |
+| N5 | Verb る前に | before | 491 | 話をする**前に**手を挙げて下さい。 | 77150 83923 84547 85025 145644 |
+| N5 | な-Adjective になります | Express a change or transformation into a state described by the な-adjective | 469 | ムーリエルは２０歳**になりまし**た。 | 4707 79152 82345 83948 84242 |
+| N5 | どちら～ | Used to ask about two choices or options | 466 | 肉と魚**どちら**が好きですか。 | 122999 137615 147768 148557 159302 |
+| N5 | Verb に行きます | To go (somewhere) in order to do an action | 430 | 一緒に食べ**に行きましょ**う。 | 75107 78176 80265 80323 80405 |
+| N5 | Verb てから～ | after; since; once | 396 | 戻ってき**てから**、目を通すから。 | 79880 121908 123129 152041 155995 |
+| N5 | Noun に行きます | Used to express going to a location | 363 | 旅行に一緒**に行きませ**んか。 | 78176 80265 80405 81286 84458 |
+| N5 | なんで～ | why; how come | 362 | **なんで**考えを変えたの？ | 5199 918043 1031936 1192215 1365846 |
+| N5 | いくつ～ | how many | 356 | 誤植は**いくつ**かあるが、全体としてはいい本だ。 | 174204 192455 195451 213679 224104 |
+| N5 | Noun になります | to become; to turn into; to be | 345 | 郵便料金はいくら**になります**か。 | 79152 83948 84242 137273 145111 |
+| N5 | A がいちばん～ | the most; the best; the least | 315 | 心機一転して出直すの**が一番**だね。 | 145572 155538 156043 158606 162238 |
+| N5 | Verb たいです | I want to; I would like to | 286 | 疲れたから、コーヒーカップに乗ってゆっくりし**たいです**。 | 85921 137756 143186 150211 155179 |
+| N5 | どうやって～ | how | 223 | **どうやって**手に入れたの？ | 201144 201145 201147 201150 201157 |
+| N5 | Noun の前に | in front of | 215 | 朝食**の前に**散歩するのはどうですか。 | 126205 141702 143873 163187 164000 |
+| N5 | そして、～ | and then; and | 214 | **そして**トニーは一番年上でした。 | 213520 139428 1630007 3362232 8571628 |
+| N5 | いつでも～ | anytime; always; whenever | 207 | 我々は**いつでも**法律に従う義務があります。 | 686565 1004647 1324945 1642192 1673596 |
+| N5 | どこか～ | somewhere | 206 | パスポートを**どこか**に忘れた。 | 1125039 1344204 1485462 1836397 2113197 |
+| N5 | Verb ないでください | please don't | 205 | ここで写真を撮ら**ないでください**。 | 6004 79479 79678 140936 145967 |
+| N5 | Verb ましょうか。 | shall we; should we; do you want me to | 205 | 家に帰り**ましょうか**。 | 4950 78495 83208 126856 140345 |
+| N5 | いつか～ | someday; one day; at some point | 194 | **いつか**私のことは忘れちゃうわ。 | 5008 138766 182298 572466 2142023 |
+| N5 | こちら～ | this; this one; this way; here | 192 | 私はといえば、**こちら**の方が好きです。 | 164884 201337 223998 224150 227015 |
+| N5 | ～からです | because; since; due to | 192 | それはあなたが一人になりたくない**からです**。 | 4728 4953 169914 199231 213686 |
+| N5 | たいてい～ | usually; mostly; generally | 187 | 私は**たいてい**夕方シャワーを浴びます。 | 138764 1181220 1203518 1555107 3464829 |
+| N5 | Verb ることができます | Express the potential form, or the ability to do something | 181 | 英語の辞書なしで済ませる**ことができます**か。 | 189178 201923 209381 224448 232300 |
+| N5 | な-Adjective にします | Expressing a decision or preference with a な-adjective | 181 | 他人行儀は抜き**にしましょ**う。 | 138467 171599 187455 194676 227996 |
+| N5 | だれ～ | who | 174 | **だれ**も話を聞いていなかった。 | 203099 203136 203188 203206 203219 |
+| N5 | Noun にします | choose; decide on | 171 | 他人行儀は抜き**にしましょ**う。 | 138467 194676 227996 5316786 234047 |
+| N5 | Noun くらい～ | about; approximately; at least | 150 | この一週間に何回判子を使ったか、思い出せない**くらい**です。 | 403804 495098 995522 1177058 1220730 |
+| N5 | もうすぐ～ | soon; in a short while; almost | 140 | **もうすぐ**授業が再開する。 | 5250 685960 1829670 1979859 2556257 |
+| N5 | なに～ | what; which | 114 | **なに**ちんたら歩いてんだ。 | 75486 76559 124189 199108 1099057 |
+| N5 | まだ～ません | Expresses that something has not happened or been done yet (polite form) | 112 | 父は**まだ**帰ってい**ません**。 | 84663 125447 158871 195394 229446 |
+| N5 | Noun ごろ～ | around; about | 107 | 来週の今**ごろ**は飛行機の中です。 | 78651 2290105 509634 1015631 1577997 |
+| N5 | ～けれど、～ | but; however; even though | 106 | 天気が悪かった**けれど**出かけることにした。 | 125167 142027 193346 202845 4778 |
+| N5 | ～どうですか。 | how about; what do you think of | 105 | 明日は**どうですか**。 | 75696 79625 80586 124470 125116 |
+| N5 | ～いかがですか。 | how about; how is | 100 | 着心地は**いかがですか**。 | 126599 145372 145497 146383 181643 |
+| N5 | A。しかし、～B | A, but B; A, however B | 97 | **しかし**、車は欲しい。 | 216308 216321 232297 10899695 216338 |
+| N5 | ときどき～ | sometimes; occasionally; now and then | 91 | 私は**ときどき**父が風呂で歌っているのを聞きます。 | 159319 201062 467304 1261550 2232947 |
+| N5 | Noun ができます | Express the ability to do something | 87 | 夕御飯**ができまし**た。 | 79124 144672 164462 230340 740784 |
+| N5 | Noun に来ます | Used to express coming to a place | 76 | 明日遊び**に来ませ**んか。 | 80241 4856 774810 882523 1172763 |
+| N5 | それから、～ | after that; and then; then | 71 | **それから**10年が経った。 | 2469096 9187490 10177386 10267491 10283832 |
+| N5 | Noun ぐらい～ | about; approximately | 70 | この市の人口は何人**ぐらい**ですか？ | 994935 2279523 3718387 8509159 8762347 |
+| N5 | さっき～ | Refers to a short time ago or just now | 66 | **さっき**の話はなかったことにしてくれ。 | 896171 1015159 1215797 2051626 2087107 |
+| N5 | なんでも～ | any; anything; anyone | 65 | **なんでも**かんでも好き勝手にはさせないぞ。 | 198912 2349434 4216122 7560867 8634763 |
+| N5 | A。でも、～B | A, but B; A, however B | 63 | 怖そうだけど。**でも**、とっても優しい人ね！ | 9204010 10899743 10952578 10979900 11014042 |
+| N5 | A より B のほうが～ | B is more ～ than A | 55 | 団体旅行**より**、一人旅**のほうが**おもしろい。 | 127333 148182 152539 156040 161074 |
+| N5 | だれか～ | someone | 52 | **だれか**話し相手がほしいよ。 | 203182 203197 203224 203228 203251 |
+| N5 | どなた～ | who | 51 | 「**どなた**ですか」「お母さんよ」 | 4914 930309 2925505 2925514 3030040 |
+| N5 | だれでも～ | anyone; everyone; no matter who | 44 | **だれでも**参加できる。 | 532467 144556 144557 203169 203172 |
+| N5 | そちら～ | that way; that person | 37 | **そちら**の天気はいかがですか。 | 213476 462089 1734183 2182818 10142769 |
+| N5 | どこでも～ | anywhere; everywhere | 34 | **どこでも**好きなところに座っていいよ。 | 200979 2795023 4751796 8218582 8867386 |
+| N5 | どれでも～ | any; whichever | 33 | 好きなものを**どれでも**取りなさい。 | 173793 199641 199648 2617149 9711762 |
+| N5 | なにか～ | something; some kind of | 33 | **なにか**書くものをくれ。 | 2242447 2355706 3264032 7577097 10790132 |
+| N5 | だいたい～ | roughly; approximately; almost | 32 | トムとメアリーは**だいたい**同じサイズだ。 | 7704451 10692051 10840708 11110276 203977 |
+| N5 | ぜんぜん～ | not at all; completely | 29 | 最近のメンバーとか曲とか**ぜんぜん**知らないな。 | 995495 11030184 233266 82156 95088 |
+| N5 | Noun に帰ります | to return to; to go back to | 23 | 家**に帰りましょ**うか。 | 4950 172870 191271 1039542 6542948 |
+| N5 | Verb に来ます | come to (do something) | 18 | 夕食を食べ**に来ませ**んか。 | 2099009 2353877 2740724 2976615 8623887 |
+| N5 | まあまあ～ | so-so; not bad; average | 18 | トムが子供だった頃、**まあまあ**可愛かった。 | 8576100 10109257 10616349 10655976 11064159 |
+| N5 | A。じゃ、～B | well then; in that case; so | 17 | もう行かなくちゃ。**じゃ**、またね。 | 194210 215915 215919 215914 692873 |
+| N5 | Noun に戻ります | Expresses the action of returning to a previous state, place, or condition | 15 | 私は１時間後**に戻ります**。 | 419776 4929057 8572191 10335279 11029627 |
+| N5 | Verb たあとで | Indicates an action that takes place after another action | 14 | 私は勉強をし**たあとで**寝ます。 | 152886 12895324 87850 167685 189158 |
+| N5 | あまり～ないです | not really; not very | 13 | この家は**あまり**大きく**ないです**。 | 1513300 4744140 8976737 10901905 11172970 |
+| N5 | A。それでは、～B | then; in that case; so | 12 | **それでは**、明日の朝９時ごろ伺います。 | 1015631 1602097 2482299 9846704 11027384 |
+| N5 | A と B とどちら～ | Used to ask which of two alternatives is preferred or to compare two things | 10 | りんご**と**バナナ**とどちら**がお好きですか？ | 468783 7903907 7903925 12982198 233846 |
+| N5 | ～どうしますか。 | what will you do?; how will you handle it? | 10 | もし百万ドルあれば、**どうしますか**。 | 193464 4268785 536759 162460 172530 |
+| N5 | なにも～ません | not anything; nothing | 7 | 敵はこちらに近づけないので**なにも**でき**ません**。 | 347277 157079 161341 150869 217142 |
+| N5 | A。けれども、～B | but; however | 6 | **けれども**、かつて私の父は女遊びばかりしていた。 | 1035043 10899677 225220 225217 225218 |
+| N5 | Noun がほしいです | I want; I would like | 6 | 車**がほしいです**か。 | 149136 231570 237279 1213043 5221871 |
+| N5 | ～たり、～たりします | do things like; and | 6 | 来週は本を読ん**だり**テレビを見**たりします**。 | 1588525 10899776 11029284 141988 186788 |
+| N5 | ～はたいへんです | Express that something is difficult or tough | 6 | それ**はたいへんな**話だ。 | 205472 205473 211045 94537 149771 |
+| N5 | い-Adjective くします | to make; to become | 5 | ムダな機能を省いて安**くしまし**た。 | 10899765 2225322 11049539 400952 198022 |
+| N5 | だれも～ません | nobody; no one | 5 | **だれも**電話に出**ません**でした。 | 537009 203112 203840 203111 200420 |
+| N5 | A と B とどっち～ | which; A or B | 4 | 紅茶**と**コーヒー**とどっち**が好きですか。 | 173504 11252720 201920 203727 |
+| N5 | Noun のあとで | after; later than | 4 | 雨**のあとで**庭は水びたしだった。 | 189609 202472 125888 150863 |
+| N5 | A。それじゃ、～B | A, so/in that case, B | 3 | **それじゃ**、野球はどう？ | 205821 205823 205822 |
+| N5 | まだ～ないです | Expresses that something has not happened or been done yet | 3 | **まだ**寝足り**ないでしょ**？ | 3060523 901520 138247 |
+| N5 | だれも～ないです | nobody; no one | 2 | ばか者以外の**だれも**それを信じ**ないで**あろう。 | 198290 203121 |
+| N5 | どこにも Verb ません | not anywhere; nowhere | 2 | 平和なところなんて、もう、日本の**どこにも**あり**ません**よ。 | 450822 196442 |
+| N5 | どこへも Verb ません | Nowhere; Not to any place | 2 | 今晩**どこへも**行きたくあり**ません**。 | 10990457 154688 |
+| N5 | どこも Verb ません | nowhere; nowhere does/can | 2 | きのうは**どこも**出かけ**ません**でした。 | 11005086 98643 |
+| N5 | なにも～ないです | not any; nothing | 1 | **なにも**彼の過去のミスを償うことはでき**ないでしょ**う。 | 199095 |
+| N5 | どこにも Verb ないです | Express that an action cannot be performed anywhere or something cannot be found anywhere | 0 |  |  |
+| N5 | どこへも Verb ないです | nowhere; not anywhere | 0 |  |  |
+| N5 | どこも Verb ないです | nowhere; in no place | 0 |  |  |
+| N5 | ～どう言いますか。 | how do you say | 0 |  |  |
+| N5 | ～なんと言いますか。 | how do you say | 0 |  |  |
+| N4 | Verb ている | Expresses an ongoing action or a state resulting from a past action | 22883 | １１時になっ**ている**よ。 | 5024 5170 5212 74043 75827 |
+| N4 | ～んです | it is that; the thing is; the reason is | 9584 | 梅雨時でもない**んだ**から、傘は要らないんじゃない。 | 74802 75061 75539 76044 76564 |
+| N4 | な-Adjective にする / なる | to become; to make | 7195 | それはあなたが一人**になり**たくないからです。 | 4728 5024 5168 74686 76014 |
+| N4 | ～だろう | probably; maybe; I think | 4946 | そんなことは起きない**でしょう**。 | 4729 78580 78581 78637 78681 |
+| N4 | ～でしょう | probably; I think; it seems | 4946 | そんなことは起きない**でしょう**。 | 4729 78580 78581 78637 78681 |
+| N4 | Noun になる | To become; to change into; to turn into | 4015 | 少しは働け。ダイエット**になる**ぞ。 | 76014 76634 77941 78654 78741 |
+| N4 | ～のです | the fact is; the reason is; actually | 3924 | 食べられることなくそのたこは、海に帰った**ので**あった。 | 74277 74474 74517 74764 75790 |
+| N4 | ～と思う | I think; I believe | 3293 | 長い目で見れば違ってくる**と思い**ます。 | 4733 75012 75589 75864 79285 |
+| N4 | Verb てくる | come to; begin to; become | 3156 | 仙台へ行ってとんぼ返りで戻っ**てき**ました。 | 75935 76054 79281 79878 79880 |
+| N4 | Verb てくれる | to do something for me/us | 2997 | 私は彼らにチケットをもう一枚送っ**てくれる**ように頼んだ。 | 4740 75767 75952 77142 78165 |
+| N4 | Verb なさい | Please do; Do this | 2853 | いいからさっき盗ったモノを、カバンの中から出し**なさい**。 | 74015 74653 76062 77983 78033 |
+| N4 | Noun にする | to decide on; to choose | 2554 | 謝ったんだから、さっきのはチャラ**にし**てよ。 | 76044 78564 78667 80908 81084 |
+| N4 | ～まで | until; up to; as far as; even | 2452 | それ**まで**！２人ともなかなか力演でした。 | 75011 75480 77764 78634 78746 |
+| N4 | ～ので | because; since; so | 2199 | 七夕は漫画によく出てくる**ので**、私もそこそこ知っています。 | 76054 76816 78868 80316 81000 |
+| N4 | Verb てくださる | to kindly do | 2141 | 洗濯のりでののりづけの仕方を教え**てください**。 | 74526 75739 76003 76813 77234 |
+| N4 | Verb られる | Expresses passive voice or potential form for verbs | 1966 | 私はそんな風には生き**られ**ない。 | 4742 74277 75695 77326 79948 |
+| N4 | Verb てしまう | to end up doing; to accidentally do | 1911 | 私たちは遠征試合でほとんど負け**てしまっ**た。 | 166044 177434 187013 207338 348264 |
+| N4 | Verb ように | like; as if; in order to; so that | 1868 | 私は彼らにチケットをもう一枚送ってくれる**ように**頼んだ。 | 4740 78536 79684 82147 82342 |
+| N4 | い-Adjective くする / なる | Express a change happening or making something change | 1712 | 断熱が悪いと、いくら暖房してもちっとも暖か**くなら**ない。 | 75884 76314 77622 77842 77843 |
+| N4 | ～なければならない | must; have to; need to | 1614 | 高齢者のケアについて考え**なければならない**。 | 77293 78615 78629 78637 80372 |
+| N4 | ～ようだ | it seems; it looks like; it appears | 1563 | 明日雨の**ようだ**ががんばろう。 | 74772 76806 79085 80989 83713 |
+| N4 | ～という | Used to quote, express hearsay or define something | 1408 | 広島に口和**という**ところがあります。 | 76174 77941 80119 80989 82149 |
+| N4 | ～という Noun | Used to define or explain a noun more specifically | 1408 | 広島に口和**という**ところがあります。 | 76174 77941 80119 80989 82149 |
+| N4 | そんな Noun | that kind/type of | 1329 | **そんな**ことは起きないでしょう。 | 4729 4742 75480 75973 76594 |
+| N4 | ～から | because; since; due to | 1169 | 「あばたもえくぼ」って言う**から**ね。 | 4982 74015 74360 76582 76874 |
+| N4 | Verb てみる | try to; attempt to do | 1135 | 自分でもそれをやっ**てみ**ます。 | 76061 76139 78654 79003 79625 |
+| N4 | Verb させる | to make someone do something; to let someone do something; to cause someone to do something | 986 | 母は私に無理矢理勉強**させ**た。 | 82953 100817 110615 116234 125370 |
+| N4 | Verb ために | for the sake of; in order to; because of | 911 | 母は私たちを育てる**ために**一生懸命働いた。 | 82981 86861 90954 91190 104741 |
+| N4 | ～すぎる | too much; too; over | 910 | 料理にあまりに時間がかかり**すぎる**。 | 77938 79831 83220 87155 106968 |
+| N4 | Verb ておく | to do something in advance | 871 | 目を開け**ておく**のよ。 | 79947 80983 82554 83278 84181 |
+| N4 | のために | for; for the sake of; in order to | 836 | 老後**のために**しっかりお金をためる。 | 77322 80052 85279 86576 87016 |
+| N4 | Verb ていく | Expresses an action that continues on into the future or a change that progresses over time | 782 | 万一に備えて傘を持っ**ていっ**た方がいいだろうな。 | 81187 82149 82934 87487 90741 |
+| N4 | ～そうだ | looks like; seems; appears | 763 | 「これはとてもおもしろ**そうだ**ね」とひろしが言います。 | 4925 78638 80188 80410 80451 |
+| N4 | Noun 中 | in the middle of; during; in the process of | 633 | 留守**中**いい子でいるんですよ。 | 78233 90064 94334 94784 107184 |
+| N4 | ～までに | by; before | 617 | 来週の火曜日**までに**この仕事を終わらせなければなりません。 | 78656 79540 80372 81325 84584 |
+| N4 | Verb 出す | Express the action of taking something out, starting an action, or emphasizing a verb | 587 | いいからさっき盗ったモノを、カバンの中から**出し**なさい。 | 74015 76813 80528 82588 88176 |
+| N4 | ～かもしれない | maybe; might; possibly | 571 | 私は反社会的**かもしれない**けれど人と話さないわけではない。 | 4778 873974 997163 1129894 1181105 |
+| N4 | Verb てもらう | Express receiving a favor or action from someone | 570 | ちょうどいいね。新型の試乗してっ**てもらう**ね。 | 75422 79311 82149 84108 85501 |
+| N4 | そんなに～ | not so much; not that; not so ~ | 531 | 父は**そんなに**果物を食べないんです。 | 84708 95592 112128 112131 120835 |
+| N4 | Verb てあげる | do something for someone | 525 | ケーキ一個で手を打っ**てあげる**よ。 | 74848 86956 87380 94772 95944 |
+| N4 | ～てもいい | it's okay to; may; can | 523 | 夕食の後テレビを見**てもいい**ですよ。 | 79100 79201 80629 80632 85028 |
+| N4 | Verb たことがある | Expresses the experience of having done something in the past | 518 | 雹が降るのを見**たことがあり**ますか。 | 77062 79637 81625 84947 86211 |
+| N4 | ～てはいけない | must not; cannot | 399 | 決して暴力に訴え**てはいけない**。 | 175927 1234444 2116614 2349374 3552472 |
+| N4 | Verb ながら | while; as | 367 | 歩き**ながら**話しましょう。 | 83210 84416 84989 86230 86788 |
+| N4 | Verb ることがある | Used to express that something happens sometimes or has happened before | 321 | 放送される英語の番組を聞く**ことがあり**ますか。 | 82705 142070 150441 154156 158942 |
+| N4 | Verb ようにする | Make an effort to; try to; see to it that; ensure that | 314 | あなたの勉強を邪魔しない**ようにし**ます。 | 4731 83957 85431 85478 125689 |
+| N4 | ～かどうか | whether; if | 298 | 問題は彼女が来る**かどうか**である。 | 79807 79809 79810 79811 79816 |
+| N4 | Verb やすい | easy to; easy for | 296 | 目が疲れ**やすい**です。 | 79985 192036 221529 224591 1152242 |
+| N4 | Verb 終わる | to finish; to end | 289 | 部屋の掃除が**終わり**ました。 | 84184 124457 147880 147881 147892 |
+| N4 | Verb てくれませんか | Could you please; Would you please; Won't you | 286 | ちょっと顔を貸し**てくれませんか**。 | 74818 80635 82211 83431 123567 |
+| N4 | ～ばいい | should; it would be good if | 267 | 明日、雨が降れ**ばいい**のに。 | 80668 136738 141577 142101 143001 |
+| N4 | Verb たところ | Expresses the situation right after an action has taken place | 259 | 理髪店に行って来**たところ**だ。 | 78367 83051 84693 125878 126276 |
+| N4 | Verb ることになる | it has been decided that; it turns out that | 254 | 来年の３月で京都に８年住んだ**ことになる**。 | 78603 80595 119279 171039 204343 |
+| N4 | ～かしら | I wonder; I'm not sure | 254 | 明日は晴れる**かしら**。 | 80422 87979 90293 92017 93425 |
+| N4 | ～まま | as it is; while; unchanged state | 253 | 問題は未解決の**まま**だ。 | 79803 86513 91202 98005 106011 |
+| N4 | ～たらいい | it would be good if; should; I hope | 240 | 何と言っ**たらいい**か・・・。 | 4713 76079 83847 89163 108061 |
+| N4 | Verb ることにする | Decide to do something, make a decision | 238 | 彼はしばらく構わずにほっておく**ことにし**た。 | 113555 124454 125167 152709 156129 |
+| N4 | Verb てある | Indicates that an action has been done and its result is still in effect | 232 | 予約はし**てあり**ますか。 | 78980 81648 162538 163436 164023 |
+| N4 | Noun をくれる | Expresses that someone gives a thing to the speaker or someone close to the speaker | 214 | 僕に家**をくれ**ないか。 | 82277 84508 89476 89481 92736 |
+| N4 | Verb るときに | when; at the time | 212 | 父は暇な**ときに**はよく推理小説を読んでいました。 | 84627 794260 994680 1054561 1078941 |
+| N4 | Noun をあげる | give; offer; present | 211 | 別の例**をあげ**てください。 | 83404 102025 104246 119074 127344 |
+| N4 | Verb るところ | Expresses the state or moment when an action is about to happen or is happening | 211 | 彼女はピアノを弾き始める**ところ**だ。 | 91668 107131 121960 141430 143389 |
+| N4 | ～みたいだ | like; it seems; appears; looks like | 208 | あの二人、元に戻すつもりなんて更々ない**みたいだ**し・・・。 | 76896 84137 148125 184879 194257 |
+| N4 | Noun もらう | to receive; to get | 195 | 明日成績表を**もらい**ます。 | 80288 95543 109902 115325 127086 |
+| N4 | Verb つもり | I intend to; I plan to; I'm determined to | 186 | まだ水温低いから泳ぐ**つもり**はないんよ？ | 74360 76896 87469 118669 152386 |
+| N4 | ～といい | I hope; it would be good if | 183 | 明日晴れる**といい**な。 | 80282 80421 80653 86160 125199 |
+| N4 | Noun ばかり | only; nothing but; always; just | 171 | 彼らはいつも人前で口論**ばかり**している。 | 98193 109888 155622 162642 196903 |
+| N4 | ～ないといけない | must; have to; need to | 169 | 明日の朝は早く出かけ**ないといけない**からな。 | 80521 165648 199179 221340 229512 |
+| N4 | Verb ていただけませんか | Could you please; Would you mind | 166 | 明日、私の犬の世話をし**ていただけませんか**。 | 80659 80879 124645 124844 140380 |
+| N4 | Verb たほうがいい | it's better if | 164 | 眠る前に電気を消し**たほうがいい**ですよ。 | 80975 86134 122088 148932 150332 |
+| N4 | Verb ようになる | become able to; come to; begin to | 159 | 私は英語を話せる**ようになり**たい。 | 158285 172177 180368 183907 200074 |
+| N4 | Verb てほしい | I want (someone) to | 152 | 彼女に勝っ**てほしかっ**た。 | 94810 137851 162361 202317 233484 |
+| N4 | Verb ように言う | tell to do; instruct to do | 147 | 彼女は彼に自転車を使う**ように言っ**た。 | 87400 88518 113253 118542 119089 |
+| N4 | Verb てもらいたい | Express a desire to receive a favor or service from someone else | 146 | 彼女は、彼に両親の面倒をみ**てもらいたかっ**た。 | 93697 121287 148727 151351 152862 |
+| N4 | どういう Noun | what kind of; what sort of | 140 | **どういう**風の吹き回しでこうなったのだろう。 | 201700 201705 201710 205718 205964 |
+| N4 | ～なきゃいけない | must; have to | 129 | 君はそれを秘密にしておか**なきゃいけなかっ**たのに。 | 991736 1181652 1184150 1407320 2518566 |
+| N4 | Noun をくださる | Used to express someone doing something as a favor or for the benefit of the speaker | 127 | 目薬**をください**。 | 79887 127008 127129 142355 146170 |
+| N4 | ～たり～たり | doing things like; and so on; etc | 126 | みんな似**たり**寄っ**たり**だ。 | 97628 100291 142029 149150 169689 |
+| N4 | Noun の間に | while; during | 125 | 夜**の間に**雨が降った。 | 79727 79729 80048 110675 192465 |
+| N4 | Verb 続ける | To continue doing or to keep doing an action | 123 | 彼女は彼が呼びにくるまで仕事を**続け**た。 | 87494 89812 169034 194627 201246 |
+| N4 | Verb にくい | hard to; difficult to; not easily | 115 | 風が強くて歩き**にくかっ**た。 | 84054 202781 204966 219292 221479 |
+| N4 | ～けれど | but; however | 105 | 天気が悪かった**けれど**出かけることにした。 | 125167 142027 193346 202845 4778 |
+| N4 | Verb ていただく | to kindly do | 104 | 相席させ**ていただい**てよろしいですか。 | 140433 150125 150554 180389 183277 |
+| N4 | Verb てもらえませんか | A polite way to ask for a favor or request someone to do something | 99 | 別のを見せ**てもらえませんか**。 | 83430 146873 148496 169471 172795 |
+| N4 | Verb ているところ | in the middle of; in the process of | 95 | 彼女は昼ご飯を食べ**ているところ**だ。 | 87901 91414 123073 126202 157026 |
+| N4 | Verb たときに | when; at the time | 85 | 夜1時に家に辿り着い**たときに**は全身くたくたになっていた。 | 2515780 2858335 5524614 6532760 95619 |
+| N4 | ～なくてはいけない | must; have to | 81 | 勉強は効率的にし**なくてはいけない**。 | 83295 193034 194058 201245 1167420 |
+| N4 | Verb させられる | to be made to; to be forced to | 71 | 彼はもう一度その仕事をさ**せられ**ました。 | 110615 518550 2573198 9149390 9165684 |
+| N4 | ～なくてもいい | it's okay if not; don't have to | 59 | 入院し**なくてもいい**です。 | 122086 143347 173398 182548 204091 |
+| N4 | ～ずつ | each; per; apiece | 57 | 彼らは順番に４時間**ずつ**夜警に立った。 | 96851 201302 235766 3521139 9477567 |
+| N4 | Verb てくださいませんか | Polite request for asking someone for a favor | 45 | 窓を閉め**てくださいませんか**。 | 140334 164158 201777 221325 227217 |
+| N4 | ～させてください | Express a polite request to allow or permit someone to do something | 45 | 紹介**させてください**。 | 146348 150123 150208 221062 229187 |
+| N4 | ～っていう | Used to quote, define, or specify a noun | 43 | 違う違う。オリジナリティがある**っていう**か。 | 76355 978003 3484085 3702226 8749916 |
+| N4 | Verb ていただきたい | Express a polite request or desire that someone does something for you | 42 | 私はあなたにその研究に専念し**ていただきたい**のです。 | 161775 190711 220381 227020 2552211 |
+| N4 | Verb ている間に | while; during the time | 39 | 眠っ**ている間に**財布を盗まれた。 | 80991 208591 5255 2142229 79922 |
+| N4 | ～かなあ | I wonder; I'm not sure | 39 | 彼女は彼と結婚するの**かなあ**。 | 87460 125105 189637 2660420 2733640 |
+| N4 | Verb ないほうがいい | Expresses the idea that it is better not to do something | 36 | 水道水は飲ま**ないほうがいい**よ。 | 143645 146436 150858 171804 174640 |
+| N4 | Noun をいただく | to receive; to get; to accept | 35 | もう一杯お茶**をいただき**ませんか。 | 194277 212174 219526 221863 221869 |
+| N4 | Verb ないことにする | To decide not to do something | 33 | あのレストランには二度と行か**ないことにしよ**う。 | 2183550 8582184 8582189 8582194 8663700 |
+| N4 | ～たらどうですか | what if; how about; why don't you | 33 | 彼に電話してみ**たらどうですか**。 | 118518 171559 189329 190879 194237 |
+| N4 | ～なくちゃいけない | have to; must; need to | 33 | 明日忘れずにその本を買わ**なくちゃいけない**。 | 152597 3357795 7340926 8631880 8703918 |
+| N4 | Verb ないことがある | Expresses that something doesn't always happen or there are occasions when it doesn't happen | 27 | 時々感情が抑えられ**ないことがある**。 | 4773 2580967 7340926 9621031 9696080 |
+| N4 | A。それで B | So; That's why; Therefore | 23 | **それで**、あなたの提案とは？ | 3070044 5692163 8557836 8665760 8802477 |
+| N4 | A。だから B | because; so; therefore | 23 | **だから**、彼氏がいないんです。 | 10349024 10635019 11488305 203840 8875188 |
+| N4 | A とか B とか | such as; like; for example | 15 | 最近のメンバー**とか**曲**とか**ぜんぜん知らないな。 | 995495 3224401 3577774 10141111 169535 |
+| N4 | A は B ほど～ありません | not as... as; not... to the extent of | 14 | 私**は**彼**ほど**背が高く**ありません**。 | 153736 224337 3341751 106283 152853 |
+| N4 | A。それに B | in addition to; besides | 10 | まだちょっとホームシック気味だし、**それに**、慣れないことばっかりで。 | 195485 75248 205706 3266089 205708 |
+| N4 | Verb ないことになる | end up not; it will become that; it would mean that | 10 | この劇場では、お酒を飲んじゃいけ**ないことになっ**てるよ。 | 10267386 224526 224609 774544 150067 |
+| N4 | Verb ようと思う | I think I will; I plan to; I intend to | 9 | 君たちはやろ**うと思え**ばできるんだよ。 | 4212063 9312464 10181633 10531029 11672642 |
+| N4 | A。そのうえ B | furthermore; besides; in addition | 3 | 彼女はかわいらしく、**そのうえ**、とても親切だ。 | 93007 110077 108205 |
+| N4 | Noun をさしあげる | A polite way of expressing to give something | 3 | 私はあなたにこの本**をさしあげ**ましょう。 | 161778 187624 236384 |
+| N4 | Verb てさしあげる | A polite way to express giving or doing something for someone | 2 | 何をし**てさしあげ**ましょうか？ | 3555504 76873 |
+| N3 | ～こと | Express an action in a nominal (noun-like) form or state fact or experience | 5335 | 誰がどんな趣味だろうと君の知った**こと**か？ | 74158 75058 76329 77166 77168 |
+| N3 | ～について | about; concerning; regarding | 1332 | 高齢者のケア**について**考えなければならない。 | 77293 78177 80136 80602 82722 |
+| N3 | ～べきだ | Express an obligation or something that should be done (mainly with verbs) | 1051 | 老化を防ぐためにもっと体を動かす**べきだ**。 | 77330 77766 79363 79530 79534 |
+| N3 | ～ことだ | should; it is important; it is necessary | 967 | 私の趣味は音楽を聞く**ことです**。 | 6013 79834 83203 85086 85205 |
+| N3 | だけど | but; however; even though | 943 | 花、元気ないわね。水をやりたいん**だけど**、水差しない？ | 75061 77203 80653 80780 83289 |
+| N3 | ～ないで | without doing ~; without ~ing | 743 | お願いだから泣か**ないで**。 | 4932 75067 79504 80886 83861 |
+| N3 | ～られた | was/were; has/have been | 706 | 嵐で彼らは家の中に閉じ込め**られた**。 | 78457 78806 78939 85840 85999 |
+| N3 | ですから～ | because; since; so | 670 | お願い**だから**泣かないで。 | 4932 74517 74802 75539 75773 |
+| N3 | ～ちゃった | ended up doing; did accidentally | 613 | きのう交差点でお釜を掘られ**ちゃった**よ。 | 76787 91128 91986 116457 121490 |
+| N3 | ～として | as; in the capacity of | 592 | 杳**として**行方が知れない。 | 75648 82167 88716 90459 90646 |
+| N3 | ～によって | Indicates the reason or cause, difference depending on a factor, or methods used | 513 | 脇**によって**ください。 | 77135 77690 77692 78371 78456 |
+| N3 | ～ないと | if... not; unless; must | 478 | 今日は登校日だ。遅刻しないようにし**ないと**・・・。 | 76136 79523 79535 83299 86300 |
+| N3 | ～にとって | for; to; from the perspective of | 472 | 父**にとって**酒を止めるのは難しい。 | 84824 85251 106161 119037 120244 |
+| N3 | ～ほど～ | about; to the extent; as much as | 433 | 老人のばか**ほど**ばかなものはない。 | 77296 77627 78153 79391 83536 |
+| N3 | ～うとした | tried to; attempted to | 432 | できるだけ安くあげよ**うとした**。 | 76541 84855 87265 88108 88798 |
+| N3 | 決して～ない | never; by no means; not at all | 365 | 約束を破る人は**決して**信用され**ない**。 | 79508 81450 90306 90313 90315 |
+| N3 | ～らしい | I heard; it seems; apparently | 330 | 魔術師サラ。人は彼女を『大魔導師』とか呼ぶ**らしい**。 | 75003 79709 83945 89741 90133 |
+| N3 | ～うちに | while; before; during | 309 | 近い**うちに**嵐になりそうだ。 | 77066 77575 79950 81088 81604 |
+| N3 | ～に対して | toward; against; in contrast to; in response to | 299 | 両親は子どもの教育**に対して**責任がある。 | 78015 87698 88454 102514 103043 |
+| N3 | ～とく | Express doing something in advance or for future convenience (casual form of ～ておく) | 272 | 薬箱は子供の手の届かない所に置い**とく**方がいいよ。 | 79463 80052 82362 106011 173257 |
+| N3 | ～など | such as; things like; among others | 255 | 与えるもの**など**何もない。 | 78936 81549 97588 138623 142387 |
+| N3 | ～はずだ | should; it is supposed to | 224 | 列車は正午に到着する**はずです**。 | 77481 80053 80557 86013 97615 |
+| N3 | ～わけではない | it does not mean that; it's not the case | 209 | 彼は走るのが速くない**わけではない**。 | 75013 78065 78073 80822 83093 |
+| N3 | ～ことはない | don't have to; not necessary | 197 | 労働者は事前通知なしに解雇される**ことはない**。 | 77364 138495 145535 150727 155156 |
+| N3 | ～ことになっている | Describes something that is decided, arranged, or expected | 185 | 来週東京に行く**ことになってい**ます。 | 78617 78740 88373 92947 98527 |
+| N3 | ～に関して | Regarding, concerning, about, with respect to | 177 | 彼は自分のお金**に関して**は非常にけちだ。 | 105098 107924 148745 164438 187292 |
+| N3 | ～なんか | things like; something like | 170 | アコギ**なんか**弾いて遊んでる暇があったらベースの練習しろ！ | 76910 144962 203863 889754 1696200 |
+| N3 | ～ばよかった | I wish; it would have been better if | 167 | 別の男性と結婚しさえすれ**ばよかった**のに。 | 83412 124726 148846 148853 170011 |
+| N3 | ～ところだった | was just about to; almost; nearly | 161 | 目が覚めたら夜が明ける**ところだった**。 | 80014 86103 90624 91374 92592 |
+| N3 | ～？それとも～？ | or; either...or | 158 | 紅茶がいいですか？**それとも**コーヒーですか？ | 173509 204816 207701 212369 217169 |
+| N3 | まるで～よう | as if; just like; as though | 152 | 彼女は私を**まるで**赤ん坊の**よう**に扱う。 | 89283 91433 91434 110709 110714 |
+| N3 | ～において | Indicates the place, time, or context where an action or situation takes place | 150 | 友人の選択**において**は注意深くあるべきだ。 | 79363 180320 231306 77383 184698 |
+| N3 | ～おかげで | thanks to; because of | 138 | 飛行機の**おかげで**、私たちは２、３日で世界一周ができる。 | 85698 88706 118393 146000 160232 |
+| N3 | ～さえ | even; if only; as long as | 137 | 隣に住んでるのに、彼は私たちにあいさつ**さえ**しない。 | 77780 84628 89268 125133 125135 |
+| N3 | ～てごらん | Why don't you try | 134 | つらいとき、悲しいときは、空を見上げ**てごらん**。 | 909469 1015926 1151723 1490005 3120246 |
+| N3 | ～ようになった | became able to; started to; now can | 120 | 彼女はどうしてそんな考えを持つ**ようになった**のか。 | 92033 101993 110068 153577 219661 |
+| N3 | どんなに～ても | no matter how much; even if | 115 | **どんなに**眠く**ても**、歯は磨きなさい。 | 199487 199510 199515 199554 199556 |
+| N3 | ～せいで | Indicates that something or someone caused an unfortunate result | 113 | 大雨の**せいで**車が故障した。 | 137677 151089 174135 493157 630318 |
+| N3 | ～こそ | precisely; exactly; it is; of all | 110 | 彼**こそ**適材適所であることが私の頭に浮かばなかった。 | 119299 119300 172195 178840 195675 |
+| N3 | ～っけ？ | Used to express that one is trying to recall some information | 108 | 車酔いするほうだ**っけ**？ | 148919 150277 163264 187697 196185 |
+| N3 | ～んだって | I heard; They said | 107 | 市長が賄賂を受け取った**んですって**。 | 168345 227822 234280 75166 928020 |
+| N3 | ～ふりをする | pretend; act like | 102 | 彼女は論争の間眠っている**ふりをし**た。 | 86197 87365 89347 99737 99941 |
+| N3 | まったく～ない | Completely not; not at all | 100 | 母は、**まったく**車の運転が出来**ない**。 | 83107 109511 110792 110927 118421 |
+| N3 | ～ということだ | I heard; it means; it can be said | 96 | 要は母親たちが忙し過ぎる**ということだ**。 | 78808 78814 79822 79848 146864 |
+| N3 | ～ことにしている | I make it a rule to; I always make sure to | 91 | 毎朝必ずジョギングをする**ことにしている**んだ。 | 81331 84359 102102 145853 152252 |
+| N3 | ～しかない | only; no other option but; nothing else but | 91 | 翌朝まで待つ**しかなかっ**た。 | 78746 82284 148940 166362 170846 |
+| N3 | ～たとえ～ても | even if; no matter how | 85 | **たとえ**トムが私を訪ねてき**ても**、私は留守だと言ってくれ。 | 10169464 12757917 12656176 77717 203457 |
+| N3 | ～かけ | Expresses the meaning of being in the middle of doing something or of something being partway… | 83 | 彼女は赤ちゃんに微笑み**かけ**た。 | 88298 89452 112839 114182 119467 |
+| N3 | ～つもりでした | was planning to; meant to | 76 | 彼女は入院中のお母さんの見舞いに行く**つもりだった**んです。 | 87609 154982 155484 157598 158507 |
+| N3 | ～たびに | every time; whenever | 75 | 亡き母の写真を見る**たびに**、胸に熱いものが込み上げてくる。 | 82613 109097 175338 219503 222635 |
+| N3 | ～によれば | according to; based on; by | 70 | 天気予報**によれば**今夜は雪になるそうだ。 | 125081 145155 145157 145160 192625 |
+| N3 | ～というのは | that is to say; by that, I mean | 69 | 健康ほど大事なものはない**というのは**言うまでもない。 | 175462 178980 196507 228712 4846 |
+| N3 | ～とおり | as is; as stated; as instructed | 63 | 彼女は何でも自分の思う**とおり**にしようとする。 | 90927 117602 117604 140889 178360 |
+| N3 | ～めったに～ない | Used to express that something rarely, hardly ever or seldom happens | 60 | 父は**めったに**たばこを吸わ**ない**。 | 84657 91406 91408 110648 110652 |
+| N3 | ～っぱなし | Indicate a state where an action is left as is (unchanged or unfinished) | 59 | 明かりをつけ**っぱなし**にしたままで寝てはいけない。 | 80737 115602 125420 137069 143707 |
+| N3 | ～つまり | in other words; that is to say | 59 | 彼女は級友二人、**つまり**ジェーンとメアリーを招いた。 | 90505 190973 772448 8553905 10049453 |
+| N3 | ～せてください | Requesting someone to allow or let you do something (causative request) | 56 | 明日１日休ま**せてください**。 | 80639 83843 145187 146817 150123 |
+| N3 | ～にしては | for; considering | 55 | 貧しい人々をばか**にしては**いけない。 | 85186 126512 144802 149863 172415 |
+| N3 | ～ますように | Used to express a wish or hope for oneself or someone else | 51 | 二人が幸せであり**ますように**。 | 123127 140539 144044 145193 226883 |
+| N3 | ～てくれと | Quote someone's request (telling someone to do something) | 48 | 良樹はお金に困って五郎に二万円貸し**てくれと**頼んだ。 | 77830 95043 119087 137071 168744 |
+| N3 | ～としたら | if; suppose; assuming | 48 | １００万円持っている**としたら**どうしますか。 | 236104 2304920 1172672 2598523 3710325 |
+| N3 | ところで | by the way; speaking of | 47 | **ところで**あなたは今晩暇ですか。 | 200844 200850 200854 200863 200867 |
+| N3 | ～なぜなら | because; the reason is | 43 | **なぜなら**彼女はすばらしい先生だからです。 | 199220 199227 3402176 97517 156657 |
+| N3 | ～わけにはいかない | Expresses that something cannot be allowed or permitted due to social/moral obligations | 42 | 人間は鋳型に入れて作る**わけにはいかない**。 | 144255 179162 194466 997278 1627579 |
+| N3 | ～ことは…が | Indicates that while something may be true or valid, there is another contrasting point | 40 | 速く歩く**ことは**できない**が**、長く歩くことはできる。 | 140538 160619 178570 202036 119611 |
+| N3 | ～にしても | even if; no matter; regardless of | 38 | どんな本を読む**にしても**、注意深く読みなさい。 | 199371 913471 9816977 10185217 218394 |
+| N3 | ～わけだ | that's why; no wonder; it means | 36 | 私達みんなが札幌雪祭りに行った**わけで**はありません。 | 151232 214677 9451648 10160834 11619481 |
+| N3 | 必ずしも～とは限らない | Not necessarily; not always | 35 | 貧しい人が**必ずしも**不幸である**とは限らない**。 | 85187 172975 179680 191134 191136 |
+| N3 | ～その結果 | as a result; in consequence | 30 | **その結果**は全く満足のいくものではなかった。 | 211115 102195 189807 211109 211110 |
+| N3 | A その上 B | in addition to; besides; furthermore | 28 | **その上**悪いことに、雪が降り始めたんだ。 | 9203531 111228 85406 91017 91910 |
+| N3 | ～くせに | even though; despite; in spite of | 26 | 自分でもわかってる**くせに**。 | 76060 170678 176375 2355204 3596666 |
+| N3 | ～上げる | Indicates to finish doing something completely | 26 | 何をさし**上げ**ましょうか。 | 187623 229131 10091760 10101505 10574121 |
+| N3 | ～たとたん | as soon as; the moment; the instant | 24 | 彼女はその知らせを聞い**たとたん**、突然泣き出した。 | 92370 167433 187075 186628 10950892 |
+| N3 | ～というより | rather than; more like; instead of | 24 | 彼女はすらっとしている**というより**もむしろやせている。 | 92665 196654 125267 2717277 80978 |
+| N3 | ～に比べて | Comparing to; in comparison with; as opposed to | 22 | 味は日本のお米**に比べて**遜色はありません。 | 81064 235813 665085 92836 126955 |
+| N3 | もし～たなら | if; in case | 21 | **もし**怠けていなかっ**たなら**ば彼は成功しただろうに。 | 193558 193718 997377 236737 193473 |
+| N3 | ～かわりに | In place of; instead of; as a substitute for | 20 | 問題は誰が彼の**かわりに**そこへ行くかだ。 | 79817 152898 186443 3386457 82264 |
+| N3 | ～はもちろん～も | not only... but also; of course... and | 19 | ケンは、ギター**はもちろん**バイオリン**も**弾ける。 | 225181 9645001 90209 91036 102791 |
+| N3 | ～てはじめて | only after; not until | 18 | 私は彼に会っ**てはじめて**彼の真意を理解した。 | 154182 78749 144717 170071 182409 |
+| N3 | ～というの～ | Explain or emphasize the reason for a situation or action | 17 | 自分には欠点がない**というの**だろうか。 | 149937 228937 81954 167406 167873 |
+| N3 | ～最中に | In the middle of / while doing something | 15 | 私は講義の**最中に**ぐっすり眠ってしまった。 | 157110 189321 217522 901734 10903706 |
+| N3 | ～だけしか | only; nothing but | 12 | 私はこれ**だけしか**知りません。 | 160740 214181 2813869 196349 203606 |
+| N3 | ～わけがない | there's no way; can't be | 10 | カナダ人ならそんなこと言う**わけがない**。 | 4900568 10050266 10181528 10910925 12776411 |
+| N3 | もしも～なら | if; in case; suppose | 9 | **もしも**明日晴れ**なら**私たちはピクニックに行くでしょう。 | 193774 193783 193787 193798 193822 |
+| N3 | ～切れない | Expresses inability to completely finish or do something | 9 | 彼は彼女と結婚できるという希望を捨て**切れなかっ**た。 | 101072 106591 95230 157769 176784 |
+| N3 | ～そのために | For the purpose of; because of; in order to | 8 | **そのために**は特殊な工具が必要になります。 | 10616215 158452 212986 212988 212987 |
+| N3 | ～それと～ | and; also | 7 | **それと**これとは別だと思うよ。 | 10307857 168759 205717 1151710 1484688 |
+| N3 | ～といっても | even though; although; but | 7 | 彼女は天使だ**といっても**過言ではない。 | 87790 117264 172655 76867 392628 |
+| N3 | ～ようとしない | Not showing any sign or intention to do something | 7 | 私がいくら言っても、聞こ**うとしない**のよ。 | 168061 2278914 6768315 91468 237089 |
+| N3 | ～んだもん | because; that's why; it's just that | 6 | トムは電車に乗り遅れたのかも。まだ来てない**んだもん**。 | 11075598 9848119 11127313 172685 11851993 |
+| N3 | ～から～にかけて | from...to; between | 5 | 雨がよく降るのは、５月**から**８月**にかけて**です。 | 4212797 10079807 107236 393788 422729 |
+| N3 | ～ばかりか～も | Not only... but also; more than just; not just | 5 | 労働はただ単に必要なものである**ばかりか**、楽しみで**も**ある。 | 77385 87093 80010 87071 147996 |
+| N3 | ～ようにしましょう | let's try to; let's make sure to | 5 | 問題点からそれない**ようにしましょう**。 | 79798 169068 172440 234183 81579 |
+| N3 | ～きり | only; since; after | 4 | 最近この仕事にかかり**きり**です。 | 170719 89845 90179 115141 |
+| N3 | ～ついでに | while; by the way | 3 | 君が飲む**ついでに**、僕の分も入れてくれないかな。 | 179074 233963 141706 |
+| N3 | ～というと | when it comes to; speaking of | 3 | 私達はアメリカ人**というと**自由を連想することが多い。 | 151852 165565 204011 |
+| N3 | もしかすると～かもしれない | maybe; perhaps; might | 2 | **もしかすると**明日雨が降る**かもしれない**。 | 193877 193878 |
+| N3 | ～ないことはない | it's not that it's impossible; it's not that it cannot be done | 2 | どんなに年を取っても学問ができ**ないことはない**。 | 199499 199501 |
+| N3 | ～にかわって | in place of; on behalf of; instead of | 2 | ジムは、ベティー**にかわって**手紙を書いた。 | 216033 168080 |
+| N3 | ～わりには | despite; considering; even though | 2 | 彼は若い**わりには**とてもいい仕事をした。 | 104573 190600 |
+| N3 | すこしも～ない | not at all; none whatsoever | 1 | 私は**すこしも**疲れ**なかっ**た。 | 160531 |
+| N3 | ～といいなあ | it would be nice if; I hope that | 1 | あした晴れてくれる**といいなあ**。 | 234462 |
+| N3 | ～ところが | however; but; even though | 1 | この電子辞書は携帯しやすい**ところが**味噌です。 | 76728 |
+| N3 | ～だものだ | Express the reason or cause, often used to justify something | 0 |  |  |
+| N3 | ～どんなに～ことか | Expresses the extent of something or emphasizes the degree of a condition or situation | 0 |  |  |
+| N2 | ～ものだ | it is normal that; should; ought to | 1162 | 「これが探していた**ものだ**」と彼は叫んだ。 | 4924 74995 75212 78245 78249 |
+| N2 | ～てはならない | must not; cannot; should not | 283 | 水をマレーシアから買わなく**てはならない**のです。 | 143717 145778 149158 161992 165962 |
+| N2 | ～ねばならない | must; have to; need to | 233 | 老人を尊敬せ**ねばならない**。 | 77261 80693 89099 156618 164974 |
+| N2 | ～を～として | as; in the capacity of; taking something as | 213 | 僕に金**を**せびろう**として**も無駄だ。 | 82274 85840 86738 97417 98035 |
+| N2 | ～ばかりだ | just; only; always | 202 | 物価は安くなるどころか、高くなる**ばかりだっ**た。 | 83789 83862 86252 86990 92498 |
+| N2 | ～限り | as long as; while; to the extent that | 154 | 話しかけない**限り**めったに話さない人もいる。 | 77194 79974 92077 98854 142842 |
+| N2 | ～とか | such as; like; or something like that | 128 | 椅子**とか**テーブルとかの搬入はどうするの？ | 76356 107574 75950 369495 1144766 |
+| N2 | ～べきではない | should not; ought not to | 102 | 約束を破る**べきではありません**。 | 79510 95851 126725 138593 144406 |
+| N2 | ～つつある | Expresses an ongoing process or gradual change | 100 | 離婚は現代ではますますありふれたものになり**つつある**。 | 78330 83805 168378 174615 185717 |
+| N2 | ～としても | Even if, despite, although | 97 | 目的はよい**としても**、どのようにその計画を実行するのか。 | 79896 82274 179136 192562 74902 |
+| N2 | ～以来 | since; ever since; after | 97 | 爆破予告**以来**、空港の警備体制は強化された。 | 121387 150892 159665 194407 203996 |
+| N2 | ～がち | Expresses that something tends to occur frequently or habitually | 86 | 老人は過去を振り返り**がち**である。 | 77279 85227 99373 102184 136121 |
+| N2 | ～ざるを得ない | Have no choice but to; cannot help but | 82 | 彼は退屈な夜を過ごさ**ざるを得なかっ**た。 | 102508 104617 116922 153605 157213 |
+| N2 | ～ものではない | should not; must not | 78 | 夜のこんな時間に電話をかける**ものではない**。 | 79735 124519 168656 181517 188009 |
+| N2 | ～により | by; through; due to | 75 | 都市部のほう**により**多くの人が住んでいる。 | 124530 145807 190121 220706 2263530 |
+| N2 | ～ずにはいられない | Cannot help but; cannot resist doing; an irresistible urge | 74 | 僕は笑わ**ずにはいられなかっ**た。 | 81846 94281 115953 118313 123869 |
+| N2 | ～とは限らない | not always; not necessarily | 74 | 彼は毎日ここへくる**とは限らない**。 | 99803 122141 124899 138006 145287 |
+| N2 | ～ものがある | there's something about it that | 72 | 足を棒にして探しても、気に入る**ものがあり**ませんでした。 | 75452 78773 84234 136792 176781 |
+| N2 | ～からといって | just because...doesn't mean; even though...not necessarily | 71 | 名前が書けない**からといって**彼をからかってはいけない。 | 80786 120240 145287 184900 230325 |
+| N2 | ～次第です | it depends on; as soon as | 69 | 「いつ戻りますか」「天候**次第です**」 | 4915 116423 119892 122923 143246 |
+| N2 | ～につれて | as; along with; while | 68 | 夜が更ける**につれて**寒くなった。 | 79769 101349 101356 122947 144445 |
+| N2 | ～だらけ | Indicates that something is full of or covered with a certain (usually negative) characteristic | 63 | その議論は穴**だらけ**だ。 | 211469 5288 894612 1869159 8635736 |
+| N2 | ～と～ともに | together with; along with | 52 | その瞬間、大音響**とともに**爆発した。 | 74572 86442 101312 137658 147614 |
+| N2 | ～かねる | Express inability or impossibility of doing an action (often as a polite refusal) | 50 | 事故を起こし**かね**ませんよ。 | 150813 156096 200318 217185 2298448 |
+| N2 | ～っぽい | Indicates that something has the appearance, characteristics, or behavior of something else | 50 | 部屋がほこり**っぽい**のは掃除機のせい？ | 75060 79457 93137 101818 89608 |
+| N2 | ～まい | probably not; I will not | 49 | 彼女がどんなに幸福であったか想像でき**まい**。 | 95595 146652 196774 204434 205242 |
+| N2 | ～際に | when; while; on the occasion of | 44 | 終わり**際に**なってその実験は失敗であると気づいた。 | 183707 199653 227339 230092 3141609 |
+| N2 | ～も同然だ | as good as; virtually; practically | 41 | 彼は母のいない子**も同然だっ**た。 | 100077 100191 101299 101967 106461 |
+| N2 | ～にもかかわらず | despite; in spite of; even though | 39 | 彼は裕福である**にもかかわらず**幸福ではない。 | 8527293 10138462 89918 108181 115420 |
+| N2 | ～向け | Indicating target or intended audience | 39 | 初心者**向け**のコースはありますか。 | 147506 1124918 1753566 2974405 4332287 |
+| N2 | ～次第 | as soon as; depending on | 38 | それは君の腕**次第**かな。期待してるよ。 | 74129 83714 125102 175880 175882 |
+| N2 | ～から見ると | from the standpoint of; in terms of; from the perspective of | 36 | 飛行機**から見ると**、その島は巨大なクモのように見える。 | 85738 179489 188706 207478 11038417 |
+| N2 | ～に過ぎない | just; nothing more than; merely; only | 33 | 恒久的な平和など幻想**に過ぎない**。 | 173603 204880 205240 2240129 9529088 |
+| N2 | ～かのようだ | as if; like; as though | 32 | 彼は何でも知っている**かのような**話し方をする。 | 109430 110723 195140 2618939 4216095 |
+| N2 | ～のももっともだ | Express that something is understandable or reasonable | 32 | 彼が、自分の給料について不平をいう**のももっともだ**。 | 105020 178922 95194 95246 95276 |
+| N2 | Verb ことなく | without doing; not doing; without happening | 30 | 食べられる**ことなく**そのたこは、海に帰ったのであった。 | 74277 90983 101042 190250 10963654 |
+| N2 | ～そうにない | not likely; doesn't seem | 30 | 彼が一番やってき**そうにない**。 | 120639 171242 205950 220502 1263629 |
+| N2 | ～に応じて | In accordance with, depending on, in response to | 29 | 彼は我々の求め**に応じて**歌った。 | 109123 146012 185548 227149 8289057 |
+| N2 | ～切る | To do something completely or thoroughly | 29 | 彼女は、自分は正しいと言い**切っ**た。 | 93728 138008 1485005 5293178 8547303 |
+| N2 | ～ことから | because; since; due to | 28 | 次の質問を立てる**ことから**分析を始めよう。 | 150278 8470688 9950385 90957 94478 |
+| N2 | ～ていられない | can't keep on; unable to continue | 27 | 彼女がそんなに苦しむのを私は見**ていられない**。 | 95627 138198 159044 168762 221220 |
+| N2 | A。さて B | now then; well; so | 26 | **さて**、話しを続ける前に、まず、これをお聞きください。 | 216766 216769 216776 1220871 2197772 |
+| N2 | ～ものか | Definitely not; no way; no chance | 26 | 何かいい知恵がない**ものか**ね。 | 188146 230894 5185695 11317163 5071464 |
+| N2 | ～どころか | far from; not just; not only; to say nothing of | 25 | 物価は安くなる**どころか**、高くなるばかりだった。 | 83789 193045 112687 172155 75805 |
+| N2 | ～気味 | Indicates a slight feeling or tendency toward a particular state | 25 | 風邪**気味**だったので、早く寝たよ。 | 161205 171504 202715 236157 85176 |
+| N2 | ～に沿って | Along with; in accordance with; following | 24 | この通り**に沿って**、まっすぐ行ってください。 | 467298 3081122 11049618 103020 125644 |
+| N2 | A すなわち B | in other words; namely; that is to say | 22 | 私は先週の今日、**すなわち**、６月２５日に彼に会った。 | 155481 78650 82477 89999 100707 |
+| N2 | ～ではないか | isn't it?; aren't you?; right? | 22 | これをやってくれれば超基本が身に付いてくれるの**ではないか**。 | 1768333 74587 117279 117465 140638 |
+| N2 | ～ものの、～ | although; but | 22 | パーティーに行くことにした**ものの**、気が進まない。 | 198491 11637478 11992680 12018770 10548218 |
+| N2 | ～からには | since; now that; if | 20 | やる**からには**最善を尽くしなさい。 | 193022 224499 175906 191959 193023 |
+| N2 | A。ただ B | although; but; however | 19 | **ただ**、トムに幸せになって欲しかったんだ。 | 10301627 11015494 11015527 11044515 11241501 |
+| N2 | ～にかけては | Indicates a specific area or aspect in which someone or something excels | 19 | 数学**にかけては**彼はクラスの誰にも引けを取らない。 | 143569 88426 77937 107978 112858 |
+| N2 | ～にわたって | over; throughout; across | 18 | その谷は幅２０マイル**にわたって**広がっていた。 | 1037853 2107027 123513 218954 147260 |
+| N2 | ～に反して | Contrary to, against, in spite of | 18 | 彼は意**に反して**解雇された。 | 110116 158523 191052 99177 10302061 |
+| N2 | ～ものだから | because; since; due to | 18 | それは本当に役にたつ**ものですから**、ぜひ買うべきです。 | 204839 228742 217008 6565674 8868911 |
+| N2 | A。だが B | but; however | 17 | **だが**、組み手で手を出さないのは優しさではない！！ | 75442 203846 203847 203849 203848 |
+| N2 | ～かねない | Express the likelihood of a negative outcome or consequence | 16 | 奴はうそもつき**かねない**男だ。 | 124447 11623841 99991 111455 112136 |
+| N2 | ～を通じて | through; throughout; during | 16 | 全ての場合**を通じて**、恋愛は忍耐である。 | 390080 1184170 2192757 2315111 10156052 |
+| N2 | ～あまり | Expresses the result of doing something excessively or beyond a certain point | 15 | 彼は心配の**あまり**ほとんど眠れなかった。 | 103844 3450192 3462166 3597445 9756358 |
+| N2 | ～を頼りに | To rely on or depend on something or someone | 15 | 彼は私**を頼りに**している。 | 105519 176757 1173374 91371 151856 |
+| N2 | ～上で | after; upon | 15 | 会社を経営する**上で**、社員の配置転換を行う必要があります。 | 636248 8573846 11011474 138306 184228 |
+| N2 | ～からすると | from this perspective; considering; judging from | 13 | 空模様**からすると**、今夜あたり雪になるかもしれない。 | 179295 222272 222348 194956 148265 |
+| N2 | ～つつ | while; although | 13 | 昇給ができるといいなと思い**つつ**、上司のところへ行った。 | 146437 3402192 76250 162406 236268 |
+| N2 | ～ものなら | if only; if it were possible | 13 | その問題が解ける**ものなら**解いてみろ。 | 206521 10063867 11056128 12508727 81132 |
+| N2 | ～上に | in addition to; besides; not only... but also | 13 | 道に迷った**上に**、雨にまで降られた。 | 123606 199841 79248 92966 196677 |
+| N2 | ～ないではいられない | Cannot help but; cannot avoid; unable to refrain from | 12 | 彼を見ると、笑わ**ないではいられない**だろう。 | 95901 97940 117612 153841 153861 |
+| N2 | ～一方だ | Expresses that a situation or condition is continuing to increase or decrease in one direction | 12 | 物価は上がる**一方だ**。 | 11451466 774837 9458427 10194656 10637845 |
+| N2 | ～を込めて | To express that something is done with a certain feeling, intention, or emotion | 11 | 当店のパンは、職人がひとつひとつ真心**を込めて**焼き上げています。 | 10938384 99760 145583 779030 1046243 |
+| N2 | ～末 | after; as a result of | 11 | メアリーはトムの**末**娘だよ。 | 10098350 125950 125957 151056 187216 |
+| N2 | A。それでも B | even so; nevertheless; still; but | 10 | **それでも**、彼はやってきた。 | 10140506 10987890 11619795 205748 425538 |
+| N2 | A。要するに B | in short; in a nutshell; to sum up | 10 | **要するに**、借金を踏み倒して逃げちまった。 | 75402 78824 78827 78828 78829 |
+| N2 | ～でしょうがない | extremely; can’t help but | 10 | ぼくは今日は馬鹿な考えばかり浮かん**でしょうがない**。 | 196321 9035481 9518675 10522584 10901668 |
+| N2 | ～に基づいて | Based on, according to, depending on | 10 | データ**に基づいて**話し合った方がいい。 | 11027896 11121894 182350 89193 97876 |
+| N2 | ～以上 | since; as long as | 10 | 出す**以上**は早くだせ。 | 147780 988068 2697593 176551 192134 |
+| N2 | A。そこで B | therefore; because of that | 9 | **そこで**、いろんな動物が見れるわ。 | 10576769 10576791 11037043 11634496 213746 |
+| N2 | A。ちなみに B | by the way; incidentally | 9 | **ちなみに**、来週は大学の卒業式です。 | 4383259 7340926 9944585 11038573 12300730 |
+| N2 | Noun にて | at; in; by; with | 9 | 無料**にて**お持ちください。 | 3459010 126615 218730 198462 3029978 |
+| N2 | ～てまで | to the point of; even; so far as to | 9 | 頭を下げ**てまで**金を借りたくない。 | 123838 144696 149899 153003 75891 |
+| N2 | ～にかかわらず | whether or not | 9 | 彼は、晴雨**にかかわらず**、そちらに参ります。 | 115455 121784 142997 179669 195187 |
+| N2 | A。そういえば B | speaking of which; by the way; now that you mention it | 8 | **そういえば**、前ここで働いていたあの人、どうなったの？ | 213905 3616405 10987764 10996845 11608501 |
+| N2 | A。というのは B | that is to say; in other words | 8 | 「すべき」**というのは**、現在形で書かれている論文も散見されるからです。 | 75219 10757834 77011 111026 84363 |
+| N2 | ～て当然だ | Expresses that something is natural or expected | 8 | それって、全くもっ**て当然だ**よ。 | 3555518 10289452 86799 88933 198146 |
+| N2 | ～ようがない | Expresses that there is no way (method) to do something; it's impossible to do | 8 | 他にはもう手の下し**ようがない**。 | 3399539 9203467 10901653 198292 120967 |
+| N2 | ～恐れがある | Express a concern or fear that something undesirable might occur | 8 | 僅かな不注意が大惨事に繋がる**恐れがある**。 | 179996 772458 10137819 10899689 176271 |
+| N2 | A。ただし B | however; provided that; but only if | 7 | **ただし**、調子に乗ると失敗を招くので注意！ | 76578 203649 11003499 76579 74319 |
+| N2 | Noun につき | due to; regarding; per | 7 | 私は家路**につき**、ビルは会社に居残った。 | 158005 222151 157061 459035 191409 |
+| N2 | Noun をめぐって | Concerning; with regard to; about | 7 | 彼らの間でつまらないこと**をめぐって**けんかが始まった。 | 98536 141765 191098 173087 174095 |
+| N2 | ～にしたがって | as; with; in accordance with | 7 | 周波数の平均値は振幅の増大**にしたがって**減じる。 | 76035 126510 145699 163203 177014 |
+| N2 | ～次第で | depending on; based on | 7 | 結果**次第で**は、両社に対して2月以来の行政指導が行われる。 | 74241 140438 147302 199463 74569 |
+| N2 | A あるいは B | A or B; either A or B | 6 | 明日**あるいは**晴れるかもしれない。 | 80630 217720 774435 169291 83681 |
+| N2 | A。それが B | that's exactly what A is; in other words, B | 6 | **それが**、私の唯一の希望です。 | 3388408 8523173 205959 205960 205961 |
+| N2 | ～からして | Expresses that something is exceptional, unusual | 6 | 名前**からして**適当すぎる。 | 11023139 144694 211106 390414 98532 |
+| N2 | ～か～ないかのうちに | as soon as; no sooner than; the moment | 6 | 彼らが出発する**か**、し**ないかのうちに**、雨が降り出した。 | 98686 101713 167746 186984 212331 |
+| N2 | ～っこない | no way; impossible | 6 | 将来何が起こるかなんて、誰にもわかり**っこない**んだ。 | 147064 11047927 11491061 95790 167939 |
+| N2 | ～というものだ | Expressing a general rule or common sense | 6 | それは誰にでもできる**というもので**はない。 | 4875 220099 117437 5308 143058 |
+| N2 | ～に決まっている | it is obvious; it must be; no doubt | 6 | うちの母はノーと言う**に決まっている**。 | 228158 113261 185780 204155 81018 |
+| N2 | ～の上では | on the basis of; in terms of; from the standpoint of | 6 | 書類**の上では**問題なく見えるが、実際機能するかは疑問だね。 | 873989 106634 173609 179404 180219 |
+| N2 | ～を問わず | regardless of; irrespective of | 6 | 年齢**を問わず**人々はこの歌が好きだ。 | 121778 151017 210037 629091 121342 |
+| N2 | A それはそうと B | by the way; speaking of which | 5 | **それはそうと**、今何時だい？ | 205484 10367623 10841854 11590876 205485 |
+| N2 | A。おまけに B | moreover; besides; not only; but also | 5 | 私達には広すぎる家だし、**おまけに**、とんでもなく高いんだ。 | 11542249 104580 92697 227508 168116 |
+| N2 | A。すると B | then; when; if | 5 | 彼は黙ったままでいた。**すると**、彼女はさらに怒りだした。 | 99534 214099 214101 214100 214098 |
+| N2 | A。それなら B | if that's the case, then | 5 | **それなら**、なんの問題もないじゃないですか。 | 518584 11571553 205713 10129712 9845600 |
+| N2 | Noun をはじめ | starting with; including; not only... but also | 5 | 成功するつもりなら、もう勉強**をはじめ**なければならない。 | 143269 216875 393887 214975 216888 |
+| N2 | ～たきり | since then; after | 5 | 父が寝**たきり**なので私たちが交代で面倒をみています。 | 84853 93511 100584 113238 115118 |
+| N2 | ～でたまらない | can't stand; unbearably | 5 | トムは自分の仕事が嫌**でたまらない**んだ。 | 10387911 10492374 10522586 95432 176936 |
+| N2 | ～を中心に | Indicates that something is centered around or focused on a main topic or area | 5 | 世界は君**を中心に**回っているわけではないんだよ。 | 5287 143400 212124 76276 5896353 |
+| N2 | Verb ないことには Verb ない | Express that something cannot be done without meeting a certain condition | 4 | やってみ**ないことには**勝てもし**ない**よ。 | 9938029 10899477 3626293 226973 |
+| N2 | ～か～まいか | Used to express a dilemma or indecision between two options or actions | 4 | 行こう**か**行か**まいか**迷ってるんだ。 | 10780345 11056076 88661 153391 |
+| N2 | ～だけあって | Expresses that something is as expected or deserves its reputation | 4 | 専門家**だけあって**彼はその分野に詳しい。 | 141414 110943 216824 1127854 |
+| N2 | ～てこそ | only when; precisely because | 4 | 画家は自分の持っている技法を使っ**てこそ**真の画家となる。 | 185468 934602 76762 144743 |
+| N2 | ～に限り | only; limited to; exclusive to | 4 | こんな時は、迎え酒**に限り**ます。 | 74529 184284 237184 4476918 |
+| N2 | ～のみならず～も | Not only... but also; as well as | 4 | 彼女**のみならず**彼女の息子達**も**幸せだった。 | 94655 109706 119581 150658 |
+| N2 | A。したがって B | therefore; consequently; so | 3 | **したがって**、あなたはお金を自由に使う楽しみにふけることはできない。 | 216175 220217 216174 |
+| N2 | Noun のことだから | since; because; knowing | 3 | あなた**のことだから**上々でしょう。 | 233557 9679009 11056140 |
+| N2 | Noun をめぐる Noun | concerning; regarding; pertaining to | 3 | 円形の軌道に沿って、地球**をめぐっ**ている。 | 11049618 76164 189006 |
+| N2 | Noun をもとに | Based on; drawing from; using as a reference | 3 | この映画は小説**をもとに**している。 | 222913 11294867 |
+| N2 | ～からこそ | precisely because; it is precisely because | 3 | 彼女のことを愛していた**からこそ**、結婚しなかったんだ。 | 9451659 94961 11029774 |
+| N2 | ～に際して | at the time of; upon; when | 3 | 書物の選択**に際して**、過去の偉大な作家は最も注意されるべきだ。 | 123390 139666 |
+| N2 | ～の下で | Under the context or condition of; under | 3 | 米は暖かい気候**の下で**成長する。 | 83507 982435 1037435 |
+| N2 | ～ばかりに | simply because; due to; on account of | 3 | 彼女はその知らせを聞いて、胸が張り裂けん**ばかりに**泣いた。 | 92367 206963 170562 |
+| N2 | A。しかも B | moreover; besides; furthermore | 2 | 彼女は美しいばかりか、心も優しく、**しかも**、聡明である。 | 87093 195810 |
+| N2 | A。なお B | moreover; besides; in addition | 2 | **なお**、危険防止の為、サブアド利用をお奨めします。 | 75118 74313 |
+| N2 | Noun をもとにして | Based on; using; utilizing | 2 | 彼は親譲りの財産**をもとにして**富を作った。 | 103682 149997 |
+| N2 | ～どころではない | Not the time/place for; far from; can't possibly | 2 | 彼女は才能に恵まれている**どころではない**。 | 89925 95785 |
+| N2 | ～ないこともない | not impossible | 2 | トムに電話して、こっちに来て手伝ってもらえるよう頼め**ないこともない**よ。 | 8978581 1130417 |
+| N2 | ～に先立ち | before; prior to; preceding | 2 | 話し合いのもとにするために、ミーティング**に先立ち**、皆様からいただいた提案をとりまとめてみました。 | 77183 223132 |
+| N2 | ～はともかく～は | as for | 2 | 冗談**はともかく**、頭痛**は**医者に診てもらうべきだ。 | 12574119 183637 |
+| N2 | ～はもとより | Expressing that something is obvious, and there is also something else | 2 | MPEG-4 AVC録画の実力テスト：使いやすさ**はもとより**、画質・音質の実力も高い。 | 74336 125549 |
+| N2 | ～は抜きにして | Leaving aside, excluding | 2 | 綺麗事**は抜きにして**、正直に言いなさいよ。 | 10502104 11588722 |
+| N2 | ～やら～やら | things like..., and so on | 2 | そうじゃない。性差別**やら**女性蔑視**やら**、そういうものとは関係なく、男と女は違うんだ。 | 75556 75533 |
+| N2 | ～よりほかない | have no choice but; cannot do anything but | 2 | 私たちはそこへ行く**よりほかなかっ**た。 | 166453 176417 |
+| N2 | ～一方 | Indicates that while one action or situation is happening | 2 | 彼女の親切に感謝する**一方**負担にも感じる。 | 94235 82081 |
+| N2 | A。ということは B | if A, that means B; A implies B | 1 | 美人薄命とはいうけれど。**ということは**、内のかみさんは長生きだな。 | 85535 |
+| N2 | Noun をはじめとする Noun | starting with; including; such as | 1 | 放射性物質が東京**をはじめとする**日本の各地に広がることが懸念されている。 | 794663 |
+| N2 | ～あげく | in the end; finally; after | 1 | コンピューターを物色して歩いた**あげく**、デイヴィドより２００ドル安い値段で手に入れた。 | 217228 |
+| N2 | ～たかと思ったら | as soon as; no sooner than | 1 | いきなりザアッと雨が激しく降っ**たかと思ったら**、今はカラッと晴れている。 | 1152383 |
+| N2 | ～でならない | can’t help but; overwhelmingly | 1 | 私はただそれが気がかり**でならない**。 | 3459057 |
+| N2 | ～にあたり | at the time of; in; on; upon | 1 | 生徒会会長の選出**にあたり**、１組はトムを２組はメアリーを推した。 | 9414607 |
+| N2 | ～にほかならない | nothing but; none other than | 1 | 世界の歴史は自由意識の進歩**にほかならない**。 | 143420 |
+| N2 | ～に応えて | Responding to; living up to; meeting | 1 | そのピアニストはアンコール**に応えて**２曲弾いた。 | 212708 |
+| N2 | ～をきっかけに | Indicates that something serves as a trigger or starting point for another action/event | 1 | 松川先生との出会い**をきっかけに**、私の人生は変わった。 | 75275 |
+| N2 | A。それなのに B | even though; despite; but still | 0 |  |  |
+| N2 | A。だって B | because; since; it's just that | 0 |  |  |
+| N2 | A。もっとも B | although; but; however | 0 |  |  |
+| N2 | Noun をはじめとして | starting with; beginning with; including | 0 |  |  |
+| N2 | どうにか～ないものか | Express a strong desire or wish for something to be possible | 0 |  |  |
+| N2 | ～かいがあって | to be worth the effort; to pay off | 0 |  |  |
+| N2 | ～かいもなく | without worth; in vain; fruitless | 0 |  |  |
+| N2 | ～だけましだ | it’s not great, but at least | 0 |  |  |
+| N2 | ～てかなわない | Expresses that something cannot be endured, tolerated, or is unbearable | 0 |  |  |
+| N2 | ～てからでないと | not until; only after | 0 |  |  |
+| N2 | ～でばかりはいられない | Cannot afford to only do something; cannot always rely on it | 0 |  |  |
+| N2 | ～にしろ～にしろ | either way; in any case; be it | 0 |  |  |
+| N2 | ～につけ～につけ | whenever; each time; whether...or | 0 |  |  |
+| N2 | ～にともなって | along with; as a result of | 0 |  |  |
+| N2 | ～に関わって | concerning; in connection with; regarding | 0 |  |  |
+| N2 | ～はまだしも | Expresses that while the first item is somewhat acceptable, the second item is not | 0 |  |  |
+| N2 | ～もかまわず | without hesitating; without worrying about | 0 |  |  |
+| N2 | ～上は | now that; since; once | 0 |  |  |
+| N2 | ～反面 | on the one hand; on the other hand | 0 |  |  |
+| N2 | ～折には | when; in case of | 0 |  |  |
+| N1 | ～つもりだ | Expresses the speaker's intention or plan | 827 | 両親が年をとったら面倒を見る**つもりです**。 | 78064 78614 78618 78659 79712 |
+| N1 | Noun からの | from | 234 | 僕たちは子供のころ**からの**知り合いです。 | 82333 95551 98368 123236 155357 |
+| N1 | Verb のない Noun | a Noun without (Verb) | 218 | もうよろしくてよ。実**のない**会話にはうんざりですわ。 | 74276 77681 83373 83697 84887 |
+| N1 | Verb る / Noun(である) 限り(は) | as long as; while this condition is true | 154 | 話しかけない**限り**めったに話さない人もいる。 | 77194 79974 92077 98854 142842 |
+| N1 | ～ところを | just when; even though | 103 | 売春宿から出てきた**ところを**友人に見られてばつが悪かった。 | 75344 108677 120710 154402 157774 |
+| N1 | ～足りない | not enough; insufficient | 66 | 彼女は運転免許をとるには年が**足りない**。 | 91082 102132 161255 172932 178965 |
+| N1 | Noun なしでは～ない | cannot do without; not possible without | 61 | 父はたった１日でもコーヒー**なしでは**やっていけ**ない**。 | 84703 94318 111203 143801 144505 |
+| N1 | Verb るくらいなら | rather than; if it comes to doing X, I'd rather | 60 | 彼の言いなりになる**くらいなら**、独りで暮らした方がましだ。 | 117649 126451 173270 182956 204030 |
+| N1 | ～に耐える | endure; withstand; tolerate | 52 | 彼女は涙ひとつこぼさずに悲しみ**に耐え**た。 | 86242 104596 160856 195216 207743 |
+| N1 | ～つもりで | with the intention of; planning to | 45 | 彼女は文学研究する**つもりで**イタリアへ行った。 | 86826 142863 145471 157597 75626 |
+| N1 | Noun に限る | nothing but; nothing is better than | 43 | 彼女**に限っ**てそんなことはない。 | 94838 147466 182594 187212 188977 |
+| N1 | Noun というもの | all ~; any ~ of that kind | 42 | 馬**というもの**は非常に役に立つ。 | 121638 146313 179761 205858 934602 |
+| N1 | ～とされる | is considered; is seen as; is said to be | 36 | 言論の自由は現在当然のこと**とされ**ている。 | 174671 221286 222647 3472037 4043564 |
+| N1 | ～までだ | it's only up to; no more than | 36 | ポール、8冊**までなら**借りられるからね。 | 75459 81657 144763 189350 1160486 |
+| N1 | Noun をもって | with; by means of; at | 29 | 類は類**をもって**集まる。 | 77724 79412 97323 123436 125363 |
+| N1 | ～ぶり | Expresses the amount of time elapsed since doing something last | 28 | 本格的な休暇は３年**ぶり**だ。 | 81594 93512 104359 115303 149631 |
+| N1 | Verb もしないで | without even doing | 23 | 彼らは挨拶**もしないで**通り過ぎた。 | 97557 1050453 1148436 11360281 89552 |
+| N1 | Verb るがままに | letting something happen as it is; just as something does | 20 | 彼は物事をある**がままに**受け入れなさいと教わってきた。 | 100218 193182 9856572 143359 143969 |
+| N1 | ～となると | when it comes to; if it becomes; in the event that | 20 | 料理**となると**中国人にはかなわないね。 | 77940 202170 12702711 83826 83881 |
+| N1 | Verb やしない | I would never; No way I would | 19 | 助けを求めて叫んでも無駄だぞ。誰にも聞こえ**やしない**。 | 147374 195141 217373 218796 3506676 |
+| N1 | Verb るなり | as soon as; the moment | 19 | 入ってくる**なり**、彼は倒れた。 | 122105 209363 3450200 10535720 11782633 |
+| N1 | Verb るべからず | must not do; should not do | 18 | ここにゴミ捨てる**べからず**。 | 76763 174034 76179 415152 1041307 |
+| N1 | A うと B うと | whether A or B | 17 | 好きだろ**うと**嫌いだろ**うと**、この薬を飲まなければなりません。 | 173822 8608718 85315 143278 143282 |
+| N1 | Verb ないまでも | Even if not to the extent of; although not completely | 16 | 昨晩は、寒いとはいわ**ないまでも**涼しかった。 | 169742 88065 92922 92923 102552 |
+| N1 | ～ずにすんだ | was able to do without; managed to avoid | 16 | 彼らは罰せられ**ずにすんだ**。 | 96391 160665 80133 92011 108680 |
+| N1 | ～とすれば | if it were the case that; if we assume that | 15 | 君の話が本当だ**とすれば**、私は何をすべきだろうか。 | 178002 194545 3156104 167287 79398 |
+| N1 | Verb てみせる | Show by doing; demonstrate; prove by action | 14 | 必ず期待に応え**てみせ**ます。 | 85475 159219 199417 10610046 10629285 |
+| N1 | Verb るや否や | as soon as; the moment | 13 | 彼女は私を見る**や否や**、わっと泣き出した。 | 89261 190475 10668594 104067 119507 |
+| N1 | ～ながらも | even though; despite | 13 | 幼い**ながらも**、その子供は勇敢だった。 | 78923 88727 11911125 13201667 76655 |
+| N1 | Noun ですら | even; as much as | 12 | これらの言葉**ですら**、いつか消えてしまいます。 | 217920 3357704 3449173 11001304 119280 |
+| N1 | Noun はさておき | putting aside; aside from; notwithstanding | 12 | 冗談**はさておき**、頭痛は医者に診てもらった方がいい。 | 12574118 74852 78023 85801 115883 |
+| N1 | Verb そうもない | it doesn't seem like; it's not likely | 12 | 今日は晴れ**そうもない**よ。 | 171568 97266 98066 112135 147161 |
+| N1 | ～とすると | if; when; assuming that | 12 | 僕がブランコに乗ろう**とすると**、いつも君が乗ってるんだよ。 | 9510820 10586023 11038437 83200 94846 |
+| N1 | ～とのことだ | I've heard that; I was told that | 12 | 和平交渉がすでに秘密裡に開始された**とのことです**。 | 77205 872681 11286195 12723951 81031 |
+| N1 | ～足る Noun | worthy of; enough to ~ | 12 | 取るに**足ら**ない問題です。 | 205421 105122 121326 141284 164180 |
+| N1 | Noun を余儀なくされる | to be compelled; to be obliged | 11 | 世論のため彼は引退**を余儀なくされ**た。 | 143343 2912424 10131907 10781846 107734 |
+| N1 | Verb るべく | in order to; for the purpose of | 11 | 弟は一日も早く借金を返す**べく**、昼も夜も必死で働いている。 | 6766380 6768247 6768260 11037053 6766340 |
+| N1 | ～ごとく | To seem like; as if; as though | 10 | ボブは金槌の**ごとく**、全く泳げない。 | 3416701 8963349 102320 123184 198958 |
+| N1 | ～んばかりに | as though about to ~; as if to say ~ | 10 | あなたはたくさんの仕事を狂わ**んばかりに**急いで片づけた。 | 232534 98306 79361 86607 92369 |
+| N1 | Noun ごとき / Noun ごとく | like a; as if | 9 | ボブは金槌の**ごとく**、全く泳げない。 | 3416701 8963349 102320 198958 228757 |
+| N1 | Noun なしには～ない | without; cannot do without; not possible without | 9 | 知恵は経験**なしには**得られ**ない**。 | 127068 151588 159408 190281 197136 |
+| N1 | ～ぶる | Used when someone is acting or pretending to be something they are not (often a negative… | 9 | 彼は知識人**ぶる**のが好きだ。 | 102238 143728 7894147 11563551 110967 |
+| N1 | Verb てからというもの | Expresses that ever since a certain event happened, a condition has continued until now | 8 | トムが去っ**てからというもの**、とても寂しくてね。 | 9162696 11410238 145301 11858125 9066319 |
+| N1 | ～ものとして | assuming; under the assumption that | 8 | 彼が死んだ**ものとして**諦めた事は非常に残念である。 | 120308 176948 92300 115896 161820 |
+| N1 | Noun じゃあるまいし | is not; it's not like | 7 | 馬鹿**じゃあるまいし**。 | 8898966 11030870 11924159 95709 168607 |
+| N1 | Noun たりとも～ない | not even ~; not a single ~ | 7 | 私は１日**たりとも**この辞書**なし**では済まされない。 | 162028 187379 235723 235816 109900 |
+| N1 | Noun ときたら | speaking of; when it comes to | 7 | うちの上司**ときたら**、朝令暮改なんだから、仕事がちっとも進まないよ。 | 228189 117211 185998 509425 231105 |
+| N1 | Verb るものとする | Assuming or deciding something as.. | 7 | 日本では家に入るとき靴を脱ぐ**ものとさ**れています。 | 122785 137209 207183 142627 188415 |
+| N1 | ～ぶって | acting/pretending to be ~ | 6 | 彼女は上品**ぶって**いる。 | 88644 108840 175395 402604 632040 |
+| N1 | Noun にもまして | Even more than; exceeding | 5 | 彼は何物**にもまして**名誉を重んじる。 | 109315 110171 187675 200110 868204 |
+| N1 | Noun によらず | Regardless of, irrespective of | 5 | 彼女は見かけ**によらず**頑張りやだ。 | 90236 140216 143941 2672453 2719041 |
+| N1 | Noun まみれ | Expresses a state in which something is entirely covered or filled with something else | 5 | 彼の額は汗**まみれ**だった。 | 117867 9845445 10735611 11456086 210155 |
+| N1 | Noun を経て | through; via | 5 | 幾多の紆余曲折**を経て**条約は締結されるに至った。 | 183474 1635935 230428 5005 411055 |
+| N1 | Noun を限りに | as of; with; from | 5 | 彼女は声**を限りに**叫んだ。 | 88338 74065 1091933 74064 74066 |
+| N1 | Noun 並み | like; as; equivalent to; around | 5 | ここの街**並み**もすっかり変わってしまった。 | 11013958 94617 121699 126469 1289462 |
+| N1 | Verb ようもない | it's impossible to do something | 5 | 彼女の美しさはたとえ**ようもない**。 | 94039 117271 226523 212849 74399 |
+| N1 | Verb るべくもない | it's impossible to; there's no way to | 5 | 彼女が言っているのは本当かどうか、私には分かる**べくもない**。 | 6768428 6768406 6768351 6768435 6768315 |
+| N1 | Verb るまでもない | It's not necessary to the extent of; no need to | 5 | その車は修理する**までもない**よ。 | 11378623 142919 179994 211757 189740 |
+| N1 | ～には及ばない | no need to go that far; not necessary | 5 | 君は靴を脱ぐ**には及ばない**。 | 177345 151115 204264 221686 234528 |
+| N1 | ～に堪える | worth doing; can stand up to | 5 | 私の家は地震**に堪える**ように設計されている。 | 163953 194482 104356 125034 127266 |
+| N1 | ～に越したことはない | nothing better than | 5 | 警戒する**に越したことはない**。 | 74626 10913730 11571061 3251032 9694340 |
+| N1 | ～極まりない | utterly; extremely; boundlessly | 5 | 迷惑**極まりない**人ね。 | 11320552 211565 2287147 4291672 10125476 |
+| N1 | A であれ B であれ | whether A or B | 4 | 偶然**であれ**故意**であれ**、彼がそれをしたのは本当だ。 | 179273 234168 127255 78373 |
+| N1 | Noun がてら | while...at the same time; on the occasion of; along with | 4 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 |
+| N1 | Noun に言わせれば | according to; if you ask; in the opinion of | 4 | 私**に言わせれば**、彼女は少し変わっている。 | 164403 10120196 164402 |
+| N1 | Verb がてら | while; on the occasion of | 4 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 |
+| N1 | Verb るべからざる Noun | must not; should not | 4 | 彼は、このチームには欠く**べからざる**選手であると思わないか。 | 6766301 143747 149334 6766278 |
+| N1 | ～といえども | Even if it is said that; Even though; Although | 4 | 貧しい**といえども**彼女は幸せだ。 | 85200 144777 178263 603271 |
+| N1 | Noun というところだ | it's approximately; it's about | 3 | 彼女は多く見ても２０歳**というところだ**。 | 88068 194344 195550 |
+| N1 | Noun はおろか～も | Not only...but also; not to mention; to say nothing of | 3 | 僕はイタリア語を書くの**はおろか**読め**も**しない。 | 82127 159150 162410 |
+| N1 | Noun をものともせずに | despite something, action was carried out; without being fazed by something | 3 | 寒さ**をものともせずに**、彼は薄着で外出した。 | 183999 85394 213325 |
+| N1 | Verb てやまない | can't stop; never cease to | 3 | 君が愛し**てやまない**妹がケモナーになっちゃったよ。 | 9677542 10792801 2030684 |
+| N1 | Verb ないものだろうか | Isn't there a way...?; Can't we...? | 3 | タトエバにもっと日本語話者を呼び込む方法は**ないものでしょうか**。 | 2665498 201030 638561 |
+| N1 | Verb ることなしに | without doing something | 3 | 教えられる**ことなしに**できるようになる。 | 180368 144474 1000755 |
+| N1 | ～とあれば | if; when; since | 3 | 必要**とあれば**色々と考えていきたい。 | 11025015 1585474 2030657 |
+| N1 | ～とみられる | It is considered that; It is thought that; It is believed that | 3 | 昨年の鉄鋼生産は１億トンに達したもの**とみられ**ている。 | 169791 788896 74413 |
+| N1 | ～ぬく | Expresses the concept of doing something completely or thoroughly | 3 | 山を掘り**ぬい**て、トンネルを作った。 | 169404 104059 137072 |
+| N1 | ～ぶった | acted/pretended like ~; hit/bashed | 3 | 私たちは子供たちを負**ぶった**のよ。 | 10663673 116693 162378 |
+| N1 | ～折に | when; at the time of | 3 | あなたはちょうどよい**折に**来た。 | 232518 172080 227393 |
+| N1 | Noun あっての Noun | B cannot exist without A; B only exists because of A | 2 | 命**あっての**物種。 | 80759 150872 |
+| N1 | Noun ではあるまいし | it’s not as if; it’s not that | 2 | 私達は金持ち**ではあるまいし**。 | 151590 6729752 |
+| N1 | Noun といったところだ | at most; as much as; limited to | 2 | 新しいレストランの食事は特にどうということはない。よくて平均的**といったところだ**。 | 145458 231256 |
+| N1 | Noun とは比べものにならない | beyond comparison | 2 | 私の料理などお母さんの**とは比べものにならない**。 | 162418 163848 |
+| N1 | Noun ともあろう Noun | Used to criticize or question unbecoming behavior by someone of a certain status | 2 | 大学の教授**ともあろう**ものが、なぜ殺人事件を起こしたのだろうか。 | 75899 10497261 |
+| N1 | Noun ともなれば | if it comes to; when; once | 2 | 同じ世界ながら見る心が違えば地獄**ともなれば**天国ともなる。 | 123694 79753 |
+| N1 | Noun ならいざ知らず | maybe X is possible, but Y is definitely not; let alone | 2 | 彼**ならいざ知らず**、私ではその試験には合格できっこない。 | 75800 75944 |
+| N1 | Noun ならでは | only found in; only possible with | 2 | 観光地では地元**ならでは**のものを食べたい。 | 11025020 3423911 |
+| N1 | Verb ずじまい | Expressing regret for not having done something; not being able to; missing the chance to do it | 2 | 彼の名前は分から**ずじまい**だったな。 | 11479807 2104118 |
+| N1 | Verb ずとも | Even without doing (X), (Y) can still happen | 2 | 君の考えは当たら**ずとも**遠からずだ。 | 178322 115540 |
+| N1 | Verb たが最後 | once something happens, there is no going back; once; as soon as | 2 | 見つかっ**たが最後**、真珠は取り上げられてしますぞ。 | 175184 6741011 |
+| N1 | Verb たら最後 | Expresses that once a certain action happens | 2 | 祖父は、いったん寝**たら最後**、誰も起こせない。 | 6741027 175328 |
+| N1 | Verb るが早いか | as soon as; the moment when | 2 | 授業の終わりのベルが鳴る**が早いか**、生徒達は教室を出て行った。 | 6738930 6739012 |
+| N1 | どんなに～うが | no matter how much; even if | 2 | **どんなに**文句言お**うが**、何も変わんないさ。 | 11735143 199495 |
+| N1 | ～から Noun に至るまで | from...to; ranging from...to | 2 | 昔**から**今**に至るまで**存在する、あらゆる社会の歴史は階級闘争の歴史である。 | 142443 98370 |
+| N1 | ～ではすまない | Expresses that just doing something is not enough or will not suffice | 2 | 彼女は牛乳なし**ではすまない**。 | 90502 199455 |
+| N1 | ～ながらの Noun | dinner while watching TV | 2 | 乾いてぼそぼそになったパンをかみ**ながらの**山の旅で、大蛇にあった。 | 76268 195555 |
+| N1 | ～に堪えない | unbearable to watch; unbearable to listen to | 2 | 動物がいじめられているのは見る**に堪えない**。 | 154832 210787 |
+| N1 | ～ば～ものを | if only; had I but | 2 | 望遠鏡を使え**ば**、遠くにある**ものを**見ることができます。 | 9420519 149834 |
+| N1 | ～極まる | Also expresses an extreme degree or state, typically negative | 2 | 下品**極まる**盛り場に通いつける。 | 188215 573680 |
+| N1 | A というか B というか | rather than say A, it's more like B; whether to call it A or B | 1 | 駐禁で切符を切られた直後にＵターン禁止でつかまった。運が悪い**というか**、弱り目に祟り目**というか**。 | 126309 |
+| N1 | A とも B とも | either A or B; whether A or B | 1 | 彼女は愛**とも**憎しみ**とも**つかないものを感じた。 | 91246 |
+| N1 | A のやら B のやら | Used when the speaker is unsure or confused between multiple possibilities | 1 | 怒っていい**のやら**笑っていい**のやら**、分からなかったよ。 | 9855965 |
+| N1 | Noun ぐるみ | entirely; all together; as a whole group | 1 | "着**ぐるみ**"と"ファースーツ"は似ているようで、趣旨が違う。 | 9550395 |
+| N1 | Noun たる Noun | being in the position/state of | 1 | 医者**たる**者は最新の医学の発達についていくべきだ。 | 190914 |
+| N1 | Noun と Noun を兼ねて | Used to indicate doing two things at once or fulfilling two roles/purposes | 1 | 私は勉強**と**遊び**を兼ねて**いる仕事につきたい。 | 152889 |
+| N1 | Noun にあっては | Indicates a specific situation or environment in which something happens or is the case | 1 | この核時代**にあっては**、世界中どこの国だって安全ではない。 | 222614 |
+| N1 | Noun にあるまじき Noun | unfitting; unbecoming; inappropriate | 1 | 教師**にあるまじき**行為だ。 | 8318782 |
+| N1 | Noun にすら | even; even in; even as; even to | 1 | 嫉妬深い人は、友達**にすら**、意地悪をして、満足感を得る。 | 149549 |
+| N1 | Noun にとどまらず～も | not only...but also; not stopping at | 1 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 |
+| N1 | Noun に即して Verb | to act in accordance with; in line with; based on | 1 | 彼の伝記は全くの事実**に即して**書かれたものだ。 | 116459 |
+| N1 | Noun に限ったことではない | not only; not just | 1 | このことは、人間共通の宿命とさえいえる素因であって、なにも、ドイツ人**に限ったことではない**。 | 76755 |
+| N1 | Noun のいかんにかかわらず | Regardless of, irrespective of | 1 | 天候**のいかんにかかわらず**駅へ迎えに参ります。 | 125054 |
+| N1 | Noun の嫌いがある | Have a dislike for a particular Noun | 1 | ジムくんは行き過ぎ**の嫌いがある**。 | 76676 |
+| N1 | Noun の手前 | Before doing something; on the verge of | 1 | あの信号**の手前**で降ろしてください。 | 230827 |
+| N1 | Noun もさることながら Noun も | not only... but also | 1 | 失業問題**もさることながら**、環境問題**も**大切だ。 | 76053 |
+| N1 | Noun を前提として | on the assumption of; based on | 1 | 私たちは結婚**を前提として**交際しています。 | 165882 |
+| N1 | Verb ずにはすまない | Cannot do without; unavoidable; have to | 1 | 彼のふしだらな行為は気付かれ**ずにはすまなかっ**た。 | 118260 |
+| N1 | Verb そばから | Expresses that as soon as one action finishes, another begins immediately | 1 | お金が入る**そばから**、すぐ使ってしまうんだ。 | 9191453 |
+| N1 | Verb たことにしてください | Asking someone to pretend or accept that something has already happened or taken a certain state | 1 | さっきの話はなかっ**たことにしてください**。 | 2921355 |
+| N1 | Verb てまでも | even if it means doing; no matter what it takes | 1 | 彼は自身の健康を犠牲にし**てまでも**成功したいと思っていた。 | 108536 |
+| N1 | Verb ることのないように | so as not to; to avoid | 1 | この書類を書き写すとき一語もおとす**ことのないように**気をつけなさい。 | 221198 |
+| N1 | Verb るときりがない | Used to indicate that something can go on endlessly or without limits | 1 | 相手になって話している**ときりがない**。 | 140451 |
+| N1 | Verb るにとどまらず～も | not only… but also; not limited to… | 1 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 |
+| N1 | Verb るにはあたらない | there is no need to; it’s not necessary to | 1 | 彼が失敗したことは、べつだん驚く**にはあたらない**。 | 3450228 |
+| N1 | ～がゆえに | because; due to; as a result of | 1 | 「なんでトムはそんなに喜んでるの？」「君**がゆえに**」 | 9594047 |
+| N1 | ～となれば | if it comes to...; when we talk about...; in the case of | 1 | その計画が実行できない**となれば**、どうしなければなりませんか。 | 211292 |
+| N1 | ～とはいえ | Even though; although; but | 1 | あぁ……、若かった**とはいえ**、しょうもない凡ミスだ。 | 76485 |
+| N1 | ～と言わんばかりの Noun | as if to say; almost says; suggests | 1 | 彼はまるで私たちが彼を侮辱した**と言わんばかりの**態度だった。 | 1185858 |
+| N1 | ～なくはない | it's not that it's impossible; it's not that I can't | 1 | 可能性が**なくはない**。 | 3496778 |
+| N1 | ～なくもない | not impossible; might as well | 1 | 君にそう強く言われるとそんな気がし**なくもない**けれど。 | 178704 |
+| N1 | ～に至った | reached the point; led to | 1 | 私は私たちが致命的な誤りを犯したという結論**に至った**。 | 156507 |
+| N1 | ～に難くない | not difficult to ~; not hard to imagine/understand | 1 | それは想像**に難くない**。 | 12629415 |
+| N1 | ～差し支えない | it’s fine if; there’s no issue | 1 | 彼は決して事業に成功しないだろうと言っても**差し支えない**。 | 107869 |
+| N1 | ～限りだ | I feel so ~; as ~ as can be | 1 | ここしばらく、全く本を読んでいないんです。お恥ずかしい**限りです**。 | 3576084 |
+| N1 | A かたわら B | while also; at the same time as | 0 |  |  |
+| N1 | A かれ B かれ | whether A or B | 0 |  |  |
+| N1 | A にせよ B にせよ | Either A or B; Regardless of whether it's A or B | 0 |  |  |
+| N1 | Noun かたがた | while; and at the same time | 0 |  |  |
+| N1 | Noun からある | at least that many; no less than | 0 |  |  |
+| N1 | Noun から言わせれば | from ~'s point of view | 0 |  |  |
+| N1 | Noun こそあれ | though there is ... (some negative or burdensome aspect), still  | 0 |  |  |
+| N1 | Noun こそすれ | it may be X, but definitely not Y | 0 |  |  |
+| N1 | Noun ずくめ | entirely; nothing but | 0 |  |  |
+| N1 | Noun だけではすまない | it can't be settled with just; cannot be resolved merely by | 0 |  |  |
+| N1 | Noun でなくてなんだろう | If not X, then what is it? | 0 |  |  |
+| N1 | Noun といい Noun といい | both A and B; whether it's A or B; not to mention A and also B | 0 |  |  |
+| N1 | Noun といわず Noun といわず | both A and B; be it A or B | 0 |  |  |
+| N1 | Noun ともなると | When it comes to | 0 |  |  |
+| N1 | Noun と相まって | in combination with; together with; along with | 0 |  |  |
+| N1 | Noun なくして～はない | without ~, there can't be ~; can't do ~ without first doing ~ | 0 |  |  |
+| N1 | Noun なり Noun なり | either A or B; A or B, for example | 0 |  |  |
+| N1 | Noun なりとも | at least; even a little | 0 |  |  |
+| N1 | Noun に Noun を重ねて | one after another; pile up | 0 |  |  |
+| N1 | Noun にして初めて | only when/after... for the first time | 0 |  |  |
+| N1 | Noun にひきかえ Noun は | in contrast to; as opposed to | 0 |  |  |
+| N1 | Noun に先駆けて | ahead of; before; preceding in time | 0 |  |  |
+| N1 | Noun に即した Noun | in accordance with; based on | 0 |  |  |
+| N1 | Noun に限ったことでもない | Not limited to; not just; not exclusively | 0 |  |  |
+| N1 | Noun のいかんでは | It depends on the Noun | 0 |  |  |
+| N1 | Noun のいかんによっては | Depending on the matter; depending on noun | 0 |  |  |
+| N1 | Noun のいかんによらず | regardless of; irrespective of; no matter | 0 |  |  |
+| N1 | Noun のごとき Noun | like; as if | 0 |  |  |
+| N1 | Noun の極み | Used to express the extreme or utmost point of something | 0 |  |  |
+| N1 | Noun の至り | the height of; the extreme of | 0 |  |  |
+| N1 | Noun はいざ知らず | I can understand it for ~, but for …? (surprising) | 0 |  |  |
+| N1 | Noun はおろか～まで | not just A, but even B; let alone A, even B | 0 |  |  |
+| N1 | Noun はどうであれ | regardless of; no matter how… | 0 |  |  |
+| N1 | Noun も兼ねて | as well as; also; at the same time | 0 |  |  |
+| N1 | Noun も相まって | Used to express that combined with something else, it caused a certain outcome | 0 |  |  |
+| N1 | Noun をおいて他に Verb ない | apart from ~ there's nothing else | 0 |  |  |
+| N1 | Noun をよそに | Despite; Notwithstanding; Regardless of | 0 |  |  |
+| N1 | Noun を前提にして | Assuming; presupposing; on the assumption of | 0 |  |  |
+| N1 | Noun を境にして | as a turning point; since (time); from (time) on | 0 |  |  |
+| N1 | Noun を機にして | To take the opportunity to; taking the occasion to; on the occasion of | 0 |  |  |
+| N1 | Noun を皮切りに / を皮切りにして | starting with; beginning with | 0 |  |  |
+| N1 | Noun を皮切りにして | Starting with; Beginning with | 0 |  |  |
+| N1 | Noun を禁じ得ない | Cannot help but do; inevitable | 0 |  |  |
+| N1 | Noun を踏まえて | Based on; taking into account; in light of | 0 |  |  |
+| N1 | Noun 前提で | on the assumption that; under the condition of | 0 |  |  |
+| N1 | Verb こそすれ | Xこそすれ、Y〜ない; One might do X, but definitely not Y | 0 |  |  |
+| N1 | Verb ずにはおかない | cannot help but; will definitely; must do something | 0 |  |  |
+| N1 | Verb たらきりがない | if one starts doing something, it will not stop | 0 |  |  |
+| N1 | Verb ないではおかない | cannot help but do; will definitely do; is bound to happen | 0 |  |  |
+| N1 | Verb ないではすまない | Cannot end without doing; must do | 0 |  |  |
+| N1 | Verb ないものでもない | It's not that I don't; It's not that there aren't | 0 |  |  |
+| N1 | Verb ばきりがない | If one starts to..., there will be no end | 0 |  |  |
+| N1 | Verb ようか Verb るまいか | Should I do it or not? | 0 |  |  |
+| N1 | Verb ようと Verb るまいと | This structure indicates that regardless of whether one does (verb) or not | 0 |  |  |
+| N1 | Verb ようにも | even though one wants to do something, one can't for some reason | 0 |  |  |
+| N1 | Verb るともなく Verb | without a particular intention; unconsciously; before one knows it | 0 |  |  |
+| N1 | Verb るともなしに Verb | Expresses doing something unintentionally or without conscious thought | 0 |  |  |
+| N1 | Verb る始末だ | Indicates a (often unfortunate) result or conclusion of an action | 0 |  |  |
+| N1 | Verb る嫌いがある | Tendency to do a negative action; have a bad habit of ~ | 0 |  |  |
+| N1 | いつまで～のやら | don't know when... will end | 0 |  |  |
+| N1 | ～かと思いきや | just when I thought; but | 0 |  |  |
+| N1 | ～がゆえの Noun | because of; due to | 0 |  |  |
+| N1 | ～こととて | since; because | 0 |  |  |
+| N1 | ～だろうとなかろうと | regardless of whether it is or isn't | 0 |  |  |
+| N1 | ～とあって | Expresses a special situation or event due to certain circumstances | 0 |  |  |
+| N1 | ～といったらありはしない | extremely; unbelievable; unsurpassed | 0 |  |  |
+| N1 | ～といったらありゃしない | you have no idea how; it's incredibly | 0 |  |  |
+| N1 | ～といったらない | nothing can be more ... than this | 0 |  |  |
+| N1 | ～ときている | Highlights a situation or condition that is serious/extreme, often with a negative nuance | 0 |  |  |
+| N1 | ～としたところで | even if; even assuming | 0 |  |  |
+| N1 | ～となったら | if it comes to; when it becomes the case that | 0 |  |  |
+| N1 | ～とみえて | It seems that; apparently | 0 |  |  |
+| N1 | ～とみると | when one sees it as; viewed as; considering | 0 |  |  |
+| N1 | ～なら～なりに | if it is X, then it's X in its own way | 0 |  |  |
+| N1 | ～のは Noun ぐらいのものだ | only (Noun) is the case; nothing but (Noun) | 0 |  |  |
+| N1 | ～もなんでもない | it’s nothing at all; it doesn’t matter | 0 |  |  |
+| N1 | ～んがために | in order to; for the sake of | 0 |  |  |
+
 ## Strokes
 
 2315 of 2315 kanji have stroke order from KanjiVG. Without: none
@@ -134,4 +937,4 @@ Words without a sentence: できもの かたかな 始めに 一別 その外 �
 
 ## Files
 
-57 files, 7.60 MB in all. index.json: 704 KB.
+65 files, 8.57 MB in all. index.json: 772 KB.

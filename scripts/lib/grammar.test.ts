@@ -1,0 +1,150 @@
+import { createRequire } from 'node:module'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { plain } from '../../src/core/furigana.ts'
+import { finder, hits, learn, parseTitle, patterns, same, search, shortMeaning, toks, withFurigana, type Morph, type Point, type Real } from './grammar.ts'
+
+let tokenise: (text: string) => Morph[]
+beforeAll(async () => {
+  const tokenizer = await (createRequire(import.meta.url)('kuromojin') as { getTokenizer(): Promise<{ tokenize(text: string): Morph[] }> }).getTokenizer()
+  tokenise = text => tokenizer.tokenize(text)
+})
+
+const lesson = (title: string, examples: string[], short = "Means 'x'."): Point => ({ title, short_explanation: short, examples: examples.map(jp => ({ jp, en: '' })) })
+const real = (id: number, ja: string): Real => ({ id, ja, furi: ja, reviewed: true, en: `sentence ${id}`, indexed: true, tokens: [] })
+/** The patterns of some lessons, learned from their examples. */
+const learned = (...lessons: [level: number, point: Point][]) => {
+  const all = patterns(lessons.map(([level, point]) => ({ level, point })))
+  learn(all, tokenise)
+  return all
+}
+/** What is marked of a sentence where a pattern is found in it. */
+const found = (alts: string[][], text: string) => hits(toks(tokenise(text)), alts).map(h => h.spans.map(([a, b]) => text.slice(a, b)).join('…'))
+
+describe('titles', () => {
+  it('are a pattern to show and pieces to look for', () => {
+    expect(parseTitle('Noun を はじめとして (Noun wo hajime to shite)')).toEqual({ pat: 'Noun をはじめとして', alts: [['をはじめとして']], open: true })
+    expect(parseTitle('～か～ないかのうちに (〜ka〜naika no uchi ni)').alts).toEqual([['か', 'ないかのうちに']])
+    expect(parseTitle('A。それなら B。(A. Sore nara B.)')).toEqual({ pat: 'A。それなら B', alts: [['それなら']], open: true })
+    expect(parseTitle('文A。それで 文B (Bun A. Sorede Bun B)').pat).toBe('A。それで B')
+    expect(parseTitle('あまり～ないです (amari ~ nai desu)')).toEqual({ pat: 'あまり～ないです', alts: [['あまり', 'ないです']], open: false })
+    expect(parseTitle('Aと Bと どちら～ (A to B to dochira~)').pat).toBe('A と B とどちら～')
+  })
+  it('leave out the る that stands for a verb as the dictionary has it', () => {
+    expect(parseTitle('Verb る こと が できます (ru koto ga dekimasu)')).toMatchObject({ pat: 'Verb ることができます', alts: [['ことができます']] })
+    expect(parseTitle('Verb ようか Verbるまいか (Verb you ka Verb ru mai ka)').alts).toEqual([['ようか', 'まいか']])
+    expect(parseTitle('Verb られる (〜rareru)').alts).toEqual([['られる']])
+  })
+  it('name several ways of saying a pattern', () => {
+    expect(parseTitle('い-Adjective く する/なる (i-Adjective kusuru/naru)')).toMatchObject({ pat: 'い-Adjective くする / なる', alts: [['くする'], ['くなる']] })
+    expect(parseTitle('Noun ごとき / Noun ごとく (〜gotoki/〜gotoku)').alts).toEqual([['ごとき'], ['ごとく']])
+    expect(parseTitle('Noun を皮切りに / を皮切りにして (Noun wo kawakiri ni / wo kawakiri ni shite)').alts).toEqual([['を皮切りに'], ['を皮切りにして']])
+    expect(parseTitle('Verbる / Noun(である) + 限り(は) (kagiri (wa))').alts).toEqual([['限り']])
+    expect(parseTitle('～（場所）に～があります (〜basho ni 〜 ga arimasu)').alts).toEqual([['に', 'があります']])
+  })
+  it('that name one pattern are told from those that name two', () => {
+    expect(same('Verb ように', '～ように')).toBe(true)
+    expect(same('A にしろ B にしろ', '～にしろ～にしろ')).toBe(true)
+    expect(same('Noun に～', '～に')).toBe(true)
+    expect(same('Verb がてら', 'Noun がてら')).toBe(false)
+    expect(same('な-Adjective に Verb', '～に')).toBe(false)
+    expect(same('～ように', '～ようになる')).toBe(false)
+    expect(same('Verb に行きます', 'Noun に行きます')).toBe(false)
+  })
+  it('merge into the easiest lesson, and not through a third', () => {
+    const all = patterns([
+      { level: 3, point: lesson('～ように (〜you ni)', []) }, { level: 4, point: lesson('Verb ように (〜you ni)', []) },
+      { level: 5, point: lesson('な-Adjective で～', []) }, { level: 5, point: lesson('Nounで～ (Noun de ~)', []) }, { level: 4, point: lesson('～で (〜de)', []) },
+    ])
+    expect(all.map(p => [p.id, p.others.length])).toEqual([['5:な-Adjective で～', 0], ['5:Noun で～', 1], ['4:Verb ように', 1]])
+  })
+})
+
+describe('a short meaning', () => {
+  it('is what the explanation quotes', () => {
+    expect(shortMeaning("Express the superlative degree; 'the most', 'the best', 'the least'.")).toBe('the most; the best; the least')
+    expect(shortMeaning("Expresses obligation; 'don't have to', 'needn't'.")).toBe("don't have to; needn't")
+    expect(shortMeaning('A suffix meaning “to appear/to become ~,” often used with certain adjectives or nouns.')).toBe('to appear/to become ~')
+  })
+  it('is the explanation where it quotes nothing', () => {
+    expect(shortMeaning('To become; to change into; to turn into.')).toBe('To become; to change into; to turn into')
+    expect(shortMeaning(`${'word '.repeat(30)}end.`).length).toBeLessThan(100)
+  })
+})
+
+describe('finding a pattern', () => {
+  it('takes pieces only where words begin and end', () => {
+    expect(found([['まい']], 'もう二度と行くまい。')).toEqual(['まい'])
+    expect(found([['まい']], 'これでおしまいです。')).toEqual([])
+    expect(found([['ぶった']], '彼は帽子をかぶった。')).toEqual([])
+    expect(found([['うちに']], '若いうちに勉強しなさい。')).toEqual(['うちに'])
+  })
+  it('knows the shapes a word of a pattern takes', () => {
+    expect(found([['ている']], '本を読んでいます。')).toEqual(['でい'])                  // で for て, and います for いる
+    expect(found([['たあとで']], '薬を飲んだあとで寝た。')).toEqual(['だあとで'])
+    expect(found([['かねる']], '私には決めかねます。')).toEqual(['かね'])
+    expect(found([['ことだ']], '大切なのは続けることです。')).toEqual(['ことです'])
+    expect(found([['ようと思う']], '来年は日本に行こうと思います。')).toEqual(['うと思い'])
+    expect(found([['られる']], '先生に名前を呼ばれた。')).toEqual(['れ'])
+    expect(found([['くなる']], '部屋が暖かくなった。')).toEqual(['くなっ'])
+    expect(found([['しか', 'ない']], '百円しか持っていません。')).toEqual(['しか…ません'])
+  })
+  it('does not take a て in the middle of a piece for a で', () => {
+    expect(found([['ぬいて']], '彼は帽子をぬいで部屋に入った。')).toEqual([])
+  })
+  it('takes the pieces in order, with words between and no full stop', () => {
+    expect(found([['か', 'ないかのうちに']], '駅に着くか着かないかのうちに、雨が降り出した。')).toEqual(['か…ないかのうちに'])
+    expect(found([['あまり', 'ない']], 'あまり。高くない。')).toEqual([])
+    expect(found([['と', 'ともに']], '彼とともに行く。')).toEqual([])
+  })
+})
+
+describe('patterns learned from their lessons', () => {
+  it('are looked for when most of their examples have them, and they are long enough', () => {
+    const [ga, toka, uchini, mai, yoso] = learned(       // easiest first
+      [3, lesson('～うちに (〜uchi ni)', ['若いうちに勉強しなさい。', '雨が降らないうちに帰ろう。', '熱いうちに食べてください。', '知らないうちに寝ていた。'])],
+      [5, lesson('～が (〜ga)', ['私が行きます。', '雨が降る。', '猫が好きだ。', '彼が来た。'])],
+      [2, lesson('～まい (〜mai)', ['もう二度と行くまい。', '彼は来るまい。', '雨は降るまいと思う。', '決して忘れるまい。'])],
+      [1, lesson('Noun をよそに (~wo yoso ni)', ['親の心配を無視して、彼は出かけた。', '反対を押し切った。', '彼は遊び続けた。', '親の反対をよそに、彼女は結婚した。'])],
+      [4, lesson('A とか B とか', ['本とか雑誌とかを読む。', '犬とか猫とかが好きだ。', '映画とか音楽とかの話をした。', '肉とか魚とかを買った。'])],
+    )
+    expect([uchini.search, uchini.own]).toEqual([true, 4])
+    expect([ga.search, ga.why]).toEqual([false, 'too short to tell from other uses'])
+    expect(mai.search).toBe(true)                    // two kana, but one word and the whole pattern
+    expect([yoso.search, yoso.why]).toEqual([false, 'found in 1 of its 4 examples'])
+    expect(toka.search).toBe(true)                   // two kana, said twice
+  })
+  it('are found in a sentence where they are used as in their lessons', () => {
+    const all = learned(
+      [1, lesson('～とはいえ (～to wa ie)', ['春とはいえ、まだ寒い。', '子供とはいえ、許せない。', '安いとはいえ、買えない。', '近いとはいえ、歩けば一時間かかる。'])],
+      [1, lesson('A かたわら B (A katawara B)', ['彼は働くかたわら、小説を書いている。', '勉強のかたわら、アルバイトをする。', '教師をするかたわら、絵を描く。', '仕事のかたわら、ボランティアをしている。'])],
+      [3, lesson('～こと (〜koto)', ['歌うことが好きだ。', '大切なことを忘れた。', '日本に行ったことがない。', '読むことは楽しい。'])],
+      [4, lesson('Verb ることができる (〜ru koto ga dekiru)', ['泳ぐことができる。', '漢字を読むことができます。', '明日は行くことができない。', '一人で帰ることができた。'])],
+    )
+    const find = finder(all), names = (text: string) => find(toks(tokenise(text))).map(x => x.p.pat)
+    expect(names('日曜日とはいえ、店は開いている。')).toEqual(['～とはいえ'])
+    expect(names('それが正しいとはいえない。')).toEqual([])                        // 言えない: the verb is not the pattern's
+    expect(names('母は家事のかたわら、英語を教えている。')).toEqual(['A かたわら B'])
+    expect(names('王妃は王のかたわらに立っていた。')).toEqual([])                    // a place, not "while"
+    expect(names('彼は英語を話すことができる。')).toEqual(['Verb ることができる'])       // and not こと: the longer one has it
+  })
+  it('keep the best real sentences, marked, and their lessons own', () => {
+    const all = learned([2, lesson('～にもかかわらず (〜ni mo kakawarazu)', ['雨にもかかわらず、試合は行われた。', '努力したにもかかわらず、失敗した。', '休日にもかかわらず、会社に行った。', '忙しいにもかかわらず、手伝ってくれた。'])])
+    const sents = [real(1, '彼は病気にもかかわらず学校へ行った。'), real(2, '今日は良い天気です。'), real(3, '雨にもかかわらず彼は来た。'), { ...real(4, '悪天候にもかかわらず出かけた。'), furi: undefined }]
+    search(all, sents, tokenise, new Map())
+    const [p] = all
+    expect(p.count).toBe(3)
+    expect(p.ex.map(ex => ex[2])).toEqual([1, 3, 4])
+    for (const [ja, , , from, to] of p.ex) expect(plain(ja).slice(from, to)).toBe('にもかかわらず')
+    expect(p.ex[2][0]).toBe('[悪天候|あくてんこう]にもかかわらず[出|で]かけた。')           // furigana made where Tatoeba has none
+    expect(p.hx).toHaveLength(4)
+    expect(p.hx[0]).toEqual(['[雨|あめ]にもかかわらず、[試合|しあい]は[行|おこな]われた。', '', 'hanabira', 1, 8])
+  })
+})
+
+describe('furigana from the tokeniser', () => {
+  it('is over the kanji and not the kana around them', () => {
+    expect(withFurigana(tokenise('取り組む'))).toBe('[取|と]り[組|く]む')
+    expect(withFurigana(tokenise('お金を払いました。'))).toBe('お[金|かね]を[払|はら]いました。')
+    expect(plain(withFurigana(tokenise('経済危機をよそに、彼は高級な車を買った。')))).toBe('経済危機をよそに、彼は高級な車を買った。')
+  })
+})

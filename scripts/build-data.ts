@@ -5,11 +5,13 @@
 // Run by hand, then look at data/report.md and commit: the sites these files come from change, and a build that
 // fetched whatever is there today on every deploy could change or break the app unattended.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CHUNK, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
+import { CHUNK, type GrammarDetail, type Index, type KanjiDetail, type Sentence, type WordDetail } from '../src/data/types.ts'
 import { csv, fetchAll, gunzip, untarOne, type Source } from './lib/fetch.ts'
 import { frequencies } from './lib/freq.ts'
+import { learn, patterns, search, type GrammarOverrides, type Morph, type Pattern, type Point } from './lib/grammar.ts'
 import type { JMdict, Kanjidic } from './lib/jmdict.ts'
 import { buildKanji, shortMeaning, type KanjiCard } from './lib/kanji.ts'
 import { readKanjiVG } from './lib/kanjivg.ts'
@@ -56,6 +58,20 @@ const { examples, notes: exNotes } = pickExamples(words, sents, curated)
 const drawn = readKanjiVG(gunzip(raw('kanjivg')).toString('utf8'), new Set(kanji.map(k => k.ch)))
 const means = new Map(kanjidic.characters.map(c => [c.literal, c.readingMeaning?.groups.flatMap(g => g.meanings).find(m => m.lang === 'en')?.value ?? '']))
 
+console.log('grammar')
+// kuromoji, with the dictionary it ships: cuts a sentence into words and says what part of speech each is
+const tokenizer = await (createRequire(import.meta.url)('kuromojin') as { getTokenizer(): Promise<{ tokenize(text: string): Morph[] }> }).getTokenizer()
+const tokenise = (text: string) => tokenizer.tokenize(text)
+const lessons = LEVELS.flatMap(level => (JSON.parse(readFileSync(raw(`grammar${level}`), 'utf8')) as Point[]).map(point => ({ level, point })))
+const grammarFixes = JSON.parse(readFileSync(at('data/overrides/grammar.json'), 'utf8')) as GrammarOverrides
+const grammar = patterns(lessons, grammarFixes)
+const unknownFix = Object.keys(grammarFixes).filter(id => !grammar.some(p => p.id === id))
+if (unknownFix.length) throw new Error(`data/overrides/grammar.json names patterns that are not there: ${unknownFix.join(', ')}`)
+learn(grammar, tokenise, grammarFixes)
+const listedAt = new Map<string, number>()      // the easiest level a dictionary entry is listed at
+for (const w of words) listedAt.set(w.seq, Math.max(listedAt.get(w.seq) ?? 0, w.level))
+search(grammar, sents, tokenise, listedAt, grammarFixes)
+
 // --- order, and usefulness on one scale -------------------------------------------------------------------------
 
 /** A kanji never met is taken as rarer than any that is. */
@@ -65,6 +81,8 @@ for (const k of kanji) k.freq ||= kanjiFloor
 // rows in order of difficulty: by level, then the more common first; ties by name, so the order is always the same
 words.sort((a, b) => b.level - a.level || b.freq - a.freq || (a.id < b.id ? -1 : 1))
 kanji.sort((a, b) => b.level - a.level || b.freq - a.freq || (a.ch < b.ch ? -1 : 1))
+// grammar: the more often met in the sentences first; a pattern that could not be looked for comes after those that could
+grammar.sort((a, b) => b.level - a.level || b.count - a.count || (a.id < b.id ? -1 : 1))
 
 /** Usefulness on the scale of the words: an item as useful among its kind as a word is among words gets that
  * word's frequency. Kanji frequencies are shares of kanji, not of words, and grammar has none. */
@@ -74,6 +92,7 @@ function onCurve<T>(items: T[], f: (t: T) => number): Map<T, number> {
   return new Map(order.map((t, i) => [t, curve[Math.min(curve.length - 1, Math.floor(i / order.length * curve.length))]]))
 }
 const kanjiUse = onCurve(kanji, k => k.freq)
+const grammarUse = onCurve(grammar, p => p.count)
 const u = (f: number) => Math.round(-100 * Math.log10(f))
 
 // --- write ------------------------------------------------------------------------------------------------------
@@ -84,12 +103,14 @@ for (const f of readdirSync(built)) if (f.endsWith('.json')) rmSync(path.join(bu
 const write = (name: string, data: unknown) => writeFileSync(path.join(built, name), JSON.stringify(data))
 const two = (n: number) => String(n).padStart(2, '0')
 
+/** With this many real sentences a pattern needs none written for a lesson, and can be asked by filling one in. */
+const REAL = 3
 const index: Index = {
   v: 1,
   built: new Date().toISOString().slice(0, 10),
   src: {
     jmdict: `${jmdict.version} (${jmdict.dictDate})`, kanjidic: `${kanjidic.version} (${kanjidic.dictDate})`,
-    tatoeba: sources.tatoebaIndex.file.slice(8, 18), kanjivg: sources.kanjivg.file.slice(8, 16),
+    tatoeba: sources.tatoebaIndex.file.slice(8, 18), kanjivg: sources.kanjivg.file.slice(8, 16), hanabira: sources.grammar5.file.slice(9, 17),
   },
   k: {
     ch: kanji.map(k => k.ch).join(''), l: kanji.map(k => k.level).join(''), u: kanji.map(k => u(kanjiUse.get(k)!)),
@@ -99,7 +120,10 @@ const index: Index = {
     id: words.map(w => w.id), f: words.map(w => w.form), r: words.map(w => w.readings.join('|')), g: words.map(w => w.gloss),
     l: words.map(w => w.level).join(''), p: words.map(w => w.pos).join(''), u: words.map(w => u(w.freq)),
   },
-  g: { id: [], pat: [], g: [], l: '', u: [], cz: '' },
+  g: {
+    id: grammar.map(p => p.id), pat: grammar.map(p => p.pat), g: grammar.map(p => p.gloss), l: grammar.map(p => p.level).join(''),
+    u: grammar.map(p => u(grammarUse.get(p)!)), cz: grammar.map(p => p.ex.length >= REAL ? 1 : 0).join(''),
+  },
 }
 write('index.json', index)
 
@@ -123,11 +147,18 @@ const kanjiDetail = (k: KanjiCard): KanjiDetail => {
   }
 }
 for (let c = 0; c * CHUNK.w < words.length; c++) write(`w-${two(c)}.json`, words.slice(c * CHUNK.w, (c + 1) * CHUNK.w).map(wordDetail))
+const text = (t?: string) => t?.trim() || undefined
+const grammarDetail = (p: Pattern): GrammarDetail => ({
+  short: p.point.short_explanation.trim(), ...(text(p.point.long_explanation) && { long: text(p.point.long_explanation) }),
+  ...(text(p.point.formation) && { form: text(p.point.formation) }),
+  ...(p.ex.length && { ex: p.ex }), ...(p.ex.length < REAL && p.hx.length && { hx: p.hx }),
+})
+for (let c = 0; c * CHUNK.g < grammar.length; c++) write(`g-${two(c)}.json`, grammar.slice(c * CHUNK.g, (c + 1) * CHUNK.g).map(grammarDetail))
 for (let c = 0; c * CHUNK.k < kanji.length; c++) write(`k-${two(c)}.json`, kanji.slice(c * CHUNK.k, (c + 1) * CHUNK.k).map(kanjiDetail))
 
 // --- ids: progress is kept by id, so one that disappears must be accounted for -----------------------------------
 
-const ids = [...kanji.map(k => `k:${k.ch}`), ...words.map(w => `w:${w.id}`)].sort()
+const ids = [...kanji.map(k => `k:${k.ch}`), ...words.map(w => `w:${w.id}`), ...grammar.map(p => `g:${p.id}`)].sort()
 if (new Set(ids).size !== ids.length) throw new Error(`ids are not unique: ${ids.filter((id, i) => id === ids[i - 1]).slice(0, 5).join(', ')}`)
 const idsFile = at('data/ids.txt'), aliasFile = at('data/aliases.json')
 const aliases = existsSync(aliasFile) ? JSON.parse(readFileSync(aliasFile, 'utf8')) as Record<string, string | null> : {}
@@ -150,6 +181,13 @@ const kb = (name: string) => (readFileSync(path.join(built, name)).length / 1024
 const files = readdirSync(built).filter(f => f.endsWith('.json')).sort()
 const total = files.reduce((a, f) => a + readFileSync(path.join(built, f)).length, 0)
 const sample = (l: number, n: number) => words.filter(w => w.level === l).filter((_, i, all) => i % Math.ceil(all.length / n) === 0)
+/** A sentence with the places marked in it in bold. */
+const bold = ([ja, , , ...marks]: Sentence) => {
+  const t = plain(ja)
+  let out = '', done = 0
+  for (let j = 0; j + 1 < marks.length; j += 2) { out += `${t.slice(done, marks[j])}**${t.slice(marks[j], marks[j + 1])}**`; done = marks[j + 1]! }
+  return out + t.slice(done)
+}
 const forms = new Map<string, number>()
 for (const w of words) forms.set(w.form, (forms.get(w.form) ?? 0) + 1)
 const sameForm = [...forms.values()].filter(n => n > 1).length
@@ -206,6 +244,35 @@ Words without a sentence: ${exNotes.none.slice().sort((a, b) => b.freq - a.freq)
 |---|---|---|---|
 ${LEVELS.flatMap(l => sample(l, 6).filter(w => examples.has(w.id)).map(w => { const [ja, en, , from, to] = examples.get(w.id)![0]; const text = plain(ja); return `| N${l} | ${w.form} | ${from === undefined ? text : `${text.slice(0, from)}**${text.slice(from, to)}**${text.slice(to)}`} | ${en} |` })).join('\n')}
 
+## Grammar
+
+${lessons.length} lessons from hanabira.org, ${grammar.length} patterns: ${lessons.length - grammar.length} lessons name a pattern an easier lesson has, and are left to it.
+A pattern is looked for in the Tatoeba sentences if it is found in at least three in five of its own lessons' examples and
+is long enough to tell from other uses. With ${REAL} real sentences or more it shows those; with fewer, also the examples
+written for its lesson.
+
+| | N5 | N4 | N3 | N2 | N1 | all |
+|---|---|---|---|---|---|---|
+${row('Patterns', count(grammar, p => p.level))}
+${row('Looked for', count(grammar.filter(p => p.search), p => p.level))}
+${row('With 5 real sentences', count(grammar.filter(p => p.ex.length >= 5), p => p.level))}
+${row(`With ${REAL} or 4`, count(grammar.filter(p => p.ex.length >= REAL && p.ex.length < 5), p => p.level))}
+${row(`With 1 to ${REAL - 1}`, count(grammar.filter(p => p.ex.length > 0 && p.ex.length < REAL), p => p.level))}
+${row('Looked for, none found', count(grammar.filter(p => p.search && !p.ex.length), p => p.level))}
+${row('Not looked for', count(grammar.filter(p => !p.search), p => p.level))}
+
+Lessons left to an easier one: ${grammar.filter(p => p.others.length).map(p => `${p.pat} (N${p.level}; also N${p.others.map(o => o.level).join(', N')})`).join('; ')}
+
+Not looked for:
+
+${grammar.filter(p => !p.search).map(p => `- N${p.level} ${p.pat}: ${p.why}`).join('\n')}
+
+Every pattern looked for, with how many sentences have it and the best one. To mend one, see data/overrides/grammar.json.
+
+| Level | Pattern | Meaning | Sentences | The best | Tatoeba |
+|---|---|---|---|---|---|
+${grammar.filter(p => p.search).map(p => `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => ex[2]).join(' ')} |`).join('\n')}
+
 ## Strokes
 
 ${kanji.filter(k => drawn.has(k.ch)).length} of ${kanji.length} kanji have stroke order from KanjiVG. Without: ${kanji.filter(k => !drawn.has(k.ch)).map(k => k.ch).join(' ') || 'none'}
@@ -221,4 +288,4 @@ ${LEVELS.flatMap(l => sample(l, 8).map(w => `| N${l} | ${w.form} | ${w.readings.
 ${files.length} files, ${(total / 1024 / 1024).toFixed(2)} MB in all. index.json: ${kb('index.json')} KB.
 `
 writeFileSync(at('data/report.md'), report)
-console.log(`\n${kanji.length} kanji, ${words.length} words → ${files.length} files, ${(total / 1024 / 1024).toFixed(2)} MB. See data/report.md`)
+console.log(`\n${kanji.length} kanji, ${words.length} words, ${grammar.length} grammar patterns → ${files.length} files, ${(total / 1024 / 1024).toFixed(2)} MB. See data/report.md`)

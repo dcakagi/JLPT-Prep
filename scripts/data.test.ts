@@ -4,12 +4,12 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { plain } from '../src/core/furigana.ts'
 import { hasKanji, isKana, kanjiOf } from '../src/core/ja.ts'
-import { CHUNK, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
+import { CHUNK, type GrammarDetail, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
 
 const dir = path.join(import.meta.dirname, '../data')
 const read = <T>(name: string) => JSON.parse(readFileSync(path.join(dir, 'built', name), 'utf8')) as T
 const index = read<Index>('index.json')
-const { k, w } = index
+const { k, w, g } = index
 const kanji = [...k.ch]
 const perLevel = (levels: string) => [5, 4, 3, 2, 1].map(l => [...levels].filter(x => +x === l).length)
 
@@ -17,6 +17,9 @@ describe('built data', () => {
   it('has a full row for every item', () => {
     for (const column of [k.l, k.u, k.on, k.kun, k.g, k.sc]) expect(column.length).toBe(kanji.length)
     for (const column of [w.f, w.r, w.g, w.l, w.p, w.u]) expect(column.length).toBe(w.id.length)
+    for (const column of [g.pat, g.g, g.l, g.u, g.cz]) expect(column.length).toBe(g.id.length)
+    expect(g.pat.every(Boolean) && g.g.every(Boolean) && /^[1-5]+$/.test(g.l) && /^[01]+$/.test(g.cz)).toBe(true)
+    expect(Math.max(...g.g.map(m => m.length))).toBeLessThan(100)
     expect(k.g.every(Boolean) && w.g.every(Boolean) && w.f.every(Boolean)).toBe(true)
     expect(/^[1-5]+$/.test(k.l) && /^[1-5]+$/.test(w.l)).toBe(true)
     expect(/^[nviadx]+$/.test(w.p)).toBe(true)
@@ -28,6 +31,7 @@ describe('built data', () => {
     const near = (got: number[], was: number[]) => got.forEach((n, i) => { expect(n).toBeGreaterThan(was[i] * 0.9); expect(n).toBeLessThan(was[i] * 1.1) })
     near(perLevel(k.l), [93, 185, 401, 460, 1176])
     near(perLevel(w.l), [672, 632, 1669, 1774, 3085])
+    near(perLevel(g.l), [135, 119, 114, 172, 236])
   })
 
   it('has every jōyō kanji, and every kanji a word is asked in', () => {
@@ -40,7 +44,7 @@ describe('built data', () => {
   })
 
   it('has rows in order of difficulty: by level, then the more useful first', () => {
-    for (const { l, u } of [k, w]) for (let i = 1; i < l.length; i++) {
+    for (const { l, u } of [k, w, g]) for (let i = 1; i < l.length; i++) {
       expect(+l[i]).toBeLessThanOrEqual(+l[i - 1])
       if (l[i] === l[i - 1]) expect(u[i]).toBeGreaterThanOrEqual(u[i - 1])
     }
@@ -57,7 +61,7 @@ describe('built data', () => {
   })
 
   it('keeps every id it ever had', () => {
-    const ids = [...kanji.map(ch => `k:${ch}`), ...w.id.map(id => `w:${id}`)]
+    const ids = [...kanji.map(ch => `k:${ch}`), ...w.id.map(id => `w:${id}`), ...g.id.map(id => `g:${id}`)]
     expect(new Set(ids).size).toBe(ids.length)
     const listed = readFileSync(path.join(dir, 'ids.txt'), 'utf8').split('\n').filter(Boolean)
     expect(listed).toEqual([...ids].sort())
@@ -67,15 +71,16 @@ describe('built data', () => {
 
   it('has the details of every item, in files of the size the app expects', () => {
     const files = readdirSync(path.join(dir, 'built'))
-    for (const [key, n] of [['k', kanji.length], ['w', w.id.length]] as const) {
+    for (const [key, n] of [['k', kanji.length], ['w', w.id.length], ['g', g.id.length]] as const) {
       const chunks = files.filter(f => f.startsWith(`${key}-`)).sort()
       expect(chunks.length).toBe(Math.ceil(n / CHUNK[key]))
       let rows = 0
       for (const [c, file] of chunks.entries()) {
-        const items = read<(WordDetail | KanjiDetail)[]>(file)
+        const items = read<(WordDetail | KanjiDetail | GrammarDetail)[]>(file)
         expect(items.length).toBe(Math.min(CHUNK[key], n - c * CHUNK[key]))
         for (const item of items) {
           if ('s' in item) { expect(item.s.length).toBeGreaterThan(0); expect(item.s[0].g.length).toBeGreaterThan(0) }
+          else if ('short' in item) expect(item.short.length).toBeGreaterThan(0)
           else expect(item.m.length).toBeGreaterThan(0)
         }
         rows += items.length
@@ -106,6 +111,35 @@ describe('built data', () => {
     // the share of each level's words with a sentence when last looked at, less a little: N5 99%, N1 88%
     const of = perLevel(w.l)
     ;[0.97, 0.97, 0.96, 0.92, 0.85].forEach((floor, i) => expect(have[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
+  })
+
+  it('has sentences for every grammar pattern it can: real ones first, each with the pattern where it is said to be', () => {
+    const files = readdirSync(path.join(dir, 'built')).filter(f => f.startsWith('g-')).sort()
+    const real = [0, 0, 0, 0, 0, 0], none: string[] = []
+    let row = 0
+    for (const file of files) for (const item of read<GrammarDetail[]>(file)) {
+      const pat = g.pat[row], level = +g.l[row], fill = g.cz[row++] === '1'
+      const ex = item.ex ?? [], hx = item.hx ?? []
+      expect(ex.length, pat).toBeLessThanOrEqual(5)
+      // with three real sentences a pattern can be asked by filling one in, and needs none written for a lesson
+      expect(fill, pat).toBe(ex.length >= 3)
+      expect(hx.length > 0, pat).toBe(!fill)
+      if (fill) real[level]++
+      if (!ex.length && !hx.length) none.push(pat)
+      for (const [ja, en, src, ...marks] of [...ex, ...hx]) {
+        const text = plain(ja)
+        expect(typeof src === 'number' ? src > 0 : src === 'hanabira', pat).toBe(true)
+        expect(en.length > 0 && text.length >= 5, `${pat}: ${text}`).toBe(true)
+        if (typeof src === 'number') expect(marks.length, `${pat}: ${text}`).toBeGreaterThan(0)
+        expect(marks.length % 2, pat).toBe(0)
+        // the pieces of the pattern, one after the other, inside the sentence
+        marks.forEach((m, j) => expect(m! >= (j ? marks[j - 1]! + (j % 2 ? 1 : 0) : 0) && m! <= text.length, `${pat}: ${text} ${marks}`).toBe(true))
+      }
+    }
+    expect(none).toEqual([])
+    // the share of each level's patterns with three real sentences when last looked at, less a little: N4 92%, N1 33%
+    const of = perLevel(g.l)
+    ;[0.65, 0.85, 0.78, 0.62, 0.3].forEach((floor, i) => expect(real[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
   })
 
   it('has every kanji drawn, with as many strokes as it has', () => {

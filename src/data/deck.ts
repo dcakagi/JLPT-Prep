@@ -54,7 +54,7 @@ export function makeData(index: Index): Data {
   index.g.id.forEach((gid, row) => {
     const i = from[GRAMMAR] + row
     id[i] = itemId('g', gid)
-    deck.two[i] = index.g.cz[row] === '1' ? 1 : 0
+    // asked for its meaning; filling it in, where cz says a row has the sentences for that, is not asked yet
   })
   return { index, deck, from, id, at: new Map(id.map((name, i) => [name, i])), level, kanji }
 }

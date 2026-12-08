@@ -1,7 +1,7 @@
-import { KANJI, WORD } from '../core/queue.ts'
+import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { status } from '../core/srs.ts'
-import { keyOf, shown, type Data } from '../data/deck.ts'
-import { itemId, type KanjiDetail, type Sentence, type WordDetail } from '../data/types.ts'
+import { shown, type Data } from '../data/deck.ts'
+import { itemId, type GrammarDetail, type KanjiDetail, type Sentence, type WordDetail } from '../data/types.ts'
 import type { Session } from '../store/session.ts'
 import { Sentences } from './Sentences.tsx'
 import { Strokes } from './Strokes.tsx'
@@ -95,17 +95,36 @@ function KanjiBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: O
   </>
 }
 
+/** A grammar pattern: what it means, how it is formed, and sentences that have it: real ones, and where those are
+ * few, the ones written for its lesson. */
+function GrammarBody({ d, i, s }: { d: Data; i: number; s: Session }) {
+  const me = shown(d, i), more = useDetail('g', me.row) as GrammarDetail | undefined
+  const said = more && more.short.replace(/\.$/, '') !== me.gloss ? more.short : undefined
+  return <>
+    <p className="meanings">{me.gloss}</p>
+    {said && <p>{said}</p>}
+    {more?.form && <p className="formed"><span className="tag">Formed </span><span lang="ja">{more.form}</span></p>}
+    {more?.long && <p className="muted explained">{more.long}</p>}
+    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} /></> : null}
+    {more?.hx?.length ? <>
+      <h2>{more.ex?.length ? 'More examples, written for the lesson' : 'Examples written for the lesson'}</h2>
+      <Sentences s={s} list={more.hx} />
+      <p className="muted small">Not from real text, and their furigana is a machine's.</p>
+    </> : null}
+  </>
+}
+
 /** An item in full, as shown after its question. open: shows another item's card, where one is named. */
 export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
   const d = s.data, me = shown(d, i)
   return (
     <div className="answer">
       <div className="head">
-        <span className={`form ${[...me.form].length > 4 ? 'long' : ''}`} lang="ja">{me.form}</span>
+        <span className={`form ${me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 4 ? 'long' : ''}`} lang="ja">{me.form}</span>
         {me.kind === WORD && me.readings.length > 0 && <span className="reading" lang="ja">{me.readings.join('、')}</span>}
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
       </div>
-      {me.kind === KANJI ? <KanjiBody d={d} i={i} s={s} open={open} /> : keyOf(d, i) === 'w' ? <WordBody d={d} i={i} s={s} open={open} /> : <p>{me.gloss}</p>}
+      {me.kind === KANJI ? <KanjiBody d={d} i={i} s={s} open={open} /> : me.kind === WORD ? <WordBody d={d} i={i} s={s} open={open} /> : <GrammarBody d={d} i={i} s={s} />}
     </div>
   )
 }

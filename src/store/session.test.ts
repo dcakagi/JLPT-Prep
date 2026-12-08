@@ -3,9 +3,9 @@ import path from 'node:path'
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { pKnown } from '../core/placement.ts'
-import { KANJI, WORD } from '../core/queue.ts'
+import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { DAY, MIN, status } from '../core/srs.ts'
-import { edge, makeData } from '../data/deck.ts'
+import { edge, makeData, shown } from '../data/deck.ts'
 import type { Index } from '../data/types.ts'
 import { exportBackup, importBackup, parseBackup } from './backup.ts'
 import { memoryStore, openStore } from './db.ts'
@@ -28,11 +28,16 @@ async function study(s: Session, n: number, upTo: number, from: number) {
 }
 
 describe('the deck from the index', () => {
-  it('has every item once, kanji then words', () => {
-    expect(data.deck.n).toBe(data.kanji.length + data.index.w.id.length)
+  it('has every item once: kanji, then words, then grammar', () => {
+    expect(data.deck.n).toBe(data.kanji.length + data.index.w.id.length + data.index.g.id.length)
     expect(data.at.size).toBe(data.deck.n)
     expect(data.deck.kind[0]).toBe(KANJI)
     expect(data.deck.kind[data.from[WORD]]).toBe(WORD)
+    expect(data.deck.kind[data.from[GRAMMAR]]).toBe(GRAMMAR)
+    expect(data.deck.kind[data.deck.n - 1]).toBe(GRAMMAR)
+    const g = data.at.get('g:2:～ざるを得ない')!
+    expect(shown(data, g)).toMatchObject({ kind: GRAMMAR, form: '～ざるを得ない', level: 2, readings: [] })
+    expect(shown(data, g).gloss).toContain('no choice but to')
   })
   it('ties a word to its kanji, and not a word asked in kana', () => {
     const w = data.at.get('w:1206730:学校')!

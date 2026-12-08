@@ -26,14 +26,14 @@ export type KanjiIndex = { ch: string; l: string; u: number[]; on: string[]; kun
  * d adverb, x other). */
 export type WordIndex = { id: string[]; f: string[]; r: string[]; g: string[]; l: string; p: string; u: number[] }
 
-/** id: level and pattern. pat: the pattern as shown. g: a short meaning. cz: 1 where a row has sentences to
+/** id: level and pattern (4:Verb ている). pat: the pattern as shown. g: a short meaning. cz: 1 where a row has sentences to
  * fill in, one digit per row. */
 export type GrammarIndex = { id: string[]; pat: string[]; g: string[]; l: string; u: number[]; cz: string }
 
 /** An example sentence: Japanese with furigana in brackets as Tatoeba writes it (すぐに[戻|もど]ります。), English,
  * where it is from (a Tatoeba sentence number, or a name), and where the item is in the Japanese without its
- * furigana (from, to), if known. */
-export type Sentence = [ja: string, en: string, src: number | string, from?: number, to?: number]
+ * furigana (from, to), if known. A grammar pattern of several pieces (あまり…ない) has a from and a to for each. */
+export type Sentence = [ja: string, en: string, src: number | string, from?: number, to?: number, ...more: number[]]
 
 /** a: other ways it is written. kn: all its readings, for a word asked in kana. s: its senses, each with JMdict's
  * part-of-speech tags, its glosses and a note. */
@@ -44,10 +44,11 @@ export type WordDetail = { a?: string[]; kn?: string[]; s: { p: string; g: strin
  * that means where it is known. Its example sentences are those of the words it is in. */
 export type KanjiDetail = { m: string[]; gr?: number; st?: string[]; parts?: [part: string, means: string][] }
 
-/** short, long: explanations. form: how it is formed. ex: real sentences; hx: examples written for the lesson. */
-export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: [ja: string, en: string][] }
+/** short, long: explanations. form: how it is formed. ex: real sentences; hx: examples written for the lesson,
+ * with a machine's furigana: given where there are few real ones. */
+export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: Sentence[] }
 
 export const KEYS = ['k', 'w', 'g'] as const
 export type Key = typeof KEYS[number]
-/** An item's name wherever it is kept: k:幕, w:1198180:会, g:n1:をよそに. */
+/** An item's name wherever it is kept: k:幕, w:1198180:会, g:1:Noun をよそに. */
 export const itemId = (key: Key, id: string) => `${key}:${id}`

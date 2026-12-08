@@ -30,9 +30,10 @@ const check = (ok, what) => { console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`)
 // The page does not say which choice is right before one is chosen: the answers are looked up in the data.
 const index = JSON.parse(readFileSync(path.join(root, 'data/built/index.json'), 'utf8'))
 const kanji = [...index.k.ch]
-function rights(form, isKanji) {
+function rights(form, kind) {
   const out = new Set()
-  if (isKanji) {
+  if (kind === 'g') out.add(index.g.g[index.g.pat.indexOf(form)])
+  else if (kind === 'k') {
     const row = kanji.indexOf(form)
     out.add(index.k.g[row])
     out.add([index.k.on[row].split(',')[0], index.k.kun[row].split(',')[0].replace(/\.(.+)$/, '($1)')].filter(Boolean).join('\u3000'))
@@ -60,7 +61,7 @@ async function type(page, form, right, how = {}) {
 /** Answers the question on screen: rightly when `right`, else "don't know". Returns what was asked. */
 async function answer(page, right, how) {
   const prompt = page.locator('.prompt')
-  const form = await prompt.innerText(), ok = rights(form, await prompt.evaluate(el => el.classList.contains('kanji')))
+  const form = await prompt.innerText(), ok = rights(form, await prompt.evaluate(el => el.classList.contains('kanji') ? 'k' : el.classList.contains('pattern') ? 'g' : 'w'))
   if (await typedNow(page)) { await type(page, form, right, how); return form }
   while (await page.locator('.after').count() === 0) {
     const step = page.locator('.step:not(.past)')
@@ -214,6 +215,55 @@ async function typed(page, tag) {
   await goOn(page)
 }
 
+/** With only grammar switched on: patterns are asked for their meaning, and their cards have sentences, real ones
+ * with the pattern marked, or those written for the lesson where real ones are few. */
+async function grammar(page, tag) {
+  await page.goto(URL + '#settings')
+  await page.getByRole('heading', { name: 'Settings' }).waitFor()
+  await page.getByLabel('Kanji', { exact: true }).uncheck()
+  await page.getByLabel('Words', { exact: true }).uncheck()
+  check(await page.getByLabel('Grammar', { exact: true }).isChecked(), 'grammar is among the kinds studied')
+  await page.goto(URL + '#learn')
+  await page.locator('.prompt.pattern').waitFor()
+  check(/Grammar/.test(await page.locator('.meta').innerText()), 'a pattern is asked, and said to be grammar')
+  await shot(page, `${tag}-1-question`)
+  check(await page.locator('.step .opt:not(.dunno)').count() === 4, 'for its meaning, among four')
+  const first = await answer(page, false)
+  check(await page.locator('.step').count() === 1, 'and for nothing else')
+  check((await page.locator('.answer .form').innerText()) === first, 'its card is shown')
+  await page.locator('.answer .examples li').first().waitFor()
+  check(await page.locator('.answer .formed').count() === 1, 'with how it is formed')
+  let real = false, written = false, only = true, fits = true
+  for (let q = 0; q < 40 && !(real && written); q++) {
+    await think(page)
+    await goOn(page)
+    only &&= await page.locator('.prompt.pattern').count() === 1
+    const pat = await answer(page, q % 5 !== 4)
+    await page.locator('.answer .examples li').first().waitFor()
+    const from = await page.locator('.answer .examples a.src').evaluateAll(as => as.map(a => a.href))
+    if (!real && from.length >= 3 && from.every(h => /tatoeba\.org\/sentences\/show\/\d+$/.test(h))) {
+      real = true
+      const marks = await page.locator('.answer .examples li').evaluateAll(ls => ls.map(l => l.querySelectorAll('mark').length))
+      check(marks.every(n => n > 0), `real sentences of ${pat} mark the pattern`)
+      check(await page.locator('.answer h2', { hasText: 'written for the lesson' }).count() === 0, 'and need none written for the lesson')
+      const ja = page.locator('.answer .examples .ja').first(), few = await ja.locator('rt').count()
+      await ja.click()
+      check(await ja.locator('rt').count() >= few, 'a tap shows their furigana')
+      await shot(page, `${tag}-2-real`)
+    }
+    if (!written && from.some(h => /hanabira\.org/.test(h))) {
+      written = true
+      check(await page.locator('.answer h2', { hasText: 'written for the lesson' }).count() === 1, `sentences written for the lesson of ${pat} are said to be`)
+      await shot(page, `${tag}-3-written`)
+    }
+    fits &&= !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  }
+  check(real, 'a pattern with real sentences was among the questions')
+  check(written, 'and one with sentences written for its lesson')
+  check(only, 'with the other kinds switched off, only grammar is asked')
+  check(fits, 'grammar cards fit the screen')
+}
+
 async function firstRun(page, tag) {
   await page.clock.install({ time: new Date() })
   await page.goto(URL)
@@ -298,6 +348,16 @@ try {
     let any = false
     for (let q = 0; q < 8; q++) { any ||= await typedNow(page); await answer(page, true); await think(page); await goOn(page) }
     check(!any, 'with typing switched off, nothing is typed')
+  })
+
+  await run('grammar', { width: 1100, height: 800 }, async page => {
+    await firstRun(page, 'grammar')
+    await grammar(page, 'grammar')
+  })
+
+  await run('grammar-phone', { width: 390, height: 844 }, async page => {
+    await firstRun(page, 'grammar-phone')
+    await grammar(page, 'grammar-phone')
   })
 
   await run('phone', { width: 390, height: 844 }, async page => {

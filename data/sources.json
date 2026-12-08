@@ -79,5 +79,28 @@
     "name": "KanjiVG",
     "home": "https://kanjivg.tagaini.net",
     "licence": "CC BY-SA 3.0"
+  },
+  "grammar5": {
+    "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N5_full_alphabetical_0001.json",
+    "file": "hanabira-1462bb37-grammar-n5.json",
+    "name": "hanabira.org: Japanese grammar points (titles, explanations, formation, examples)",
+    "home": "https://hanabira.org",
+    "licence": "CC BY 4.0"
+  },
+  "grammar4": {
+    "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N4_full_alphabetical_0001.json",
+    "file": "hanabira-1462bb37-grammar-n4.json"
+  },
+  "grammar3": {
+    "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N3_full_alphabetical_0001.json",
+    "file": "hanabira-1462bb37-grammar-n3.json"
+  },
+  "grammar2": {
+    "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N2_full_alphabetical_0001.json",
+    "file": "hanabira-1462bb37-grammar-n2.json"
+  },
+  "grammar1": {
+    "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N1_full_alphabetical_0001.json",
+    "file": "hanabira-1462bb37-grammar-n1.json"
   }
 }
