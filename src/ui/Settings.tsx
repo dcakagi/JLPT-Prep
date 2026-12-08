@@ -31,6 +31,7 @@ export function Settings({ s }: { s: Session }) {
   const { settings } = s
   const cards = s.study.cards.reduce((a, c) => a + (c ? 1 : 0), 0)
   const has = KINDS.map(k => s.data.from[k + 1] > s.data.from[k])
+  const hid = s.hid.size, flagged = Object.values(s.flags).reduce((n, list) => n + list.length, 0)
 
   const doExport = async () => {
     const now = Date.now()
@@ -117,6 +118,13 @@ export function Settings({ s }: { s: Session }) {
         </div>
       )}
       {note && <p className={note.ok ? 'verdict good' : 'verdict bad'} role="status">{note.text}</p>}
+      {(hid > 0 || flagged > 0) && <>
+        <p className="muted small">
+          {[hid > 0 && `${hid} ${hid === 1 ? 'item is' : 'items are'} hidden and never asked`, flagged > 0 && `${flagged} example ${flagged === 1 ? 'sentence is' : 'sentences are'} flagged and not shown`].filter(Boolean).join('; ')}.
+          {' '}Both are kept in a backup.
+        </p>
+        <div className="buttons"><button onClick={() => { if (confirm('Show every hidden item and flagged sentence again?')) void s.showAll() }}>Show them all again…</button></div>
+      </>}
       <div className="buttons"><button className="danger" onClick={() => void erase()}>Erase all progress on this device…</button></div>
     </section>
   )

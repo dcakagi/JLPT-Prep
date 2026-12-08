@@ -14,7 +14,7 @@ const STOP = new Set(['the', 'and', 'for', 'one', "one's", 'with', 'from', 'into
 export const said = (gloss: string) => gloss.toLowerCase().split(/[^a-z']+/).filter(w => w.length > 2 && !STOP.has(w))
 
 /** Items of the same kind near in difficulty, nearest first on both sides, out to `reach` rows away. */
-function* near(d: Data, i: number, reach: number): Generator<number> {
+export function* near(d: Data, i: number, reach: number): Generator<number> {
   const a = d.from[kindOf(d, i)], b = d.from[kindOf(d, i) + 1]
   for (let step = 1; step <= reach; step++) {
     if (i - step >= a) yield i - step
@@ -117,7 +117,7 @@ export function readingChoices(d: Data, i: number, seed: number): Choices {
 }
 
 /** The answer at a place fixed by the seed, among the wrong ones. */
-function place(right: string, wrong: string[], seed: number): Choices {
+export function place(right: string, wrong: string[], seed: number): Choices {
   const answer = Math.floor(rng(seed ^ 0x5bd1e995)() * (wrong.length + 1))
   return { options: [...wrong.slice(0, answer), right, ...wrong.slice(answer)], answer }
 }

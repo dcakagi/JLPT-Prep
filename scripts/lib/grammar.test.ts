@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { plain } from '../../src/core/furigana.ts'
-import { finder, hits, learn, parseTitle, patterns, same, search, shortMeaning, toks, withFurigana, type Morph, type Point, type Real } from './grammar.ts'
+import { confusable, finder, hits, learn, parseTitle, patterns, same, search, shortMeaning, toks, withFurigana, type Morph, type Point, type Real } from './grammar.ts'
 
 let tokenise: (text: string) => Morph[]
 beforeAll(async () => {
@@ -138,6 +138,34 @@ describe('patterns learned from their lessons', () => {
     expect(p.ex[2][0]).toBe('[悪天候|あくてんこう]にもかかわらず[出|で]かけた。')           // furigana made where Tatoeba has none
     expect(p.hx).toHaveLength(4)
     expect(p.hx[0]).toEqual(['[雨|あめ]にもかかわらず、[試合|しあい]は[行|おこな]われた。', '', 'hanabira', 1, 8])
+  })
+})
+
+describe('what is offered in a pattern\'s place', () => {
+  it('follows the same form of word, ends as it does, and is not written inside it', () => {
+    const all = learned(
+      [2, lesson('～ざるを得ない', ['行かざるを得ない。', '認めざるを得ない。', '彼に頼まざるを得ない。', '笑わざるを得ない。'])],
+      [2, lesson('～ずにはいられない', ['笑わずにはいられない。', '泣かずにはいられない。', '彼は言わずにはいられない。', '食べずにはいられない。'])],
+      [2, lesson('～ざるを得ないほど', ['行かざるを得ないほどだ。', '泣かざるを得ないほど悲しい。', '認めざるを得ないほどだ。', '笑わざるを得ないほどだ。'])],
+      [2, lesson('Verb ることができる', ['泳ぐことができる。', '日本語を話すことができる。', '見ることができる。', '行くことができる。'])],
+      [2, lesson('Verb べきだ', ['行くべきだ。', '君は話すべきだ。', '早く寝るべきだ。', '彼に言うべきだ。'])],
+      [2, lesson('～ものの', ['行くものの、気が進まない。', '買ったものの、使わない。', '言ったものの、自信がない。', '見るものの、分からない。'])],
+      [2, lesson('Noun にとって', ['私にとって大切だ。', '彼にとって難しい。', '子供にとって良い。', '学生にとって必要だ。'])],
+      [2, lesson('あまり～ない', ['あまり高くない。', 'あまり食べない。', 'あまり好きではない。', 'あまり行かない。'])],
+    )
+    search(all, [real(1, '彼は一人で行かざるを得なかった。'), real(2, '私は彼に話すことができる。')], tokenise, new Map())
+    const names = (p: number, s = 0) => confusable(all)[p][s].map(d => all[d].pat)
+    const at = (pat: string) => all.findIndex(p => p.pat === pat)
+    // after 行か: the one other pattern seen after that form comes first; what ends a clause before what does not
+    const forced = names(at('～ざるを得ない'))
+    expect(forced[0]).toBe('～ずにはいられない')
+    expect(forced).not.toContain('～ざるを得ないほど')
+    expect(forced.at(-1)).toBe('あまり～ない')                                 // two pieces for one blank: only for want of others
+    expect(forced.indexOf('Verb べきだ')).toBeLessThan(forced.indexOf('Noun にとって'))
+    // after 話す: the pattern that follows a verb as the dictionary has it, and closes a clause
+    expect(names(at('Verb ることができる'))[0]).toBe('Verb べきだ')
+    // a pattern with no sentence kept has no blank to fill
+    expect(confusable(all)[at('Noun にとって')]).toEqual([])
   })
 })
 

@@ -224,3 +224,26 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 .checks label, .settings label { cursor: pointer; }
 .buttons { display: flex; gap: .5rem; flex-wrap: wrap; margin: .7rem 0; }
 .confirm { border: 1px solid var(--line); border-radius: .7rem; padding: .2rem .9rem; background: var(--soft); }
+
+/* a button that reads as a link: a small thing to do, in a line of text */
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: .15em; border-radius: .2rem; }
+button.link:hover:not(:disabled) { background: none; opacity: .8; }
+
+/* a sentence with a pattern left out, to be put back */
+.blank { margin: 1.1rem 0 .4rem; }
+.blank .ja {
+  display: block; width: 100%; text-align: left; border: 0; border-radius: .3rem; background: none; padding: .1rem 0;
+  font-size: clamp(1.15rem, 4.8vw, 1.6rem); line-height: 2.1; overflow-wrap: anywhere;
+}
+.blank .en { margin: .2rem 0 0; font-size: .95rem; }
+.blank button.link { font-size: .875rem; }
+.furi .gap { display: inline-block; width: 2.8em; height: 1.25em; margin: 0 .2em; vertical-align: -.25em; border-bottom: 2px solid var(--accent); border-radius: .2rem .2rem 0 0; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* once filled, only what was chosen and what was right are left of its choices */
+.step.past.use .opt.other { display: none; }
+.step.use + .step .prompt { margin-top: 1rem; }
+
+/* flagging a sentence, hiding an item */
+.examples .flag { border: 0; background: none; padding: 0 .2rem; margin-left: .5rem; font-size: .75rem; color: var(--muted); opacity: .75; text-decoration: underline dotted; text-underline-offset: .2em; white-space: nowrap; }
+.examples .flag:hover:not(:disabled) { background: none; opacity: 1; color: var(--bad); }
+.flagged { margin: .4rem 0 0; }
+.answer .manage { margin: 1.2rem 0 .2rem; }

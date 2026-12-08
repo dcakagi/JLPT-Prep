@@ -28,6 +28,11 @@ export const DEFAULTS: Settings = { on: [true, true, true], mix: [1, 4, 2], pace
 
 /** A day's count: questions, those all right, and new items among them. */
 export type Day = { n: number; ok: number; fresh: number }
+/** What the learner does not want shown again: per item (by name), its sentences, each by its number at Tatoeba or
+ * by its words (quiz/cloze.ts, sentenceKey). Kept with the progress and in backups, from where the sentences that
+ * are bad examples can be taken out of the data for good. */
+export type Flags = Record<string, (number | string)[]>
+
 /** seed: fixes this learner's random choices; sinceNew: questions since the last new item; backup: when progress
  * was last exported. */
 export type Meta = { seed: number; created: number; sinceNew: number; backup?: number }
@@ -52,6 +57,9 @@ export class Session {
   meta: Meta
   /** Cards kept under names the data does not have (an item since removed): carried along, and into backups. */
   orphans = new Map<string, Card>()
+  flags: Flags = {}
+  /** The names of the items the learner hid: never asked. Those the data has are marked in study.off. */
+  hid = new Set<string>()
   /** Rises with every change, for whatever shows the session. */
   version = 0
   private listeners = new Set<() => void>()
@@ -78,8 +86,16 @@ export class Session {
     for (const [name, card] of cards) {
       const i = data.at.get(name) ?? data.at.get(aliases[name] ?? '')
       if (i === undefined || s.study.cards[i]) s.orphans.set(name, card)
-      else s.study.cards[i] = card
+      // an item that has gained a second memory since its card was made (a pattern that now has the sentences to
+      // be filled in): what is known of the first is taken for the second, until it is asked
+      else s.study.cards[i] = data.deck.two[i] && !card.r ? { ...card, r: { ...card.m }, k0: card.k0 & 1 ? 3 : card.k0 } : card
     }
+    const flags = kv.get('flags')
+    if (flags && typeof flags === 'object') s.flags = flags as Flags
+    const hid = kv.get('off')
+    if (Array.isArray(hid)) s.hid = new Set(hid.filter(name => typeof name === 'string'))
+    s.study.off = new Uint8Array(data.deck.n)
+    for (const name of s.hid) { const i = data.at.get(name); if (i !== undefined) s.study.off[i] = 1 }
     return s
   }
 
@@ -158,6 +174,37 @@ export class Session {
       this.study.fits[k] = fit(this.study.places[k])
     }
     await this.set({ level }, KINDS.map(k => this.placePut(k)))
+  }
+
+  /** The sentences of an item the learner flagged. */
+  flagsOf(i: number): (number | string)[] { return this.flags[this.data.id[i]] ?? [] }
+
+  /** A sentence of an item is flagged as a bad example, or no longer: flagged, it is not shown or asked with. */
+  async flag(i: number, sentence: number | string, on: boolean): Promise<void> {
+    const name = this.data.id[i], rest = (this.flags[name] ?? []).filter(k => k !== sentence)
+    const { [name]: _, ...others } = this.flags
+    this.flags = on || rest.length ? { ...others, [name]: on ? [...rest, sentence] : rest } : others
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'flags', value: this.flags }])
+  }
+
+  hidden(i: number): boolean { return !!this.study.off?.[i] }
+
+  /** An item is hidden, or shown again: hidden, it is never asked, new or as a card. Its card is kept. */
+  async hide(items: number[], on: boolean): Promise<void> {
+    for (const i of items) {
+      if (on) this.hid.add(this.data.id[i]); else this.hid.delete(this.data.id[i])
+      if (this.study.off) this.study.off[i] = +on
+    }
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'off', value: [...this.hid] }])
+  }
+
+  /** Everything hidden is shown again: items, and sentences. */
+  async showAll(): Promise<void> {
+    this.hid.clear(); this.study.off?.fill(0); this.flags = {}
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'off', value: [] }, { store: 'kv', key: 'flags', value: {} }])
   }
 
   async set(some: Partial<Settings>, more: Put[] = []): Promise<void> {

@@ -3,7 +3,7 @@ import { MUS, TS, type Placement } from '../core/placement.ts'
 import { KINDS } from '../core/queue.ts'
 import { lastAsked, type Card } from '../core/srs.ts'
 import type { Put, Store } from './db.ts'
-import type { Day, Meta, Session, Settings } from './session.ts'
+import type { Day, Flags, Meta, Session, Settings } from './session.ts'
 
 type SavedPlace = { start: Placement['start']; ll: number[]; n: number }
 export type Backup = {
@@ -13,6 +13,9 @@ export type Backup = {
   places: SavedPlace[]
   days: Record<string, Day>
   meta: Meta
+  /** Sentences flagged as bad examples, per item; and the items hidden. */
+  flags?: Flags
+  off?: string[]
 }
 
 export function exportBackup(s: Session, now: number): Backup {
@@ -20,6 +23,7 @@ export function exportBackup(s: Session, now: number): Backup {
   s.study.cards.forEach((c, i) => { if (c) cards[s.data.id[i]] = c })
   return {
     app: 'jlpt-prep', v: 1, at: now, cards, settings: s.settings, days: s.days, meta: { ...s.meta, backup: now },
+    flags: s.flags, off: [...s.hid],
     // rounded: the fit does not need sixteen digits, and the file is a third the size
     places: s.study.places.map(p => ({ start: p.start, n: p.n, ll: Array.from(p.ll, v => Math.round(v * 1e4) / 1e4) })),
   }
@@ -40,12 +44,17 @@ export function parseBackup(text: string): Backup {
   return b
 }
 
+const names = (list: unknown): string[] => Array.isArray(list) ? list.filter(x => typeof x === 'string') : []
+const flagsOf = (f: unknown): Flags => Object.fromEntries(Object.entries(f && typeof f === 'object' ? f : {})
+  .filter(([, list]) => Array.isArray(list)).map(([name, list]) => [name, (list as unknown[]).filter(k => typeof k === 'number' || typeof k === 'string') as (number | string)[]]))
+
 const toPlace = (p: SavedPlace | undefined): Placement | undefined =>
   p && p.start && Array.isArray(p.ll) && p.ll.length === TS.length * MUS.length ? { start: p.start, n: p.n, ll: Float64Array.from(p.ll) } : undefined
 
 /** Writes a backup into the store. replace: this device's progress is dropped for the backup's. merge: of each
  * card the one asked more recently is kept, of each day the fuller count, and of each level's answers the longer
- * record; what was set on this device stays. Returns how many cards the backup had, and how many were taken.
+ * record; what was set on this device stays, and what either hid or flagged is hidden and flagged. Returns how
+ * many cards the backup had, and how many were taken.
  * The session in memory is stale afterwards: open it again. */
 export async function importBackup(s: Session, store: Store, b: Backup, how: 'replace' | 'merge'): Promise<{ had: number; taken: number }> {
   const puts: Put[] = []
@@ -64,7 +73,11 @@ export async function importBackup(s: Session, store: Store, b: Backup, how: 're
     await store.clear('kv')
     puts.push({ store: 'kv', key: 'settings', value: b.settings }, { store: 'kv', key: 'days', value: b.days ?? {} }, { store: 'kv', key: 'meta', value: b.meta })
     for (const k of KINDS) if (places[k]) puts.push({ store: 'kv', key: `place:${k}`, value: places[k] })
+    puts.push({ store: 'kv', key: 'flags', value: flagsOf(b.flags) }, { store: 'kv', key: 'off', value: names(b.off) })
   } else {
+    const flags: Flags = { ...s.flags }
+    for (const [name, list] of Object.entries(flagsOf(b.flags))) flags[name] = [...new Set([...(flags[name] ?? []), ...list])]
+    puts.push({ store: 'kv', key: 'flags', value: flags }, { store: 'kv', key: 'off', value: [...new Set([...s.hid, ...names(b.off)])] })
     const days = { ...s.days }
     for (const [day, d] of Object.entries(b.days ?? {})) if (!days[day] || d.n > days[day].n) days[day] = d
     puts.push({ store: 'kv', key: 'days', value: days })

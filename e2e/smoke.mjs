@@ -1,12 +1,14 @@
 // End to end, in a real browser, against the production build: `npm run build`, then `npm run e2e`.
 // Needs Playwright where Node finds it (it is not a dependency of the app).
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { plain } from '../src/core/furigana.ts'
 import { romaji } from '../src/core/romaji.ts'
+import { bare } from '../src/quiz/cloze.ts'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,6 +43,33 @@ function rights(form, kind) {
   return out
 }
 
+// A pattern asked by its use is not named: what fills a blank is looked up by the sentence around it.
+const fills = new Map()
+{
+  let row = 0
+  for (const file of readdirSync(path.join(root, 'data/built')).filter(f => f.startsWith('g-')).sort())
+    for (const item of JSON.parse(readFileSync(path.join(root, 'data/built', file), 'utf8'))) {
+      const pat = index.g.pat[row++]
+      if (!item.cf) continue
+      for (const [ja, , , ...marks] of item.ex) {
+        let text = plain(ja)
+        for (let j = marks.length - 2; j >= 0; j -= 2) text = text.slice(0, marks[j]) + '＿' + text.slice(marks[j + 1])
+        fills.set(text, bare(pat))
+      }
+    }
+}
+/** The sentence asked with, its blanks as ＿, without furigana; nothing if the question is not one with a blank. */
+const blankNow = page => page.locator('.step.use:not(.past) .blank .furi').evaluateAll(els => els.map(el => {
+  const copy = el.cloneNode(true)
+  copy.querySelectorAll('rt').forEach(rt => rt.remove())
+  copy.querySelectorAll('.gap').forEach(g => g.replaceWith('＿'))
+  return copy.textContent
+})[0])
+/** A question is on the screen: what is asked about, or the sentence to fill. */
+const ready = page => page.locator('.prompt, .blank').first().waitFor()
+/** What tells one question from another, before it is answered. */
+const question = page => page.locator('.prompt, .blank .ja').first().innerText()
+
 const rowsOf = form => index.w.f.flatMap((f, row) => f === form ? [row] : [])
 const typedNow = page => page.locator('form.typed').count().then(n => n > 0)
 
@@ -60,6 +89,16 @@ async function type(page, form, right, how = {}) {
 
 /** Answers the question on screen: rightly when `right`, else "don't know". Returns what was asked. */
 async function answer(page, right, how) {
+  // a pattern asked by its use: the blank first, and the pattern is shown once it is filled
+  const sentence = await blankNow(page)
+  if (sentence !== undefined) {
+    const step = page.locator('.step.use:not(.past)'), fill = fills.get(sentence)
+    const options = await step.locator('.opt:not(.dunno) span').allInnerTexts(), at = options.indexOf(fill)
+    if (right && at < 0) check(false, `no right choice for ${sentence} among ${options.join(' | ')} (${fill})`)
+    if (right && at >= 0) await step.locator('.opt:not(.dunno)').nth(at).click()
+    else await step.locator('.opt.dunno').click()
+    await page.locator('.prompt').waitFor()
+  }
   const prompt = page.locator('.prompt')
   const form = await prompt.innerText(), ok = rights(form, await prompt.evaluate(el => el.classList.contains('kanji') ? 'k' : el.classList.contains('pattern') ? 'g' : 'w'))
   if (await typedNow(page)) { await type(page, form, right, how); return form }
@@ -134,7 +173,7 @@ async function lookUp(page, tag) {
 
 /** Thirty days pass (in steps: the clock takes no more than 24 days at once). */
 const monthOn = async page => { for (let d = 0; d < 3; d++) await page.clock.fastForward(10 * 86_400_000) }
-const goOn = async page => { await page.getByRole('button', { name: /Next/ }).click(); await page.locator('.prompt').waitFor() }
+const goOn = async page => { await page.getByRole('button', { name: /Next/ }).click(); await ready(page) }
 
 /** Goes on, answering rightly, until a question is typed, about a word written like no other; false if none comes. */
 async function untilTyped(page, most = 40) {
@@ -169,8 +208,8 @@ async function typed(page, tag) {
   check(await page.locator('.typed .field.wrong').count() === 0 && await page.locator('.typed .field.right').count() > 0, 'each field shows how it was judged')
   await shot(page, `${tag}-typed-right`)
   await page.keyboard.press('Enter')
-  await page.locator('.prompt').waitFor()
-  check((await page.locator('.prompt').innerText()) !== form || true, 'Enter goes on')
+  await ready(page)
+  check(await page.locator('.after').count() === 0, 'Enter goes on')
 
   // a meaning the check does not know, overruled
   check(await untilTyped(page), 'another comes')
@@ -207,7 +246,7 @@ async function typed(page, tag) {
   for (let q = 0; q < 12 && !back; q++) {
     await think(page, 40)
     await goOn(page)
-    back = (await page.locator('.prompt').innerText()) === ch && await page.locator('.prompt.kanji').count() === 1
+    back = await page.locator('.prompt.kanji').count() === 1 && (await page.locator('.prompt').innerText()) === ch
     if (!back) await answer(page, true)
   }
   check(back, `and ${ch} is asked by itself soon after`)
@@ -215,30 +254,67 @@ async function typed(page, tag) {
   await goOn(page)
 }
 
-/** With only grammar switched on: patterns are asked for their meaning, and their cards have sentences, real ones
- * with the pattern marked, or those written for the lesson where real ones are few. */
+/** With only grammar switched on. A pattern with real sentences is asked by one of them, the pattern left out, and
+ * then for its meaning; one without is asked for its meaning alone. Their cards have the sentences: real ones with
+ * the pattern marked, or those written for the lesson where real ones are few. A sentence can be flagged and a
+ * pattern hidden. */
 async function grammar(page, tag) {
+  const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
   await page.goto(URL + '#settings')
   await page.getByRole('heading', { name: 'Settings' }).waitFor()
   await page.getByLabel('Kanji', { exact: true }).uncheck()
   await page.getByLabel('Words', { exact: true }).uncheck()
   check(await page.getByLabel('Grammar', { exact: true }).isChecked(), 'grammar is among the kinds studied')
   await page.goto(URL + '#learn')
-  await page.locator('.prompt.pattern').waitFor()
-  check(/Grammar/.test(await page.locator('.meta').innerText()), 'a pattern is asked, and said to be grammar')
-  await shot(page, `${tag}-1-question`)
-  check(await page.locator('.step .opt:not(.dunno)').count() === 4, 'for its meaning, among four')
-  const first = await answer(page, false)
-  check(await page.locator('.step').count() === 1, 'and for nothing else')
-  check((await page.locator('.answer .form').innerText()) === first, 'its card is shown')
-  await page.locator('.answer .examples li').first().waitFor()
-  check(await page.locator('.answer .formed').count() === 1, 'with how it is formed')
-  let real = false, written = false, only = true, fits = true
-  for (let q = 0; q < 40 && !(real && written); q++) {
-    await think(page)
-    await goOn(page)
-    only &&= await page.locator('.prompt.pattern').count() === 1
-    const pat = await answer(page, q % 5 !== 4)
+  await ready(page)
+  let byUse = false, missed = false, byMeaning = false, real = false, written = false, only = true, fits = true, cards = true
+  for (let q = 0; q < 60 && !(byUse && missed && byMeaning && real && written); q++) {
+    if (q) { await think(page); await goOn(page) }
+    only &&= /Grammar/.test(await page.locator('.meta').innerText())
+    const sentence = await blankNow(page)
+    let pat
+    if (sentence !== undefined && !byUse) {
+      byUse = true
+      check(await page.locator('.prompt').count() === 0, 'a pattern with real sentences is asked by one, and not named')
+      check(await page.locator('.blank .gap').count() >= 1 && await page.locator('.blank mark').count() === 0, 'the sentence has a blank where the pattern is')
+      const options = page.locator('.step.use .opt:not(.dunno)')
+      check(await options.count() === 4 && (await options.first().getAttribute('lang')) === 'ja', 'four patterns are offered for it')
+      check(await page.locator('.blank .en').count() === 0, 'its translation is not shown')
+      await page.screenshot({ path: path.join(out, `${tag}-1-blank.png`) })
+      await page.getByRole('button', { name: 'Show the translation' }).click()
+      check(await page.locator('.blank .en').count() === 1, 'until it is asked for')
+      fits &&= await fitsNow()
+      const fill = fills.get(sentence), at = (await options.locator('span').allInnerTexts()).indexOf(fill)
+      check(at >= 0, `the pattern is among them (${fill}: ${sentence})`)
+      await options.nth(Math.max(0, at)).click()
+      await page.locator('.prompt.pattern').waitFor()
+      check(bare(await page.locator('.prompt').innerText()) === fill, 'once the blank is filled, the pattern is named')
+      check(await page.locator('.blank .gap').count() === 0 && await page.locator('.blank mark').count() >= 1, 'and stands in the sentence, marked')
+      check(await page.locator('.step.use .opt.right').count() === 1 && await page.locator('.step.use .opt:visible').count() === 1, 'with the choice that was right')
+      check(await page.locator('.step:not(.past) .opt:not(.dunno)').count() === 4, 'then its meaning is asked, among four')
+      await page.screenshot({ path: path.join(out, `${tag}-2-meaning.png`) })
+      fits &&= await fitsNow()
+      pat = await answer(page, true)
+      check(await page.locator('.verdict.good').count() === 1, 'both right is right')
+      check(await page.locator('.blank').count() === 0, 'and the card takes the place of the question')
+    } else if (sentence !== undefined && !missed) {
+      missed = true
+      await page.locator('.step.use .opt.dunno').click()
+      await page.locator('.prompt.pattern').waitFor()
+      pat = await answer(page, true)
+      check(/the blank was missed/.test(await page.locator('.verdict').innerText()), 'a blank missed with the meaning known is partly right')
+      check(await page.locator('.step.use .blank mark').count() >= 1 && await page.locator('.step.use .opt.right').count() === 1, 'and the sentence stays under the card, filled')
+      await shot(page, `${tag}-3-missed`)
+    } else {
+      if (sentence === undefined && !byMeaning) {
+        byMeaning = true
+        check(await page.locator('.prompt.pattern').count() === 1 && await page.locator('.step .opt:not(.dunno)').count() === 4, 'a pattern without is asked for its meaning, among four')
+        pat = await answer(page, false)
+        check(await page.locator('.step').count() === 1, 'and for nothing else')
+        check(await page.locator('.answer .formed').count() === 1, 'its card says how it is formed')
+      } else pat = await answer(page, q % 5 !== 4)
+    }
+    cards &&= (await page.locator('.answer .form').innerText()) === pat
     await page.locator('.answer .examples li').first().waitFor()
     const from = await page.locator('.answer .examples a.src').evaluateAll(as => as.map(a => a.href))
     if (!real && from.length >= 3 && from.every(h => /tatoeba\.org\/sentences\/show\/\d+$/.test(h))) {
@@ -249,19 +325,45 @@ async function grammar(page, tag) {
       const ja = page.locator('.answer .examples .ja').first(), few = await ja.locator('rt').count()
       await ja.click()
       check(await ja.locator('rt').count() >= few, 'a tap shows their furigana')
-      await shot(page, `${tag}-2-real`)
+      await shot(page, `${tag}-4-real`)
     }
     if (!written && from.some(h => /hanabira\.org/.test(h))) {
       written = true
       check(await page.locator('.answer h2', { hasText: 'written for the lesson' }).count() === 1, `sentences written for the lesson of ${pat} are said to be`)
-      await shot(page, `${tag}-3-written`)
+      await shot(page, `${tag}-5-written`)
     }
-    fits &&= !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+    fits &&= await fitsNow()
   }
+  check(cards, 'after each question the card of what was asked is shown')
+  check(byUse && missed, 'patterns were asked by their use')
+  check(byMeaning, 'and one by its meaning alone')
   check(real, 'a pattern with real sentences was among the questions')
   check(written, 'and one with sentences written for its lesson')
   check(only, 'with the other kinds switched off, only grammar is asked')
-  check(fits, 'grammar cards fit the screen')
+  check(fits, 'grammar questions and cards fit the screen')
+
+  // a bad example flagged, and a pattern hidden
+  const list = page.locator('.answer .examples li'), n = await list.count()
+  await page.locator('.answer .examples .flag').first().click()
+  check(await list.count() === n - 1 && /will not be shown again/.test(await page.locator('.answer .flagged').innerText()), 'a sentence flagged as a bad example is gone')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  check(await list.count() === n, 'and back when that is undone')
+  await page.locator('.answer .examples .flag').first().click()
+  const hidden = await page.locator('.answer .form').innerText()
+  await page.getByRole('button', { name: 'Never ask this grammar pattern' }).click()
+  check(/Hidden/.test(await page.locator('.answer .manage').innerText()) && await page.getByRole('button', { name: 'Ask it again' }).count() === 1, 'a pattern can be hidden, and shown again')
+  await shot(page, `${tag}-6-hidden`)
+  let again = false
+  for (let q = 0; q < 12; q++) { await think(page, 120); await goOn(page); again ||= (await answer(page, true)) === hidden }
+  check(!again, `hidden, ${hidden} is not asked again`)
+  await page.goto(URL + '#settings')
+  await page.getByRole('heading', { name: 'Settings' }).waitFor()
+  check(/1 item is hidden and never asked; 1 example sentence is flagged and not shown/.test(await page.locator('.settings').innerText()), 'settings say what is hidden')
+  fits &&= await fitsNow()
+  page.once('dialog', d => d.accept())
+  await page.getByRole('button', { name: /Show them all again/ }).click()
+  await page.getByRole('button', { name: /Show them all again/ }).waitFor({ state: 'detached' })
+  check(!/hidden and never asked/.test(await page.locator('.settings').innerText()), 'and can show it all again')
 }
 
 async function firstRun(page, tag) {
@@ -270,7 +372,7 @@ async function firstRun(page, tag) {
   await page.getByRole('heading', { name: 'Where are you now?' }).waitFor()
   await shot(page, `${tag}-1-setup`)
   await page.getByRole('button', { name: /Around N2/ }).click()
-  await page.locator('.prompt').waitFor()
+  await ready(page)
   await shot(page, `${tag}-2-question`)
 }
 
@@ -279,28 +381,30 @@ try {
 
   await run('desktop', { width: 1100, height: 800 }, async page => {
     await firstRun(page, 'desktop')
-    const first = await page.locator('.prompt').innerText()
-    // by keyboard: don't know, twice if it has a reading
+    // by keyboard: don't know, twice if it is asked two things. What is asked by a blank is named only after it
+    const blank = await blankNow(page) !== undefined
+    if (blank) await page.keyboard.press('0')
+    const shownAs = await page.locator('.prompt').innerText()
     await page.keyboard.press('0')
-    if (await page.locator('.after').count() === 0) await page.keyboard.press('0')
+    if (!blank && await page.locator('.after').count() === 0) await page.keyboard.press('0')
     await page.locator('.after').waitFor()
     check(await page.locator('.verdict.bad').count() === 1, 'a "don\'t know" is counted as not known')
-    check((await page.locator('.answer .form').innerText()) === first, 'the card of what was asked is shown')
+    const first = await page.locator('.answer .form').innerText()
+    check(first === shownAs, 'the card of what was asked is shown')
     await shot(page, 'desktop-3-answer')
     await page.keyboard.press('Enter')
-    await page.locator('.prompt').waitFor()
+    await ready(page)
 
     const asked = [first]
     let back = false, looked = false
     for (let q = 0; q < 30; q++) {
-      const form = await page.locator('.prompt').innerText()
+      const form = await answer(page, true)
       if (form === first) back = true
-      asked.push(await answer(page, true))
+      asked.push(form)
       if (q === 3) await shot(page, 'desktop-4-right')
       looked ||= await lookUp(page, 'desktop-6')
       await think(page)
-      await page.getByRole('button', { name: /Next/ }).click()
-      await page.locator('.prompt').waitFor()
+      await goOn(page)
     }
     check(looked, 'a word with sentences and kanji was among the questions')
     check(back, 'what was missed comes back within the sitting')
@@ -309,11 +413,11 @@ try {
     const [, today, fresh] = /(\d+) today, (\d+) new/.exec(bar) ?? []
     check(+today === 31 && +fresh < 31, `the day's count is kept, reviews among it: ${bar.replace(/\n/g, ' ')}`)
 
-    const before = await page.locator('.prompt').innerText()
+    const before = await question(page)
     await page.reload()
-    await page.locator('.prompt').waitFor()
+    await ready(page)
     check(/31 today/.test(await page.locator('.bar').innerText()), 'progress outlasts a reload')
-    check((await page.locator('.prompt').innerText()) === before, 'the same question is asked after a reload')
+    check((await question(page)) === before, 'the same question is asked after a reload')
 
     // settings, and a backup out and in again
     await page.goto(URL + '#settings')
@@ -335,16 +439,16 @@ try {
     await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: /Replace this device/ }).click()])
     await page.getByRole('heading', { name: 'Settings' }).waitFor()
     await page.goto(URL + '#learn')
-    await page.locator('.prompt').waitFor()
+    await ready(page)
     check(/31 today/.test(await page.locator('.bar').innerText()), 'a backup restores the progress')
-    check((await page.locator('.prompt').innerText()) === before, 'and the same question is next')
+    check((await question(page)) === before, 'and the same question is next')
 
     await typed(page, 'desktop-7')
     // typing switched off: the same words are asked by choice
     await page.goto(URL + '#settings')
     await page.getByLabel('Type the answers of words I know').uncheck()
     await page.goto(URL + '#learn')
-    await page.locator('.prompt').waitFor()
+    await ready(page)
     let any = false
     for (let q = 0; q < 8; q++) { any ||= await typedNow(page); await answer(page, true); await think(page); await goOn(page) }
     check(!any, 'with typing switched off, nothing is typed')
@@ -368,8 +472,7 @@ try {
     check(!wide, 'nothing is wider than the screen')
     let looked = await lookUp(page, 'phone-6')
     for (let q = 0; q < 12 && !looked; q++) {
-      await page.getByRole('button', { name: /Next/ }).click()
-      await page.locator('.prompt').waitFor()
+      await goOn(page)
       await answer(page, true)
       looked = await lookUp(page, 'phone-6')
     }

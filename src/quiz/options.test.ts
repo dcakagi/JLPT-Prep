@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { KANJI, WORD } from '../core/queue.ts'
+import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { makeData, shown } from '../data/deck.ts'
 import type { Index } from '../data/types.ts'
 import { kanjiReadings, meaningChoices, nearMisses, readingChoices, said } from './options.ts'
@@ -40,7 +40,7 @@ describe('choices', () => {
       expect(m.options.length, me.form).toBe(4)
       const mine = new Set(said(me.gloss))
       m.options.forEach((o, j) => { if (j !== m.answer) expect(said(o).some(w => mine.has(w)), `${me.form}: ${o}`).toBe(false) })
-      if (!d.deck.two[i]) continue
+      if (!d.deck.two[i] || me.kind === GRAMMAR) continue     // a pattern's second question is a blank to fill (cloze.ts)
       const r = readingChoices(d, i, i)
       expect(r.options.length, me.form).toBe(4)
       expect(new Set(r.options).size, me.form).toBe(4)

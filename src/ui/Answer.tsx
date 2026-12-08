@@ -1,12 +1,13 @@
 import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
 import { status } from '../core/srs.ts'
 import { shown, type Data } from '../data/deck.ts'
-import { itemId, type GrammarDetail, type KanjiDetail, type Sentence, type WordDetail } from '../data/types.ts'
+import { itemId, type GrammarDetail, type KanjiDetail, type WordDetail } from '../data/types.ts'
+import { sentenceKey } from '../quiz/cloze.ts'
 import type { Session } from '../store/session.ts'
 import { Sentences } from './Sentences.tsx'
 import { Strokes } from './Strokes.tsx'
-import { levelName, posLabel } from './text.ts'
-import { useDetail, useDetails } from './useSession.ts'
+import { KIND_NAME, levelName, posLabel } from './text.ts'
+import { useDetail, useDetails, useSession } from './useSession.ts'
 
 /** Shows another item's card. */
 type Open = (i: number) => void
@@ -31,7 +32,7 @@ function WordBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: Op
         </li>
       ))}
     </ol>
-    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} /></> : null}
+    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} of={i} /></> : null}
     {parts.length > 0 && <>
       <h2>Kanji</h2>
       <ul className="rows parts">
@@ -53,10 +54,13 @@ function KanjiBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: O
   const me = shown(d, i), more = useDetail('k', me.row) as KanjiDetail | undefined
   const { k } = d.index
   const on = k.on[me.row] ? k.on[me.row].split(',') : [], kun = k.kun[me.row] ? k.kun[me.row].split(',') : []
-  // the words it is most met in; its sentences are theirs, one of each
+  // the words it is most met in; its sentences are theirs, one of each: the first the learner has not flagged
   const words = [...(d.deck.usedIn[i] ?? [])].sort((a, b) => d.deck.use[b] - d.deck.use[a]).slice(0, 6)
   const theirs = useDetails('w', words.map(w => shown(d, w).row)) as (WordDetail | undefined)[]
-  const examples = theirs.map(w => w?.ex?.[0]).filter((ex): ex is Sentence => !!ex).slice(0, FROM_WORDS)
+  const examples = theirs.flatMap((w, j) => {
+    const flagged = s.flagsOf(words[j]), ex = w?.ex?.find(ex => !flagged.includes(sentenceKey(ex)))
+    return ex ? [{ ex, of: words[j] }] : []
+  }).slice(0, FROM_WORDS)
   return <>
     <div className="drawn">
       {more?.st?.length ? <Strokes paths={more.st} /> : <div className="strokes none" />}
@@ -91,7 +95,7 @@ function KanjiBody({ d, i, s, open }: { d: Data; i: number; s: Session; open?: O
         })}
       </ul>
     </>}
-    {examples.length > 0 && <><h2>Examples</h2><Sentences s={s} list={examples} /></>}
+    {theirs.some(w => w?.ex?.length) && <><h2>Examples</h2><Sentences s={s} list={examples.map(x => x.ex)} of={examples.map(x => x.of)} /></>}
   </>
 }
 
@@ -105,18 +109,20 @@ function GrammarBody({ d, i, s }: { d: Data; i: number; s: Session }) {
     {said && <p>{said}</p>}
     {more?.form && <p className="formed"><span className="tag">Formed </span><span lang="ja">{more.form}</span></p>}
     {more?.long && <p className="muted explained">{more.long}</p>}
-    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} /></> : null}
+    {more?.ex?.length ? <><h2>Examples</h2><Sentences s={s} list={more.ex} of={i} /></> : null}
     {more?.hx?.length ? <>
       <h2>{more.ex?.length ? 'More examples, written for the lesson' : 'Examples written for the lesson'}</h2>
-      <Sentences s={s} list={more.hx} />
+      <Sentences s={s} list={more.hx} of={i} />
       <p className="muted small">Not from real text, and their furigana is a machine's.</p>
     </> : null}
   </>
 }
 
-/** An item in full, as shown after its question. open: shows another item's card, where one is named. */
+/** An item in full, as shown after its question. open: shows another item's card, where one is named.
+ * At its foot the learner can hide the item: one that is wrong, or not worth their while, is then never asked. */
 export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
-  const d = s.data, me = shown(d, i)
+  useSession(s)
+  const d = s.data, me = shown(d, i), hidden = s.hidden(i)
   return (
     <div className="answer">
       <div className="head">
@@ -124,7 +130,11 @@ export function Answer({ s, i, level = true, open }: { s: Session; i: number; le
         {me.kind === WORD && me.readings.length > 0 && <span className="reading" lang="ja">{me.readings.join('、')}</span>}
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
       </div>
-      {me.kind === KANJI ? <KanjiBody d={d} i={i} s={s} open={open} /> : me.kind === WORD ? <WordBody d={d} i={i} s={s} open={open} /> : <GrammarBody d={d} i={i} s={s} />}
+      {me.kind === KANJI ? <KanjiBody key={i} d={d} i={i} s={s} open={open} /> : me.kind === WORD ? <WordBody key={i} d={d} i={i} s={s} open={open} /> : <GrammarBody key={i} d={d} i={i} s={s} />}
+      <p className="manage muted small">
+        {hidden ? 'Hidden: this will not be asked. ' : ''}
+        <button className="link" onClick={() => void s.hide([i], !hidden)}>{hidden ? 'Ask it again' : `Never ask this ${KIND_NAME[me.kind].toLowerCase()}${me.kind === GRAMMAR ? ' pattern' : ''}`}</button>
+      </p>
     </div>
   )
 }

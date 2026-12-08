@@ -8,6 +8,7 @@
 // used there (as which parts of speech, after what) is how they must be used in a real sentence for it to count.
 import { isKanji, toHiragana } from '../../src/core/ja.ts'
 import type { Sentence } from '../../src/data/types.ts'
+import { bare } from '../../src/quiz/cloze.ts'
 import { readingOf } from './tatoeba.ts'
 
 /** A lesson, as in hanabira's files. */
@@ -95,10 +96,12 @@ export function shortMeaning(explained: string): string {
 /** A word of a sentence. forms: what it may be read as in a pattern: itself, or the other shape of the copula
  * (好きでした has the だった of a pattern); lead: what it may be read as where a piece begins with it (読んで has the
  * て of a pattern, 行こう the よう, 読まれる the られる); base: as the dictionary has it, which a piece may end with
- * (かねます has かねる), and leadBase where it is all of the piece (呼ばれた has られる). pos: its part of speech; cls: what kind of word it is to a pattern that follows it;
+ * (かねます has かねる), and leadBase where it is all of the piece (呼ばれた has られる). pos: its part of speech; cls: what
+ * kind of word it is to a pattern that follows it; att: the same more finely, with the form a verb or adjective is
+ * in (行か, 行き, 行く and 行った are four), which is what tells apart the patterns that could follow it;
  * after: what it makes of a piece that ends before it: a noun, if it is a particle that follows nouns (its
  * letters), or a verb still being inflected, if it is an ending ("aux"); open: whether it can be inflected on. */
-export type Tok = { at: number; s: string; forms: string[]; lead: string[]; base: string[]; leadBase: string[]; pos: string; cls: string; after: string; open: boolean }
+export type Tok = { at: number; s: string; forms: string[]; lead: string[]; base: string[]; leadBase: string[]; pos: string; cls: string; att: string; after: string; open: boolean }
 
 const VOICED: Record<string, string> = { て: 'で', で: 'て', た: 'だ', だ: 'た', たら: 'だら', だら: 'たら', たり: 'だり', だり: 'たり' }
 const COPULA: Record<string, string> = { です: 'だ', でし: 'だっ', でしょ: 'だろ', だ: 'です', だっ: 'でし', だろ: 'でしょ' }
@@ -116,16 +119,17 @@ export function toks(morphs: Morph[]): Tok[] {
       : m.pos !== '名詞' ? '他' : m.pos_detail_1 === '数' || m.pos_detail_2 === '助数詞' ? '数' : '名詞'
     const after = m.pos === '助詞' && AFTER_NOUN.has(m.pos_detail_1) ? s
       : m.pos === '助動詞' || (m.pos === '動詞' && (m.pos_detail_1 === '非自立' || m.pos_detail_1 === '接尾')) ? 'aux' : ''
+    const lemma = m.basic_form && m.basic_form !== '*' ? m.basic_form : s
+    const att = verbal ? `用言 ${m.pos === '助動詞' && m.conjugated_type === '特殊・タ' && m.conjugated_form === '基本形' ? 'タ' : m.conjugated_form}` : cls
     // 大きく is 大き and く, so that くなる is found after it; and its く is the い of the dictionary
     if (m.pos === '形容詞' && m.conjugated_form === '連用テ接続' && s.length > 1 && s.endsWith('く')) {
-      out.push({ at, s: s.slice(0, -1), forms: [s.slice(0, -1)], lead: [], base: [], leadBase: [], pos, cls, after, open: false },
-        { at: at + s.length - 1, s: 'く', forms: ['く'], lead: [], base: ['い'], leadBase: [], pos: '形容詞-語尾', cls, after: '', open: true })
+      out.push({ at, s: s.slice(0, -1), forms: [s.slice(0, -1)], lead: [], base: [], leadBase: [], pos, cls, att: '用言 語幹', after, open: false },
+        { at: at + s.length - 1, s: 'く', forms: ['く'], lead: [], base: ['い'], leadBase: [], pos: '形容詞-語尾', cls, att, after: '', open: true })
       at += s.length
       continue
     }
     const te = (m.pos === '助詞' && (m.pos_detail_1 === '接続助詞' || m.pos_detail_1 === '並立助詞')) || (m.pos === '助動詞' && m.conjugated_type === '特殊・タ')
     const copula = m.pos === '助動詞' && (m.conjugated_type === '特殊・デス' || m.conjugated_type === '特殊・ダ')
-    const lemma = m.basic_form && m.basic_form !== '*' ? m.basic_form : s
     if (te && VOICED[s]) lead.push(VOICED[s])
     if (copula && COPULA[s]) forms.push(COPULA[s])
     // the う of 行こう is the よう of 食べよう
@@ -137,7 +141,7 @@ export function toks(morphs: Morph[]): Tok[] {
       leadBase.push(VOICE[lemma])
     }
     const open = (verbal && lemma !== s) || (m.pos === '助詞' && m.pos_detail_1 === '接続助詞' && (s === 'て' || s === 'で'))
-    out.push({ at, s, forms, lead, base, leadBase, pos, cls, after, open })
+    out.push({ at, s, forms, lead, base, leadBase, pos, cls, att, after, open })
     at += s.length
   }
   return out
@@ -161,9 +165,10 @@ function endOf(ts: Tok[], i: number, piece: string, first = true): number {
 }
 
 /** A place a pattern is found. spans: its pieces, as stretches of the sentence; sig: the parts of speech of its
- * words; prev: what kind of word is before it; next: for each piece, what the word after it makes of it (see Tok);
- * comma: a comma follows; size: how many characters of the sentence it covers. */
-export type Hit = { spans: [from: number, to: number][]; sig: string; prev: string; next: string[]; comma: boolean; size: number }
+ * words; prev: what kind of word is before it, and att: the same with the form of that word (see Tok); next: for
+ * each piece, what the word after it makes of it; comma: a comma follows; size: how many characters of the
+ * sentence it covers. */
+export type Hit = { spans: [from: number, to: number][]; sig: string; prev: string; att: string; next: string[]; comma: boolean; size: number }
 
 /** How many words may lie between two pieces of a pattern. */
 const GAP = 14
@@ -186,7 +191,7 @@ function hitAt(ts: Tok[], i: number, alt: string[], end: number): Hit | undefine
   return {
     spans, size: spans.reduce((n, [a, b]) => n + b - a, 0),
     sig: at.map(([a, b]) => ts.slice(a, b).map(t => t.pos).join('+')).join(' … '),
-    prev: i > 0 ? ts[i - 1].cls : '^',
+    prev: i > 0 ? ts[i - 1].cls : '^', att: i > 0 ? ts[i - 1].att : '^',
     // an ending counts only after a word left open as the piece has it: かけ in 食べかけた, not かねる in かねます
     next: at.map(([, b], k) => { const a = ts[b]?.after ?? ''; return a === 'aux' && !(ts[b - 1].open && alt[k].endsWith(ts[b - 1].s)) ? '' : a }),
     comma: ts[e]?.pos === '記号-読点',
@@ -203,12 +208,15 @@ export function hits(ts: Tok[], alts: string[][]): Hit[] {
 
 /** A pattern to study: a lesson, or several of the same pattern at different levels, as the easiest of them.
  * own: how many of its lessons' examples it is found in, of how many; sigs, prevs: how it is used in those;
- * search: whether it is looked for in real sentences; count: how many real sentences have it. */
+ * search: whether it is looked for in real sentences; count: how many real sentences have it.
+ * atts: the forms of word it has been seen to follow, in its lessons and in real sentences (Tok.att), and how
+ * many times each;
+ * ex: the real sentences kept, and found: where the pattern is in each. */
 export type Pattern = {
   id: string; level: number; pat: string; alts: string[][]; open: boolean
   point: Point; others: { level: number; point: Point }[]
-  gloss: string; own: number; of: number; sigs: Set<string>; prevs: Set<string>; nexts: Set<string>; joins: boolean; search: boolean; why?: string
-  count: number; ex: Sentence[]; hx: Sentence[]
+  gloss: string; own: number; of: number; sigs: Set<string>; prevs: Set<string>; nexts: Set<string>; atts: Map<string, number>; joins: boolean; search: boolean; why?: string
+  count: number; ex: Sentence[]; found: Hit[]; hx: Sentence[]
 }
 
 /** By hand, per pattern id. alts: the pieces to look for, in place of those of the title; search: look, or do not,
@@ -235,7 +243,8 @@ export function patterns(lessons: { level: number; point: Point }[], fixes: Gram
     return {
       id, level: first.level, pat: first.pat, alts, open: first.open, point: first.point, others: all.slice(1),
       gloss: fix?.gloss ?? shortMeaning(first.point.short_explanation),
-      own: 0, of: 0, sigs: new Set<string>(), prevs: new Set<string>(), nexts: new Set<string>(), joins: /^[A-Z]。/.test(first.pat), search: false, count: 0, ex: [], hx: [],
+      own: 0, of: 0, sigs: new Set<string>(), prevs: new Set<string>(), nexts: new Set<string>(), atts: new Map<string, number>(),
+      joins: /^[A-Z]。/.test(first.pat), search: false, count: 0, ex: [], found: [], hx: [],
     }
   })
 }
@@ -265,7 +274,7 @@ export function learn(all: Pattern[], tokenise: Tokenise, fixes: GrammarOverride
       const h = best(hits(toks(tokenise(ex.jp)), p.alts))
       if (!h) continue
       p.own++
-      p.sigs.add(h.sig); p.prevs.add(h.prev); h.next.forEach((n, k) => n && p.nexts.add(`${k} ${n}`))
+      p.sigs.add(h.sig); p.prevs.add(h.prev); p.atts.set(h.att, (p.atts.get(h.att) ?? 0) + 1); h.next.forEach((n, k) => n && p.nexts.add(`${k} ${n}`))
       if (h.sig.includes('+') || h.sig.includes('…')) oneWord = false
     }
     // a piece said twice (とか…とか) is as good as a longer one
@@ -346,6 +355,7 @@ export function search(all: Pattern[], sents: Real[], tokenise: Tokenise, wordLe
       if (fix?.deny?.includes(s.id)) continue
       if (fix?.reads && (!s.furi || readingOf(s.furi, hit.spans[0][0], hit.spans[0][1]) !== fix.reads)) continue
       p.count++
+      p.atts.set(hit.att, (p.atts.get(hit.att) ?? 0) + 1)
       let harder = 0
       for (const o of s.tokens) { const l = wordLevel.get(o.seq ?? ''); if (l !== undefined && l < p.level) harder += p.level - l }
       const score = (s.reviewed ? 2 : 0) - (s.furi ? 0 : 3) + (s.indexed ? 1 : 0) - (n < 8 ? (8 - n) * 0.7 : n > 28 ? (n - 28) * 0.25 : 0) - 1.5 * harder
@@ -361,9 +371,56 @@ export function search(all: Pattern[], sents: Real[], tokenise: Tokenise, wordLe
       if (kept.length === KEEP) break
     }
     p.ex = kept.map(({ s, hit }) => marked(s.furi ?? withFurigana(tokenise(s.ja)), s.en, s.id, hit))
+    p.found = kept.map(k => k.hit)
     p.hx = p.point.examples.map(ex => {
       const morphs = tokenise(ex.jp)
       return marked(withFurigana(morphs), ex.en, 'hanabira', best(hits(toks(morphs), p.alts)))
     })
   }
+}
+
+// --- what else could fill the blank -----------------------------------------------------------------------------
+
+/** Whether a pattern used this way ends as a verb or adjective does: it closes a clause (ざるを得ない), where others
+ * join one to the next (ものの) or follow a noun (にとって). */
+const closes = (sig: string) => /^(?:動詞|形容詞|助動詞)/.test(sig.split(' … ').at(-1)!.split('+').at(-1)!)
+
+const OFFERED = 10
+
+/** For each pattern and each real sentence kept for it: the other patterns to offer in its place when the pattern
+ * is blanked out of the sentence, as places in `all`, the likeliest to be taken for it first.
+ *
+ * A wrong choice is worth offering if nothing but its meaning rules it out. So it has as many pieces as the
+ * blank has gaps, has been seen after the same form of word as stands before the blank (行か takes ざるを得ない and
+ * ずにはいられない, not ことができる; seen more than once in twenty times, as the tokeniser errs), and ends a clause
+ * or does not, as the pattern does here. Where too few are
+ * like that, those that follow the same kind of word, then any with as many pieces, then any. A pattern written
+ * inside the other (ように in ようになる) is never offered: it may be as right. Whether one means the same is left to the app, which has the
+ * meanings. Of those that could be offered, the nearest in difficulty. */
+export function confusable(all: Pattern[]): number[][][] {
+  const text = all.map(p => p.alts.map(a => a.join('')))
+  const of = all.map((p, row) => {
+    const seen = [...p.atts.values()].reduce((a, n) => a + n, 0)
+    return { row, p, label: bare(p.pat), pieces: p.alts[0]?.length ?? 0, closes: [...p.sigs].some(closes), follows: (att: string) => (p.atts.get(att) ?? 0) > seen / 20 }
+  })
+  return all.map((p, row) => p.found.map(h => {
+    const end = closes(h.sig), me = of[row]
+    const kin = (d: number) => text[d].some(x => text[row].some(y => x.includes(y) || y.includes(x)))
+    const could = of.filter(d => d.row !== row && d.label && d.label !== me.label && d.p.atts.size > 0 && !kin(d.row))
+      .sort((a, b) => Math.abs(a.row - row) - Math.abs(b.row - row))
+    const alike = (d: typeof me) => d.pieces === h.spans.length && d.p.joins === p.joins && d.p.open === p.open
+    const tiers: ((d: typeof me) => boolean)[] = [
+      d => alike(d) && d.closes === end && (!p.open || d.follows(h.att)),
+      d => alike(d) && d.closes === end && (!p.open || d.p.prevs.has(h.prev)),
+      alike,
+      d => d.pieces === h.spans.length,
+      () => true,
+    ]
+    const out: number[] = []
+    for (const tier of tiers) {
+      for (const d of could) if (out.length < OFFERED && !out.includes(d.row) && tier(d)) out.push(d.row)
+      if (out.length >= OFFERED) break
+    }
+    return out
+  }))
 }

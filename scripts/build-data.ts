@@ -9,9 +9,10 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CHUNK, type GrammarDetail, type Index, type KanjiDetail, type Sentence, type WordDetail } from '../src/data/types.ts'
+import { bare } from '../src/quiz/cloze.ts'
 import { csv, fetchAll, gunzip, untarOne, type Source } from './lib/fetch.ts'
 import { frequencies } from './lib/freq.ts'
-import { learn, patterns, search, type GrammarOverrides, type Morph, type Pattern, type Point } from './lib/grammar.ts'
+import { confusable, learn, patterns, search, type GrammarOverrides, type Morph, type Pattern, type Point } from './lib/grammar.ts'
 import type { JMdict, Kanjidic } from './lib/jmdict.ts'
 import { buildKanji, shortMeaning, type KanjiCard } from './lib/kanji.ts'
 import { readKanjiVG } from './lib/kanjivg.ts'
@@ -148,12 +149,15 @@ const kanjiDetail = (k: KanjiCard): KanjiDetail => {
 }
 for (let c = 0; c * CHUNK.w < words.length; c++) write(`w-${two(c)}.json`, words.slice(c * CHUNK.w, (c + 1) * CHUNK.w).map(wordDetail))
 const text = (t?: string) => t?.trim() || undefined
-const grammarDetail = (p: Pattern): GrammarDetail => ({
+// what to offer in a pattern's place where it is blanked out of a sentence: rows, so only now that the order is set
+const offered = confusable(grammar)
+const grammarDetail = (p: Pattern, row: number): GrammarDetail => ({
   short: p.point.short_explanation.trim(), ...(text(p.point.long_explanation) && { long: text(p.point.long_explanation) }),
   ...(text(p.point.formation) && { form: text(p.point.formation) }),
   ...(p.ex.length && { ex: p.ex }), ...(p.ex.length < REAL && p.hx.length && { hx: p.hx }),
+  ...(p.ex.length >= REAL && { cf: offered[row] }),
 })
-for (let c = 0; c * CHUNK.g < grammar.length; c++) write(`g-${two(c)}.json`, grammar.slice(c * CHUNK.g, (c + 1) * CHUNK.g).map(grammarDetail))
+for (let c = 0; c * CHUNK.g < grammar.length; c++) write(`g-${two(c)}.json`, grammar.slice(c * CHUNK.g, (c + 1) * CHUNK.g).map((p, j) => grammarDetail(p, c * CHUNK.g + j)))
 for (let c = 0; c * CHUNK.k < kanji.length; c++) write(`k-${two(c)}.json`, kanji.slice(c * CHUNK.k, (c + 1) * CHUNK.k).map(kanjiDetail))
 
 // --- ids: progress is kept by id, so one that disappears must be accounted for -----------------------------------
@@ -268,10 +272,12 @@ Not looked for:
 ${grammar.filter(p => !p.search).map(p => `- N${p.level} ${p.pat}: ${p.why}`).join('\n')}
 
 Every pattern looked for, with how many sentences have it and the best one. To mend one, see data/overrides/grammar.json.
+Offered in its place: where a pattern has the ${REAL} sentences to be asked by filling it in, the patterns that may be
+offered as the wrong choices for the best sentence, the likeliest first. The app leaves out those that mean the same.
 
-| Level | Pattern | Meaning | Sentences | The best | Tatoeba |
-|---|---|---|---|---|---|
-${grammar.filter(p => p.search).map(p => `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => ex[2]).join(' ')} |`).join('\n')}
+| Level | Pattern | Meaning | Sentences | The best | Tatoeba | Offered in its place |
+|---|---|---|---|---|---|---|
+${grammar.map((p, row) => !p.search ? '' : `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => ex[2]).join(' ')} | ${p.ex.length >= REAL ? offered[row][0].map(d => bare(grammar[d].pat)).join('、') : ''} |\n`).join('')}
 
 ## Strokes
 

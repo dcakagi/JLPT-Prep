@@ -1,19 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
+import { GRAMMAR, hash, KANJI, WORD } from '../core/queue.ts'
 import { status, type Aspect } from '../core/srs.ts'
 import type { Result } from '../core/study.ts'
-import { shown } from '../data/deck.ts'
+import { rowOf, shown } from '../data/deck.ts'
+import { detail } from '../data/load.ts'
+import type { GrammarDetail, Sentence } from '../data/types.ts'
 import { applyUpdate } from '../pwa/update.ts'
+import { cloze } from '../quiz/cloze.ts'
 import { choiceSeed, meaningChoices, readingChoices, type Choices } from '../quiz/options.ts'
 import type { Session } from '../store/session.ts'
 import { Answer } from './Answer.tsx'
 import { CardView } from './CardView.tsx'
+import { Furigana } from './Furigana.tsx'
 import { kindName, levelName, POS_CLASS, wait } from './text.ts'
 import { Typed } from './Typed.tsx'
 import { useSession } from './useSession.ts'
 
-type Step = { asks: string; choices: Choices }
+/** One of the questions an item is asked by: of its meaning (m), or of what else there is to know (r). ja: the
+ * choices are Japanese. blank: for a pattern asked by its use, the sentence it is to be put back into. */
+type Step = { of: Aspect; asks: string; choices: Choices; ja?: boolean; blank?: Sentence }
 const DONT_KNOW = -1
+
+/** A sentence a pattern is asked with: the pattern left out until it is chosen, then put back and marked. The
+ * translation gives much of the answer away, so it is shown only when asked for, or once all is answered (tell). */
+function Blank({ s, ex, filled, tell }: { s: Session; ex: Sentence; filled: boolean; tell: boolean }) {
+  const [all, setAll] = useState(false), [told, setTold] = useState(false)
+  const [ja, en, , ...marks] = ex
+  return (
+    <div className="blank">
+      <button className="ja" onClick={() => setAll(a => !a)} aria-pressed={all} title={all ? 'Show furigana only where needed' : 'Show all furigana'}>
+        <Furigana text={ja} known={s.reads} all={all} marks={marks.filter(m => m !== undefined)} blank={!filled} />
+      </button>
+      {told || tell ? <p className="en muted">{en}</p> : <button className="link" onClick={() => setTold(true)}>Show the translation</button>}
+    </div>
+  )
+}
 
 /** The stream: one question after another, each the one most worth asking now. */
 export function Learn({ s }: { s: Session }) {
@@ -31,13 +52,35 @@ export function Learn({ s }: { s: Session }) {
   const q = useMemo(() => {
     const now = Date.now(), ask = s.next(now, { fresh })
     if (!ask) return undefined
-    const i = ask.via ?? ask.i, seed = choiceSeed(i, s.study.cards[i]?.n ?? 0, s.meta.seed + turn)
+    const i = ask.via ?? ask.i, n = s.study.cards[i]?.n ?? 0, seed = choiceSeed(i, n, s.meta.seed + turn)
     // a word that is known is asked the hard way, typed; anything newer or shakier by choice
-    if (s.settings.typing && d.deck.kind[i] === WORD && status(s.study.cards[i]) === 'known') return { ask, i, typed: true, steps: [] }
-    const steps: Step[] = [{ asks: 'What does it mean?', choices: meaningChoices(d, i, seed) }]
-    if (d.deck.two[i]) steps.push({ asks: 'How is it read?', choices: readingChoices(d, i, seed) })
-    return { ask, i, typed: false, steps }
+    const typed = s.settings.typing && d.deck.kind[i] === WORD && status(s.study.cards[i]) === 'known'
+    return { ask, i, n, seed, typed, byUse: d.deck.kind[i] === GRAMMAR && !!d.deck.two[i] }
   }, [turn, fresh, s, d])
+
+  // a pattern asked by its use needs its sentences, which are read when its turn comes: nothing until they are
+  // here (undefined), and no such question if they cannot be read (null)
+  const [read, setRead] = useState<{ q: typeof q; more: GrammarDetail | null }>()
+  useEffect(() => {
+    if (!q?.byUse) return
+    let live = true
+    detail('g', rowOf(d, q.i)).then(more => { if (live) setRead({ q, more }) }, () => { if (live) setRead({ q, more: null }) })
+    return () => { live = false }
+  }, [q, d])
+  const more = !q?.byUse ? null : read?.q === q ? read.more : undefined
+
+  // the questions: fixed with the item, so a sentence flagged after the answer does not change what was asked
+  const steps = useMemo((): Step[] | undefined => {
+    if (!q || q.typed) return []
+    if (more === undefined) return undefined
+    const meaning: Step = { of: 'm', asks: 'What does it mean?', choices: meaningChoices(d, q.i, q.seed) }
+    if (d.deck.kind[q.i] === GRAMMAR) {
+      // the blank first: the pattern itself, shown for its meaning, would fill it
+      const c = more ? cloze(d, q.i, more, q.n + Math.floor(hash(q.i, s.meta.seed) * 97), q.seed, s.flagsOf(q.i)) : undefined
+      return c ? [{ of: 'r', asks: 'What goes in the blank?', choices: c.choices, ja: true, blank: c.ex }, meaning] : [meaning]
+    }
+    return d.deck.two[q.i] ? [meaning, { of: 'r', asks: 'How is it read?', choices: readingChoices(d, q.i, q.seed), ja: true }] : [meaning]
+  }, [q, more, d, s])
 
   const done = !!result
   const wrote = useCallback((p: Promise<void>) => { p.then(() => { setSaved(undefined); void navigator.storage?.persist?.() }, e => setSaved(String(e))) }, [])
@@ -47,13 +90,15 @@ export function Learn({ s }: { s: Session }) {
     wrote(s.answer(q.ask, r, Date.now()))
   }, [q, result, s, wrote])
   const pick = useCallback((choice: number) => {
-    if (!q || q.typed || picked.length >= q.steps.length) return
+    if (!q || !steps || picked.length >= steps.length) return
     const all = [...picked, choice]
     setPicked(all)
-    if (all.length < q.steps.length) return
-    const right = all.map((c, j) => c === q.steps[j].choices.answer)
-    judge({ meaning: right[0], other: right[1] ?? right[0] })
-  }, [q, picked, judge])
+    if (all.length < steps.length) return
+    const right = (of: Aspect) => { const j = steps.findIndex(step => step.of === of); return j < 0 ? undefined : all[j] === steps[j].choices.answer }
+    const meaning = !!right('m')
+    // where the other memory could not be asked (no sentence to ask a pattern with), it goes by the meaning
+    judge({ meaning, other: right('r') ?? meaning })
+  }, [q, steps, picked, judge])
   const overrule = useCallback(() => {
     if (!q || !result) return
     const r = { ...result, meaning: true }
@@ -70,18 +115,18 @@ export function Learn({ s }: { s: Session }) {
   useEffect(() => { if (done) goRef.current?.focus({ preventScroll: true }) }, [done])
 
   // keys: 1 to 4 choose, 0 is "don't know", Enter goes on
-  const live = useRef({ pick, next, done, q, at: picked.length, peek })
-  live.current = { pick, next, done, q, at: picked.length, peek }
+  const live = useRef({ pick, next, done, q, steps, at: picked.length, peek })
+  live.current = { pick, next, done, q, steps, at: picked.length, peek }
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      const { pick, next, done, q, at, peek } = live.current
+      const { pick, next, done, q, steps, at, peek } = live.current
       if (peek !== undefined) { if (e.key === 'Escape') setPeek(undefined); return }
       const on = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return
       // Enter goes on, pressed anew (a held key would run through the questions to come); on another button it presses that
       if (done) { if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() } return }
-      if (q.typed || on?.closest?.('input, textarea, select')) return
-      const n = q.steps[at].choices.options.length
+      if (q.typed || !steps?.[at] || on?.closest?.('input, textarea, select')) return
+      const n = steps[at].choices.options.length
       if (e.key >= '1' && e.key <= '9' && +e.key <= n) { e.preventDefault(); pick(+e.key - 1) }
       else if (e.key === '0' || e.key === '?') { e.preventDefault(); pick(DONT_KNOW) }
     }
@@ -112,8 +157,12 @@ export function Learn({ s }: { s: Session }) {
   const me = shown(d, q.i), isNew = q.ask.kind === 'new'
   const through = q.ask.via !== undefined ? shown(d, q.ask.i).form : undefined
   const twins = me.kind === WORD && d.index.w.f.indexOf(me.form) !== d.index.w.f.lastIndexOf(me.form)
-  const right = picked.map((c, j) => c === q.steps[j].choices.answer)
-  const two = !!d.deck.two[q.i]
+  const right = picked.map((c, j) => c === steps?.[j].choices.answer)
+  const two = !!d.deck.two[q.i], byUse = !!steps?.[0]?.blank
+  const prompt = <>
+    <div className={`prompt ${me.kind === KANJI ? 'kanji' : me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
+    {twins && <p className="hint muted">{POS_CLASS[d.index.w.p[me.row]]}</p>}
+  </>
   const allRight = !!result && result.meaning && (result.other || !two)
   const due = done ? s.dueIn(q.i, Date.now()) : undefined
   // after a miss on a word: its kanji that are not being learned already, any of which may be why
@@ -127,20 +176,20 @@ export function Learn({ s }: { s: Session }) {
         <span>{kindName(me.kind)}</span>
         <span className="muted">{isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
       </div>
-      {!done && <>
-        <div className={`prompt ${me.kind === KANJI ? 'kanji' : me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
-        {twins && <p className="hint muted">{POS_CLASS[d.index.w.p[me.row]]}</p>}
-      </>}
+      {/* a pattern asked by its use is not shown until its blank is filled */}
+      {!done && steps && !byUse && prompt}
       {/* what was typed stays where it was typed, judged, and the card comes under it */}
       {q.typed && <Typed key={turn} s={s} i={q.i} result={result} onDone={judge} onOverrule={overrule} />}
       {done && <Answer s={s} i={q.i} level={false} open={setPeek} />}
-      {q.steps.map((step, j) => j <= picked.length && (
-        <div key={j} className={`step ${j < picked.length ? 'past' : ''}`}>
+      {steps?.map((step, j) => j <= picked.length && (
+        <div key={j} className={`step ${j < picked.length ? 'past' : ''} ${step.blank ? 'use' : ''}`}>
+          {step.blank && (!done || !right[j]) && <Blank s={s} ex={step.blank} filled={j < picked.length} tell={done} />}
+          {!done && byUse && j === 1 && prompt}
           {!done && <p className="asks">{step.asks}</p>}
           {(!done || !right[j]) && <div className="opts">
             {step.choices.options.map((o, c) => {
               const state = j < picked.length ? (c === step.choices.answer ? 'right' : c === picked[j] ? 'wrong' : 'other') : ''
-              return <button key={c} className={`opt ${state}`} disabled={j < picked.length} onClick={() => pick(c)} lang={j === 1 ? 'ja' : undefined}>
+              return <button key={c} className={`opt ${state}`} disabled={j < picked.length} onClick={() => pick(c)} lang={step.ja ? 'ja' : undefined}>
                 <kbd>{c + 1}</kbd><span>{o}</span>
               </button>
             })}
@@ -152,7 +201,7 @@ export function Learn({ s }: { s: Session }) {
         <div className="after">
           <div className="says">
           <p className={allRight ? 'verdict good' : 'verdict bad'}>
-            {allRight ? 'Right.' : two && result && result.meaning !== result.other ? `Partly: the ${result.meaning ? 'reading' : 'meaning'} was missed.` : 'Not yet.'}
+            {allRight ? 'Right.' : two && result && result.meaning !== result.other ? `Partly: the ${!result.meaning ? 'meaning' : me.kind === GRAMMAR ? 'blank' : 'reading'} was missed.` : 'Not yet.'}
             {due !== undefined && <span className="muted"> {due === 0 || !allRight ? 'It comes back in a few minutes.' : `It comes back in ${wait(due)}.`}</span>}
           </p>
           {suspects.length > 0 && (

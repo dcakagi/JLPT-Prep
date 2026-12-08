@@ -107,12 +107,13 @@ describe('a session', () => {
     }
     expect(back).toBe(true)
     expect(now - T0).toBeLessThan(15 * MIN)
-    expect(s.dueIn(a.i, now)).toBe(0)
+    // its turn has come, or all but: a card more useful than anything new of its kind is asked a little sooner
+    expect(s.dueIn(a.i, now)).toBeLessThan(MIN / DAY)
   })
 
   it('carries a card whose item is gone, and finds one that was renamed', async () => {
     const store = memoryStore()
-    const card = { m: { s: 5, t: T0 }, n: 3, l: 0, k0: 1, g: 0.25, c: T0 }
+    const card = { m: { s: 5, t: T0 }, r: { s: 3, t: T0 }, n: 3, l: 0, k0: 1, g: 0.25, c: T0 }
     await store.write([{ store: 'cards', key: 'w:0:gone', value: card }, { store: 'cards', key: 'w:old-name', value: card }])
     const s = await Session.open(data, store, { 'w:old-name': 'w:1206730:学校' }, T0)
     expect(s.orphans.has('w:0:gone')).toBe(true)
@@ -189,6 +190,83 @@ describe('an answer taken back, and a kanji named', () => {
     await s.tripped(gaku, ['r'], T0)
     expect(status(s.study.cards[gaku])).toBe('learning')
     expect(s.reads('学')).toBe(false)
+  })
+})
+
+describe('what the learner hides', () => {
+  const pattern = data.at.get('g:2:～ざるを得ない')!
+
+  it('is an item never asked again, new or as a card, until it is shown again', async () => {
+    const store = memoryStore()
+    const s = await Session.open(data, store, {}, T0)
+    await s.setLevel(2)
+    await s.set({ on: [false, false, true] })
+    const a = s.next(T0)!
+    await s.hide([a.i], true)
+    expect(s.hidden(a.i)).toBe(true)
+    expect(s.next(T0)!.i).not.toBe(a.i)
+    // a card that is hidden is not asked either, however long ago it was learned
+    const b = s.next(T0)!
+    await s.answer(b, wrong, T0)
+    await s.hide([b.i], true)
+    for (let q = 0, now = T0 + DAY; q < 50; q++, now += MIN) { const x = s.next(now, { fresh: false }); expect(x?.i).not.toBe(b.i); if (!x) break; await s.answer(x, right, now) }
+    // and stays hidden through a restart
+    const again = await Session.open(data, store, {}, T0 + DAY)
+    expect([again.hidden(a.i), again.hidden(b.i), again.hid.size]).toEqual([true, true, 2])
+    await again.hide([a.i], false)
+    expect(again.next(T0 + DAY)!.i).toBe(a.i)
+    await again.showAll()
+    expect(again.hid.size).toBe(0)
+  })
+
+  it('is a sentence flagged for an item, kept by its number', async () => {
+    const store = memoryStore()
+    const s = await Session.open(data, store, {}, T0)
+    await s.flag(pattern, 1234, true)
+    await s.flag(pattern, '雨だ。', true)
+    await s.flag(pattern, 1234, true)
+    expect(s.flagsOf(pattern)).toEqual(['雨だ。', 1234])
+    const again = await Session.open(data, store, {}, T0)
+    expect(again.flagsOf(pattern)).toEqual(['雨だ。', 1234])
+    await again.flag(pattern, 1234, false)
+    await again.flag(pattern, '雨だ。', false)
+    expect(again.flags).toEqual({})
+  })
+
+  it('travels in a backup, and two devices\' are put together', async () => {
+    const phoneStore = memoryStore(), deskStore = memoryStore()
+    const phone = await Session.open(data, phoneStore, {}, T0), desk = await Session.open(data, deskStore, {}, T0)
+    await phone.flag(pattern, 1, true); await phone.hide([pattern], true)
+    await desk.flag(pattern, 2, true); await desk.flag(3, 5, true); await desk.hide([7], true)
+    const file = parseBackup(JSON.stringify(exportBackup(phone, T0)))
+    await importBackup(desk, deskStore, file, 'merge')
+    const both = await Session.open(data, deskStore, {}, T0)
+    expect(both.flagsOf(pattern).sort()).toEqual([1, 2])
+    expect(both.flagsOf(3)).toEqual([5])
+    expect([both.hidden(pattern), both.hidden(7)]).toEqual([true, true])
+    await importBackup(both, deskStore, file, 'replace')
+    const only = await Session.open(data, deskStore, {}, T0)
+    expect(only.flags).toEqual(phone.flags)
+    expect([only.hidden(pattern), only.hidden(7)]).toEqual([true, false])
+  })
+})
+
+describe('a pattern that has gained sentences to be filled in', () => {
+  it('is asked both ways from then on: its card takes what was known of the meaning for the use', async () => {
+    const i = data.at.get('g:2:～ざるを得ない')!
+    expect(data.deck.two[i]).toBe(1)
+    const store = memoryStore()
+    // a card made when the pattern was asked for its meaning only
+    await store.write([{ store: 'cards', key: data.id[i], value: { m: { s: 40, t: T0 }, n: 1, l: 0, k0: 1, g: 0.25, c: T0 } }])
+    const s = await Session.open(data, store, {}, T0 + DAY)
+    const c = s.study.cards[i]!
+    expect(c.r).toEqual({ s: 40, t: T0 })
+    expect(c.k0).toBe(3)
+    // and each memory moves by its own answer
+    await s.answer({ i, kind: 'review' }, { meaning: true, other: false }, T0 + 30 * DAY)
+    expect(s.study.cards[i]!.m.s).toBeGreaterThan(40)
+    expect(s.study.cards[i]!.r!.s).toBeLessThan(1)
+    expect(status(s.study.cards[i])).toBe('learning')
   })
 })
 

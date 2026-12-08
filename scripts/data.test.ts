@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { plain } from '../src/core/furigana.ts'
 import { hasKanji, isKana, kanjiOf } from '../src/core/ja.ts'
 import { CHUNK, type GrammarDetail, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
+import { bare } from '../src/quiz/cloze.ts'
 
 const dir = path.join(import.meta.dirname, '../data')
 const read = <T>(name: string) => JSON.parse(readFileSync(path.join(dir, 'built', name), 'utf8')) as T
@@ -126,6 +127,14 @@ describe('built data', () => {
       expect(hx.length > 0, pat).toBe(!fill)
       if (fill) real[level]++
       if (!ex.length && !hx.length) none.push(pat)
+      // what is offered in its place, for each sentence it may be asked with: other patterns, and enough of them
+      expect(item.cf?.length, pat).toBe(fill ? ex.length : undefined)
+      for (const rows of item.cf ?? []) {
+        expect(rows.length, pat).toBeGreaterThanOrEqual(6)
+        expect(new Set(rows).size, pat).toBe(rows.length)
+        for (const r of rows) expect(Number.isInteger(r) && r >= 0 && r < g.id.length && r !== row - 1 && bare(g.pat[r]) !== bare(pat) && bare(g.pat[r]) !== '', `${pat}: ${g.pat[r]}`).toBe(true)
+      }
+      if (fill) expect(bare(pat), pat).not.toBe('')
       for (const [ja, en, src, ...marks] of [...ex, ...hx]) {
         const text = plain(ja)
         expect(typeof src === 'number' ? src > 0 : src === 'hanabira', pat).toBe(true)

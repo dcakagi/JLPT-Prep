@@ -45,8 +45,10 @@ export type WordDetail = { a?: string[]; kn?: string[]; s: { p: string; g: strin
 export type KanjiDetail = { m: string[]; gr?: number; st?: string[]; parts?: [part: string, means: string][] }
 
 /** short, long: explanations. form: how it is formed. ex: real sentences; hx: examples written for the lesson,
- * with a machine's furigana: given where there are few real ones. */
-export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: Sentence[] }
+ * with a machine's furigana: given where there are few real ones. cf: where the pattern is asked by filling it in
+ * (cz), for each real sentence the rows of the patterns to offer in its place, the likeliest to be taken for it
+ * first. */
+export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: Sentence[]; cf?: number[][] }
 
 export const KEYS = ['k', 'w', 'g'] as const
 export type Key = typeof KEYS[number]
