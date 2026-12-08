@@ -2,7 +2,7 @@
 // memory while the app runs, and written after every answer.
 import { fit, MUS, pKnown, place, restart, TS, type Placement } from '../core/placement.ts'
 import { KANJI, KINDS, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
-import { DAY, status, type Card } from '../core/srs.ts'
+import { DAY, lapse, status, type Aspect, type Card } from '../core/srs.ts'
 import { first, mark, review, type Result, type Study } from '../core/study.ts'
 import { edge, type Data } from '../data/deck.ts'
 import { itemId } from '../data/types.ts'
@@ -91,14 +91,20 @@ export class Session {
     return next(this.study, now, { ...of, owed: owed(this.meta.sinceNew, this.settings.every) })
   }
 
+  /** The last review, and the cards it could move as they were before it: what it takes to judge it anew. */
+  private last?: { a: Ask; now: number; before: [number, Card | undefined][]; ok: boolean }
+  private allRight(a: Ask, r: Result) { return r.meaning && (r.other || !this.data.deck.two[a.via ?? a.i]) }
+
   /** After a question: the cards move, the day is counted, and all of it is written. */
   async answer(a: Ask, r: Result, now: number, rnd = Math.random()): Promise<void> {
     const fresh = a.kind === 'new'
-    const moved = fresh ? first(this.study, a.i, r, now, rnd) : review(this.study, a, r, now)
     const asked = a.via ?? a.i
+    const before = [...new Set([asked, a.i, ...(this.data.deck.parts[asked] ?? [])])].map((i): [number, Card | undefined] => [i, this.study.cards[i]])
+    const moved = fresh ? first(this.study, a.i, r, now, rnd) : review(this.study, a, r, now)
+    this.last = fresh ? undefined : { a, now, before, ok: this.allRight(a, r) }
     const day = this.days[dayOf(now)] ??= { n: 0, ok: 0, fresh: 0 }
     day.n++
-    if (r.meaning && (r.other || !this.data.deck.two[asked])) day.ok++
+    if (this.allRight(a, r)) day.ok++
     if (fresh) day.fresh++
     this.meta.sinceNew = fresh ? 0 : this.meta.sinceNew + 1
     const keys = Object.keys(this.days)
@@ -108,6 +114,32 @@ export class Session {
       ...this.cardPuts(moved), { store: 'kv', key: 'days', value: this.days }, { store: 'kv', key: 'meta', value: this.meta },
       ...(fresh ? [this.placePut(this.data.deck.kind[a.i] as Kind)] : []),
     ])
+  }
+
+  /** The answer just given to a review, judged anew: a meaning typed was right after all, in words the check does
+   * not know. The cards go back to where they were and move by the new result. Only the last answer can be, and
+   * only if a review: a first quiz also teaches the level. */
+  async amend(a: Ask, r: Result): Promise<void> {
+    const l = this.last
+    if (!l || l.a !== a) return
+    for (const [i, c] of l.before) this.study.cards[i] = c
+    review(this.study, a, r, l.now)
+    const day = this.days[dayOf(l.now)], ok = this.allRight(a, r)
+    if (day) day.ok += +ok - +l.ok
+    l.ok = ok
+    this.changed()
+    await this.store.write([...this.cardPuts(l.before.map(([i]) => i).filter(i => this.study.cards[i])), { store: 'kv', key: 'days', value: this.days }])
+  }
+
+  /** A kanji the learner names as what a word was missed for: its memory of what was missed falls as by a wrong
+   * answer, so it is asked by itself again. One never asked, taken as known for its level, is now not known. */
+  async tripped(k: number, of: Aspect[], now: number): Promise<void> {
+    const c = this.study.cards[k]
+    if (!c) return this.mark([k], false, now)
+    this.study.cards[k] = of.reduce((card, aspect) => lapse(card, aspect, now), c)
+    this.last = undefined
+    this.changed()
+    await this.store.write(this.cardPuts([k]))
   }
 
   /** Said outright: these items are known, or are not. */

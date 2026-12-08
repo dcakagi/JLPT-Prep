@@ -116,6 +116,20 @@ describe('word cards', () => {
     expect(card('5').freq).toBeGreaterThan(50 * card('6').freq)
     expect(card('5').freq + card('6').freq).toBeLessThan(6e-3 * 4.5 * 1.01)
   })
+  it('shares it as the example sentences have the words, in that spelling, and gives the common one the easier level', () => {
+    // the lists have "to bear fruit" at N5 and "to become" at N2: the wrong way round
+    const turned = rows.map(r => r.seq === '5' ? { ...r, level: 2 } : r.seq === '6' ? { ...r, level: 5 } : r)
+    const counted = buildWords(turned, dict, f, {}, new Map([['5', 1533], ['5\t', 1500], ['6', 9], ['6\t', 9]]))
+    const of = (id: string) => counted.cards.find(c => c.id === id)!
+    expect(of('5').level).toBe(5)
+    expect(of('6').level).toBe(2)
+    expect(counted.notes.swapped).toHaveLength(1)
+    expect(of('5').freq).toBeGreaterThan(100 * of('6').freq)
+    // too few sentences to tell: as the lists have it
+    const unsure = buildWords(turned, dict, f, {}, new Map([['5', 4], ['5\t', 4], ['6', 1], ['6\t', 1]]))
+    expect(unsure.cards.find(c => c.id === '5')!.level).toBe(2)
+    expect(unsure.notes.swapped).toHaveLength(0)
+  })
   it('moves a row to the entry that has its spelling now', () => {
     expect(card('8:務')).toMatchObject({ form: '務める' })
     expect(notes.moved).toHaveLength(1)

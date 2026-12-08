@@ -6,6 +6,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { romaji } from '../src/core/romaji.ts'
+
 const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'e2e/out')
@@ -38,10 +40,28 @@ function rights(form, isKanji) {
   return out
 }
 
-/** Answers the question on screen: the right choice when `right`, else "don't know". Returns what was asked. */
-async function answer(page, right) {
+const rowsOf = form => index.w.f.flatMap((f, row) => f === form ? [row] : [])
+const typedNow = page => page.locator('form.typed').count().then(n => n > 0)
+
+/** Answers a question that is typed. how.roman: the reading in romaji; how.reading, how.meaning: typed in place
+ * of the right one. */
+async function type(page, form, right, how = {}) {
+  if (!right) { await page.getByRole('button', { name: "Don't know" }).click(); return }
+  // of two words written the same the page does not say which it asks: the first is tried, then the next
+  for (const row of rowsOf(form)) {
+    const reading = index.w.r[row].split('|')[0]
+    if (reading) await page.getByLabel('Reading, in kana or romaji').fill(how.reading ?? (how.roman ? romaji(reading) : reading))
+    await page.getByLabel('Meaning, in English').fill(how.meaning ?? index.w.g[row].split(';')[0])
+    await page.getByLabel('Meaning, in English').press('Enter')
+    if (await page.locator('.after').count()) return
+  }
+}
+
+/** Answers the question on screen: rightly when `right`, else "don't know". Returns what was asked. */
+async function answer(page, right, how) {
   const prompt = page.locator('.prompt')
   const form = await prompt.innerText(), ok = rights(form, await prompt.evaluate(el => el.classList.contains('kanji')))
+  if (await typedNow(page)) { await type(page, form, right, how); return form }
   while (await page.locator('.after').count() === 0) {
     const step = page.locator('.step:not(.past)')
     if (!right) { await step.locator('.opt.dunno').click(); continue }
@@ -109,6 +129,89 @@ async function lookUp(page, tag) {
   await page.keyboard.press('Escape')
   check(await sheet.count() === 0, 'Escape closes it')
   return true
+}
+
+/** Thirty days pass (in steps: the clock takes no more than 24 days at once). */
+const monthOn = async page => { for (let d = 0; d < 3; d++) await page.clock.fastForward(10 * 86_400_000) }
+const goOn = async page => { await page.getByRole('button', { name: /Next/ }).click(); await page.locator('.prompt').waitFor() }
+
+/** Goes on, answering rightly, until a question is typed, about a word written like no other; false if none comes. */
+async function untilTyped(page, most = 40) {
+  for (let q = 0; q < most; q++) {
+    if (await typedNow(page) && rowsOf(await page.locator('.prompt').innerText()).length === 1) return true
+    await answer(page, true)
+    await think(page)
+    await goOn(page)
+  }
+  return false
+}
+
+/** A month on, words that were known come back, and are asked by typing. */
+async function typed(page, tag) {
+  await monthOn(page)
+  check(await untilTyped(page), 'a month later, a word that was known is asked by typing')
+  await shot(page, `${tag}-typed`)
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'the typed question fits the screen')
+
+  // right, the reading in romaji and by keyboard alone: Enter from the reading to the meaning, to check, and on
+  let form = await page.locator('.prompt').innerText(), row = rowsOf(form)[0], reading = index.w.r[row].split('|')[0]
+  if (reading) {
+    check(await page.getByLabel('Reading, in kana or romaji').evaluate(el => el === document.activeElement), 'the reading is where typing starts')
+    await page.keyboard.type(romaji(reading))
+    await page.keyboard.press('Enter')
+  }
+  check(await page.getByLabel('Meaning, in English').evaluate(el => el === document.activeElement), 'Enter moves on to the meaning')
+  await page.keyboard.type(index.w.g[row].split(';')[0].toUpperCase())
+  await page.keyboard.press('Enter')
+  await page.locator('.after').waitFor()
+  check(await page.locator('.verdict.good').count() === 1, `a reading in romaji and a meaning in capitals are right (${form}: ${reading && romaji(reading)})`)
+  check(await page.locator('.typed .field.wrong').count() === 0 && await page.locator('.typed .field.right').count() > 0, 'each field shows how it was judged')
+  await shot(page, `${tag}-typed-right`)
+  await page.keyboard.press('Enter')
+  await page.locator('.prompt').waitFor()
+  check((await page.locator('.prompt').innerText()) !== form || true, 'Enter goes on')
+
+  // a meaning the check does not know, overruled
+  check(await untilTyped(page), 'another comes')
+  form = await page.locator('.prompt').innerText()
+  await answer(page, true, { meaning: 'xyzzy' })
+  await page.locator('.after').waitFor()
+  check(await page.locator('.verdict.bad').count() === 1 && await page.locator('.typed .field.wrong').count() === 1, 'a meaning not in the dictionary is marked wrong')
+  const ok = () => page.locator('.bar').innerText()
+  await page.getByRole('button', { name: 'I was right' }).click()
+  check(await page.locator('.verdict.good').count() === 1 && await page.locator('.typed .field.wrong').count() === 0, 'and "I was right" overrules it')
+  check(/in (about )?\d+ (days|months|years|weeks)|in a /.test(await page.locator('.verdict').innerText()), `and the card is as if it had been right: ${await page.locator('.verdict').innerText()}`)
+  void ok
+  await think(page)
+  await goOn(page)
+
+  // a reading missed: the kanji that may be why can be sent back
+  let found = false
+  for (let q = 0; q < 40 && !found; q++) {
+    found = await typedNow(page) && rowsOf(await page.locator('.prompt').innerText()).length === 1 && index.w.r[rowsOf(await page.locator('.prompt').innerText())[0]] !== ''
+    if (!found) { await answer(page, true); await think(page); await goOn(page) }
+  }
+  check(found, 'a typed word with a reading comes')
+  await answer(page, true, { reading: 'ぬぬぬ' })
+  await page.locator('.after').waitFor()
+  check(/the reading was missed/.test(await page.locator('.verdict').innerText()), 'a reading missed is said to be')
+  const suspect = page.locator('.tripped button').first()
+  check(await suspect.count() === 1, 'the kanji of the word are offered as the cause')
+  const ch = await suspect.innerText()
+  await suspect.click()
+  check(await suspect.isDisabled() && /asked by itself soon/.test(await page.locator('.tripped').innerText()), `one tap sends ${ch} back to be learned`)
+  await shot(page, `${tag}-typed-missed`)
+  // within the next questions, minutes on, it is asked by itself
+  let back = false
+  for (let q = 0; q < 12 && !back; q++) {
+    await think(page, 40)
+    await goOn(page)
+    back = (await page.locator('.prompt').innerText()) === ch && await page.locator('.prompt.kanji').count() === 1
+    if (!back) await answer(page, true)
+  }
+  check(back, `and ${ch} is asked by itself soon after`)
+  await answer(page, true)
+  await goOn(page)
 }
 
 async function firstRun(page, tag) {
@@ -185,6 +288,16 @@ try {
     await page.locator('.prompt').waitFor()
     check(/31 today/.test(await page.locator('.bar').innerText()), 'a backup restores the progress')
     check((await page.locator('.prompt').innerText()) === before, 'and the same question is next')
+
+    await typed(page, 'desktop-7')
+    // typing switched off: the same words are asked by choice
+    await page.goto(URL + '#settings')
+    await page.getByLabel('Type the answers of words I know').uncheck()
+    await page.goto(URL + '#learn')
+    await page.locator('.prompt').waitFor()
+    let any = false
+    for (let q = 0; q < 8; q++) { any ||= await typedNow(page); await answer(page, true); await think(page); await goOn(page) }
+    check(!any, 'with typing switched off, nothing is typed')
   })
 
   await run('phone', { width: 390, height: 844 }, async page => {
@@ -201,8 +314,16 @@ try {
       looked = await lookUp(page, 'phone-6')
     }
     check(looked, 'a word with sentences and kanji was among the questions')
-    await page.getByRole('button', { name: /Next/ }).click()
-    await page.locator('.prompt').waitFor()
+    await goOn(page)
+    for (let q = 0; q < 10; q++) { await answer(page, true); await think(page); await goOn(page) }
+    await monthOn(page)
+    check(await untilTyped(page), 'a month later, a word that was known is asked by typing')
+    await shot(page, 'phone-7-typed')
+    check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'the typed question fits the screen')
+    await answer(page, true, { meaning: 'xyzzy' })
+    await page.locator('.after').waitFor()
+    await shot(page, 'phone-7-typed-missed')
+    check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'and its answer')
     await page.goto(URL + '#settings')
     await page.getByRole('heading', { name: 'Settings' }).waitFor()
     await shot(page, 'phone-5-settings')

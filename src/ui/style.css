@@ -103,13 +103,44 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 .opt.wrong { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--panel)); text-decoration: line-through; }
 .opt.other { opacity: .45; }
 .step.past .asks { color: var(--muted); font-weight: 400; }
-.after { margin-top: 1rem; }
+/* what the answer was worth, and the way on: kept in sight under a long card */
+.after {
+  position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem;
+  margin: 1rem -1.3rem 0; padding: .5rem 1.3rem calc(.6rem + env(safe-area-inset-bottom));
+  background: var(--panel); border-top: 1px solid var(--line);
+}
+.after .says { flex: 1 1 16rem; min-width: 0; }
+.after .verdict { margin: .2rem 0; }
+.after .go { margin-left: auto; }
+.after + .bar { margin-top: 0; border-top: 0; }
 .bar {
   display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: center; margin-top: 1.4rem; padding-top: .8rem;
   border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted);
 }
 .bar label { margin-left: auto; display: flex; align-items: center; gap: .35rem; cursor: pointer; }
 .idle .go { margin-top: .4rem; }
+
+/* a question answered by typing */
+.typed { display: grid; gap: .5rem; margin: .4rem 0 .2rem; }
+.typed .asks { margin-bottom: 0; }
+.field {
+  width: 100%; font-size: 1.15rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .6rem;
+  background: var(--panel); min-height: 3rem;
+}
+.field::placeholder { color: var(--muted); opacity: .75; font-size: 1rem; }
+.field:read-only { cursor: default; }
+.field.right { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--panel)); }
+.field.wrong { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--panel)); }
+.field:invalid { border-color: var(--bad); }
+.typed .with { display: flex; gap: .5rem; }
+.typed .with .field { flex: 1; min-width: 0; }
+.typed .overrule { white-space: nowrap; }
+.typed .hint { text-align: left; }
+.typed .buttons { margin: .3rem 0 0; align-items: center; }
+.typed .dunno { color: var(--muted); border-style: dashed; }
+.tripped { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin: .3rem 0; }
+.tripped button { font-size: 1.3rem; padding: .25rem .6rem; line-height: 1.3; }
+.tripped button:disabled { border-color: var(--accent); color: var(--accent); opacity: 1; }
 
 /* an item in full */
 .answer { margin: 1rem 0 .4rem; }

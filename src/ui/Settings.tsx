@@ -73,6 +73,10 @@ export function Settings({ s }: { s: Session }) {
           ))}
         </span>
       </div>
+      <label className="row"><span>Type the answers of words I know</span>
+        <input type="checkbox" checked={settings.typing} onChange={e => void s.set({ typing: e.target.checked })} />
+      </label>
+      <p className="muted small">A word whose memory has reached a day is asked by typing its reading (kana or romaji) and its meaning. Switched off, every question is a choice among four.</p>
       <label className="row"><span>New items against review</span>
         <select value={settings.pace} onChange={e => void s.set({ pace: +e.target.value })}>
           {PACES.map(([v, name]) => <option key={v} value={v}>{name}</option>)}

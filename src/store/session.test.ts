@@ -116,6 +116,77 @@ describe('a session', () => {
   })
 })
 
+describe('an answer taken back, and a kanji named', () => {
+  const school = data.at.get('w:1206730:学校')!, [gaku, kou] = data.deck.parts[school]!
+
+  /** A learner who knows 学校 and its kanji, a month later. */
+  async function knower() {
+    const store = openStore(`amend-${Math.random()}`), s = await Session.open(data, await store, {}, T0)
+    await s.setLevel(2)
+    await s.mark([school, gaku, kou], true, T0)
+    return { s, store: await store, later: T0 + 30 * DAY }
+  }
+
+  it('judges a review anew: as if the first judgement had not been', async () => {
+    const a = { i: school, kind: 'review' as const }
+    const one = await knower(), two = await knower()
+    await one.s.answer(a, { meaning: false, other: true }, one.later)
+    expect(status(one.s.study.cards[school])).toBe('learning')
+    expect(one.s.today(one.later)).toEqual({ n: 1, ok: 0, fresh: 0 })
+    await one.s.amend(a, right)
+    await two.s.answer(a, right, two.later)
+    // the same memories as a learner judged right at once (their first memories differ by chance, so compare how each moved)
+    for (const i of [school, gaku, kou]) {
+      expect(status(one.s.study.cards[i])).toBe('known')
+      expect(one.s.study.cards[i]!.m.t).toBe(two.s.study.cards[i]!.m.t)
+      expect(one.s.study.cards[i]!.l).toBe(0)
+    }
+    expect(one.s.today(one.later)).toEqual({ n: 1, ok: 1, fresh: 0 })
+    // and it is what was written
+    const again = await Session.open(data, one.store, {}, one.later)
+    expect(again.study.cards[school]).toEqual(one.s.study.cards[school])
+    expect(again.today(one.later).ok).toBe(1)
+  })
+
+  it('judges anew only the last answer', async () => {
+    const { s, later } = await knower()
+    const a = { i: school, kind: 'review' as const }
+    await s.answer(a, wrong, later)
+    await s.answer({ i: gaku, kind: 'review' }, right, later + MIN)
+    const was = s.study.cards[school]
+    await s.amend(a, right)
+    expect(s.study.cards[school]).toBe(was)
+  })
+
+  it('sends a kanji named after a miss back to be learned, in what was missed', async () => {
+    const { s, store, later } = await knower()
+    await s.answer({ i: school, kind: 'review' }, { meaning: true, other: false }, later)
+    await s.tripped(kou, ['r'], later)
+    expect(status(s.study.cards[kou], 'r')).toBe('learning')
+    expect(status(s.study.cards[kou], 'm')).toBe('known')
+    expect(status(s.study.cards[gaku])).toBe('known')
+    expect((await Session.open(data, store, {}, later)).study.cards[kou]).toEqual(s.study.cards[kou])
+    // soon it is asked by itself, not through a word
+    let now = later + 2 * MIN, met = false
+    for (let q = 0; q < 6 && !met; q++, now += 20_000) {
+      const a = s.next(now, { fresh: false })
+      if (!a) break
+      if (a.i === kou) { met = true; expect(a.via).toBeUndefined() } else await s.answer(a, right, now)
+    }
+    expect(met).toBe(true)
+  })
+
+  it('takes a kanji never asked, named after a miss, as not known', async () => {
+    const s = await Session.open(data, memoryStore(), {}, T0)
+    await s.setLevel(2)
+    expect(s.study.cards[gaku]).toBeUndefined()
+    expect(s.reads('学')).toBe(true)
+    await s.tripped(gaku, ['r'], T0)
+    expect(status(s.study.cards[gaku])).toBe('learning')
+    expect(s.reads('学')).toBe(false)
+  })
+})
+
 describe('a backup', () => {
   it('restores everything on another device', async () => {
     const a = await Session.open(data, memoryStore(), {}, T0)

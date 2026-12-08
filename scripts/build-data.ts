@@ -179,6 +179,7 @@ Kanji with a level from their words, not from the list: ${kanji.filter(k => k.fr
 - ${notes.reading.length} cards whose listed reading JMdict does not give for the spelling (JMdict's readings are used):
 ${notes.reading.map(r => `  - ${r}`).join('\n')}
 - ${notes.moved.length} rows whose entry no longer has their spelling, moved to the entry that has: ${notes.moved.join('; ')}
+- ${notes.swapped.length} pairs of words written the same in kana whose levels the lists have the wrong way round, by the example sentences: ${notes.swapped.join('; ')}
 - ${notes.rare.length} rows in a spelling JMdict marks as rare, asked as usually written: ${notes.rare.join(', ')}
 - ${notes.inKanji.length} words JMdict marks as usually written in kana, asked in kanji as they are written so at least ${0.3} times as often as in kana: ${notes.inKanji.join(' ')}
 - ${notes.dropped.length} cards left out, by hand (data/overrides/words.json) or as never met in the frequency list: ${notes.dropped.join('; ')}

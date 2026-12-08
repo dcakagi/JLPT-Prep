@@ -33,6 +33,7 @@ export type WordNotes = {
   inKanji: string[]     // words usually written in kana, asked in kanji as they are written often enough
   dropped: string[]     // cards left out: by hand, or never met in the frequency list at all
   capped: string[]      // cards taken as rarer than their spelling is, by their example sentences
+  swapped: string[]     // pairs written the same in kana that changed levels: the common one has the easier
 }
 
 /** How often, of the times it is in kana, a word usually written in kana must be in kanji to be asked in kanji. */
@@ -87,7 +88,7 @@ const TRUSTED = 20
 /** counts: for each dictionary entry, how many example sentences have it, in all and in each spelling
  * (entryCounts in tatoeba.ts): the one count that is of the word and not only of how it is written. */
 export function buildWords(rows: Row[], all: JWord[], freq: Freq, fixes: WordOverrides = {}, counts?: Map<string, number>): { cards: WordCard[]; notes: WordNotes } {
-  const notes: WordNotes = { noSeq: [], noEntry: [], reading: [], merged: 0, moved: [], rare: [], inKanji: [], dropped: [], capped: [] }
+  const notes: WordNotes = { noSeq: [], noEntry: [], reading: [], merged: 0, moved: [], rare: [], inKanji: [], dropped: [], capped: [], swapped: [] }
   const dict = new Map(all.map(w => [w.id, w]))
   const written = new Map<string, JWord[]>()
   for (const w of all) for (const j of w.kanji) written.set(j.text, [...(written.get(j.text) ?? []), w])
@@ -209,6 +210,20 @@ export function buildWords(rows: Row[], all: JWord[], freq: Freq, fixes: WordOve
     for (const h of same) {
       const share = same.length === 1 ? count : total ? count * weight(h) / total : 0
       h.d.freq += share + (h.s.text === h.d.form ? Math.min(h.d.extra, share) : 0)
+    }
+  }
+  // Two words written the same in kana, of which the lists give the rarer the easier level: これ "this" is in the
+  // N1 list, as 此れ, and the これ of the N5 list carries the number of これ "hey!". The level was meant for the
+  // one that is met: they change levels, where the example sentences leave no doubt which that is.
+  if (counts) {
+    const alike = new Map<string, Draft[]>()
+    for (const d of drafts) if (!d.readings.length) alike.set(d.form, [...(alike.get(d.form) ?? []), d])
+    const n = (d: Draft) => counts.get(d.seq) ?? 0
+    for (const group of alike.values()) {
+      const common = group.reduce((a, b) => n(b) > n(a) ? b : a), easy = group.reduce((a, b) => b.level > a.level ? b : a)
+      if (common.level >= easy.level || n(common) < 5 || n(common) < 3 * n(easy)) continue
+      notes.swapped.push(`${common.form}: N${easy.level} is "${common.gloss}" (${n(common)} sentences), not "${easy.gloss}" (${n(easy)})`)
+      ;[common.level, easy.level] = [easy.level, common.level]
     }
   }
   // A short word in hiragana, or of one kanji, may be written as something far more common is: まし "better" as the
