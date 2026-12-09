@@ -1,6 +1,6 @@
 # Data report
 
-Built 2026-12-08 from JMdict 3.6.2 (2026-12-07) and KANJIDIC2 3.6.2 (2026-12-07).
+Built 2026-12-09 from JMdict 3.6.2 (2026-12-07) and KANJIDIC2 3.6.2 (2026-12-07).
 
 ## Items per level
 
@@ -86,19 +86,24 @@ Words without a sentence: できもの かたかな 始めに 一別 その外 �
 ## Grammar
 
 828 lessons from hanabira.org, 776 patterns: 52 lessons name a pattern an easier lesson has, and are left to it.
-A pattern is looked for in the Tatoeba sentences if it is found in at least three in five of its own lessons' examples and
-is long enough to tell from other uses. With 3 real sentences or more it shows those; with fewer, also the examples
-written for its lesson.
+A pattern is looked for in real sentences if it is found in at least three in five of its own lessons' examples and
+is long enough to tell from other uses: in Tatoeba's first, and where those have fewer than five, in the 116007
+sentences of the Kyoto corpus (Wikipedia articles translated by NICT) that can stand by themselves. With 3 real
+sentences or more it shows those; with fewer, also the examples written for its lesson.
 
 | | N5 | N4 | N3 | N2 | N1 | all |
 |---|---|---|---|---|---|---|
 | Patterns | 135 | 119 | 114 | 172 | 236 | 776 |
 | Looked for | 107 | 112 | 105 | 161 | 211 | 696 |
-| With 5 real sentences | 93 | 109 | 93 | 106 | 62 | 463 |
-| With 3 or 4 | 4 | 2 | 3 | 12 | 17 | 38 |
-| With 1 to 2 | 5 | 1 | 7 | 23 | 55 | 91 |
-| Looked for, none found | 5 | 0 | 2 | 20 | 77 | 104 |
+| With 5 real sentences | 93 | 109 | 94 | 127 | 76 | 499 |
+| With 3 or 4 | 4 | 2 | 4 | 6 | 27 | 43 |
+| With 1 to 2 | 5 | 1 | 5 | 12 | 49 | 72 |
+| Looked for, none found | 5 | 0 | 2 | 16 | 59 | 82 |
 | Not looked for | 28 | 7 | 9 | 11 | 25 | 80 |
+| With a sentence from the Kyoto corpus | 0 | 0 | 3 | 26 | 43 | 72 |
+| With 3 or more only for those | 0 | 0 | 2 | 15 | 24 | 41 |
+| Sentences from Tatoeba | 488 | 553 | 486 | 609 | 441 | 2577 |
+| Sentences from the Kyoto corpus | 0 | 0 | 4 | 66 | 98 | 168 |
 
 Lessons left to an easier one: Verb ています (N5; also N5); Verb ることができる (N5; also N4); Noun くらい～ (N5; also N3); A より B のほうが～ (N5; also N4); Noun で～ (N5; also N4); Noun に～ (N5; also N4); Noun も～ (N5; also N4); ～の (N5; also N3); Verb ている (N4; also N3); ～まで (N4; also N3); Verb ように (N4; also N3, N3, N3); ～という (N4; also N3); ～という Noun (N4; also N1); Verb てみる (N4; also N3); Verb ながら (N4; also N2); Verb たところ (N4; also N3, N2); ～まま (N4; also N3); ～みたいだ (N4; also N3); Noun ばかり (N4; also N3); Verb てほしい (N4; also N3); Verb ように言う (N4; also N3); Verb させられる (N4; also N1); ～かなあ (N4; also N3); A。それで B (N4; also N2); Verb ようと思う (N4; also N3); ～ても / でも (N4; also N3); ～うちに (N3; also N2); ～に対して (N3; also N2); ～わけではない (N3; also N2); ～ことになっている (N3; also N2); ～において (N3; also N2); ～とおり (N3; also N2); ～っぱなし (N3; also N2); ～としたら (N3; also N2); ～わけにはいかない (N3; also N2); ～わけだ (N3; also N2); ～くせに (N3; also N2); ～たとたん (N3; also N2); ～わけがない (N3; also N2); ～から～にかけて (N3; also N2); ～ばかりか～も (N3; also N2); ～ないことはない (N3; also N2); ～ざるを得ない (N2; also N1); ～そうにない (N2; also N1); ～ようがない (N2; also N1); ～てこそ (N2; also N1); Noun のことだから (N2; also N1); ～にしろ～にしろ (N2; also N1); ～につけ～につけ (N2; also N1)
 
@@ -185,11 +190,12 @@ Not looked for:
 - N1 ～びた: found in 0 of its 4 examples
 - N1 ～びる: found in 0 of its 4 examples
 
-Every pattern looked for, with how many sentences have it and the best one. To mend one, see data/overrides/grammar.json.
+Every pattern looked for, with how many of Tatoeba's sentences have it (and of the Kyoto corpus, where that was
+looked in) and the best one. To mend one, see data/overrides/grammar.json.
 Offered in its place: where a pattern has the 3 sentences to be asked by filling it in, the patterns that may be
 offered as the wrong choices for the best sentence, the likeliest first. The app leaves out those that mean the same.
 
-| Level | Pattern | Meaning | Sentences | The best | Tatoeba | Offered in its place |
+| Level | Pattern | Meaning | Sentences | The best | From | Offered in its place |
 |---|---|---|---|---|---|---|
 | N5 | Verb ています | is doing; is doing (continuous); has been doing | 4555 | いつも何曜日なら空い**ています**か？ | 74746 77063 77640 78667 79318 | てください、ている、てくる、てくれる、てくださる、てしまう、てみる、ておく、ていく、てもらう |
 | N5 | Verb ること～ | the act of; doing | 4546 | 裕子は外国人と話した**こと**がない。 | 79217 84584 84639 126507 143881 | だけ、から、とき、けど、けれど、が、ので、という、という、から |
@@ -206,7 +212,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N5 | すぐに～ | Immediately or right away; used to express promptness or quickness | 894 | お子さんが車をおりたら**すぐに**車を出してください。 | 76813 138033 138052 141975 186983 | だから、もっと、ほとんど、まだ、どの、いつも、どこ、どんな、よく、もう |
 | N5 | だから、～ | because; so; therefore | 882 | 梅雨時でもないん**だから**、傘は要らないんじゃない。 | 74802 75539 75880 85921 169914 | すぐに、もっと、ほとんど、どの、まだ、いつも、どんな、どこ、よく、もう |
 | N5 | Verb ましょう | let's; shall we | 870 | 一緒に食べに行き**ましょう**。 | 75107 76139 79003 80533 80637 | てください、に行きます、ています、たいです、に来ます、に来ます、ている、てくる、てくれる、なさい |
-| N5 | ～とき | when; at the time | 860 | 暇な**とき**は何をしていますか。 | 186820 4976 5100 686551 909469 | こと、ので、ところ、こと、んだって、くせに、んだもん、ことから、ものか、ものだから |
+| N5 | ～とき | when; at the time | 860 | 暇な**とき**は何をしていますか。 | 186820 4976 5100 686551 909469 | こと、ので、ところ、こと、んだって、くせに、んだもん、わりには、ことから、ものか |
 | N5 | ほとんど～ | almost; nearly; most | 824 | 朝食をとる時間が**ほとんど**ないんです。 | 126191 152798 224018 225694 403364 | どの、だから、すぐに、どんな、もっと、まだ、どちら、いつも、どこ、よく |
 | N5 | どの Noun | which | 808 | 隣の村まで**どの**くらいありますか。 | 77764 84946 85595 127013 137896 | ほとんど、どんな、だから、すぐに、もっと、どちら、まだ、いつも、どこ、なんで |
 | N5 | ～あります | there is; there are | 777 | 雹が降るのを見たことが**あります**か。 | 77062 79637 79778 81612 81625 | 終わる、ないこともない、足りない、なくはない、差し支えない、とき、けど、ましょう、ませんか、前に |
@@ -357,7 +363,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N4 | Verb ることにする | Decide to do something, make a decision | 238 | 彼はしばらく構わずにほっておく**ことにし**た。 | 113555 124454 125167 152709 156129 | ことになる、みたいだ、といい、ようにする、ことがある、ようになる、ように言う、かもしれない、ようだ、と思う |
 | N4 | Verb てある | Indicates that an action has been done and its result is still in effect | 232 | 予約はし**てあり**ますか。 | 78980 81648 162538 163436 164023 | たらいい、やすい、たほうがいい、てほしい、てはいけない、たことがある、てもらいたい、てもいい、てあげる、てもらう |
 | N4 | Noun をくれる | Expresses that someone gives a thing to the speaker or someone close to the speaker | 214 | 僕に家**をくれ**ないか。 | 82277 84508 89476 89481 92736 | をあげる、みたいだ、をくださる、かもしれない、そうだ、させられる、させる、させてください、をいただく、にする |
-| N4 | Verb るときに | when; at the time | 212 | 父は暇な**ときに**はよく推理小説を読んでいました。 | 84627 794260 994680 1054561 1078941 | ところ、ので、こと、んだって、くせに、んだもん、こと、ことから、ものか、ものだから |
+| N4 | Verb るときに | when; at the time | 212 | 父は暇な**ときに**はよく推理小説を読んでいました。 | 84627 794260 994680 1054561 1078941 | ところ、ので、こと、んだって、くせに、んだもん、わりには、こと、ことから、ものか |
 | N4 | Noun をあげる | give; offer; present | 211 | 別の例**をあげ**てください。 | 83404 102025 104246 119074 127344 | をくれる、みたいだ、をくださる、かもしれない、させられる、そうだ、させてください、させる、をいただく、にする |
 | N4 | Verb るところ | Expresses the state or moment when an action is about to happen or is happening | 211 | 彼女はピアノを弾き始める**ところ**だ。 | 91668 107131 121960 141430 143389 | ときに、つもり、まま、かしら、かどうか、けれど、までに、っていう、ために、かなあ |
 | N4 | ～みたいだ | like; it seems; appears; looks like | 208 | あの二人、元に戻すつもりなんて更々ない**みたいだ**し・・・。 | 76896 84137 148125 184879 194257 | といい、ことにする、ようになる、ことになる、ように言う、ようにする、ことがある、かもしれない、ようだ、と思う |
@@ -407,7 +413,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N4 | A。それに B | in addition to; besides | 10 | まだちょっとホームシック気味だし、**それに**、慣れないことばっかりで。 | 195485 75248 205706 3266089 205708 | だから、そのうえ、それで、それじゃ、けれども、それでは、じゃ、さて、でも、ただ |
 | N4 | Verb ないことになる | end up not; it will become that; it would mean that | 10 | この劇場では、お酒を飲んじゃいけ**ないことになっ**てるよ。 | 10267386 224526 224609 774544 150067 | ようと思う、ないことがある、なくちゃいけない、ないことにする、ないほうがいい、させてください、られた、なくてもいい、させられる、なくてはいけない |
 | N4 | Verb ようと思う | I think I will; I plan to; I intend to | 9 | 君たちはやろ**うと思え**ばできるんだよ。 | 4212063 9312464 10181633 10531029 11672642 | うとした、ようとしない、ようがない、ないことになる、てさしあげる、ないことがある、なくちゃいけない、ないことにする、ないほうがいい、べきだ |
-| N4 | A。そのうえ B | furthermore; besides; in addition | 3 | 彼女はかわいらしく、**そのうえ**、とても親切だ。 | 93007 110077 108205 | それに、だから、それで、それじゃ、けれども、それでは、じゃ、さて、ただ、でも |
+| N4 | A。そのうえ B | furthermore; besides; in addition | 3 + 5 | 彼女はかわいらしく、**そのうえ**、とても親切だ。 | 93007 110077 108205 | それに、だから、それで、それじゃ、けれども、それでは、じゃ、さて、ただ、でも |
 | N4 | Noun をさしあげる | A polite way of expressing to give something | 3 | 私はあなたにこの本**をさしあげ**ましょう。 | 161778 187624 236384 | をいただく、させてください、させられる、らしい、をくださる、みたいだ、をあげる、をくれる、しかない、かもしれない |
 | N4 | Verb てさしあげる | A polite way to express giving or doing something for someone | 2 | 何をし**てさしあげ**ましょうか？ | 3555504 76873 |  |
 | N3 | ～こと | Express an action in a nominal (noun-like) form or state fact or experience | 5335 | 誰がどんな趣味だろうと君の知った**こと**か？ | 74158 75058 76329 77166 77168 | のに、けれど、っけ？、んだって、というのは、とおり、ばかり、まま、かしら、くせに |
@@ -504,12 +510,12 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N3 | ～ばかりか～も | Not only... but also; more than just; not just | 5 | 労働はただ単に必要なものである**ばかりか**、楽しみで**も**ある。 | 77385 87093 80010 87071 147996 | ことは…が、し～し、か～ないかのうちに、か～まいか、のみならず～も、やら～やら、まで～て、か～か、というか～というか、のやら～のやら |
 | N3 | ～ようにしましょう | let's try to; let's make sure to | 5 | 問題点からそれない**ようにしましょう**。 | 79798 169068 172440 234183 81579 | わけがない、ものだ、わけだ、ばかりだ、わけにはいかない、べきではない、としたら、ものではない、とは限らない、ものがある |
 | N3 | ～きり | only; since; after | 4 | 最近この仕事にかかり**きり**です。 | 170719 89845 90179 115141 | たて、てはじめて、たとたん、がち、てくれと、ますように、っぱなし、次第、てごらん、気味 |
-| N3 | ～ついでに | while; by the way | 3 | 君が飲む**ついでに**、僕の分も入れてくれないかな。 | 179074 233963 141706 | んだもん、わりには、といっても、といいなあ、ところが、最中に、というの、かわりに、というより、くせに |
-| N3 | ～というと | when it comes to; speaking of | 3 | 私達はアメリカ人**というと**自由を連想することが多い。 | 151852 165565 204011 | にかわって、さ、たて、だけしか、に比べて、とか、以来、により、にしては、だらけ |
+| N3 | ～ついでに | while; by the way | 3 + 1 | 君が飲む**ついでに**、僕の分も入れてくれないかな。 | 179074 233963 141706 | んだもん、わりには、といっても、といいなあ、ところが、最中に、というの、かわりに、というより、くせに |
+| N3 | ～というと | when it comes to; speaking of | 3 + 10 | 私達はアメリカ人**というと**自由を連想することが多い。 | 151852 165565 204011 K K | にかわって、さ、たて、だけしか、に比べて、とか、以来、により、にしては、だらけ |
 | N3 | もしかすると～かもしれない | maybe; perhaps; might | 2 | **もしかすると**明日雨が降る**かもしれない**。 | 193877 193878 |  |
-| N3 | ～ないことはない | it's not that it's impossible; it's not that it cannot be done | 2 | どんなに年を取っても学問ができ**ないことはない**。 | 199499 199501 |  |
-| N3 | ～にかわって | in place of; on behalf of; instead of | 2 | ジムは、ベティー**にかわって**手紙を書いた。 | 216033 168080 |  |
-| N3 | ～わりには | despite; considering; even though | 2 | 彼は若い**わりには**とてもいい仕事をした。 | 104573 190600 |  |
+| N3 | ～ないことはない | it's not that it's impossible; it's not that it cannot be done | 2 + 1 | どんなに年を取っても学問ができ**ないことはない**。 | 199499 199501 |  |
+| N3 | ～にかわって | in place of; on behalf of; instead of | 2 + 2 | ジムは、ベティー**にかわって**手紙を書いた。 | 216033 168080 K | というと、さ、たて、だけしか、とか、に比べて、以来、により、だらけ、と～ともに |
+| N3 | ～わりには | despite; considering; even though | 2 + 2 | 彼は若い**わりには**とてもいい仕事をした。 | 104573 190600 K | といいなあ、ところが、ついでに、んだもん、といっても、最中に、というの、限り、とか、かわりに |
 | N3 | すこしも～ない | not at all; none whatsoever | 1 | 私は**すこしも**疲れ**なかっ**た。 | 160531 |  |
 | N3 | ～といいなあ | it would be nice if; I hope that | 1 | あした晴れてくれる**といいなあ**。 | 234462 |  |
 | N3 | ～ところが | however; but; even though | 1 | この電子辞書は携帯しやすい**ところが**味噌です。 | 76728 |  |
@@ -579,7 +585,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N2 | ～からすると | from this perspective; considering; judging from | 13 | 空模様**からすると**、今夜あたり雪になるかもしれない。 | 179295 222272 222348 194956 148265 | を頼りに、を通じて、を込めて、に反して、にわたって、にかけては、に基づいて、ではないか、にて、に沿って |
 | N2 | ～つつ | while; although | 13 | 昇給ができるといいなと思い**つつ**、上司のところへ行った。 | 146437 3402192 76250 162406 236268 | てまで、気味、次第で、次第、たきり、てこそ、がち、たて、きり、がい |
 | N2 | ～ものなら | if only; if it were possible | 13 | その問題が解ける**ものなら**解いてみろ。 | 206521 10063867 11056128 12508727 81132 | 一方だ、恐れがある、ことなく、のももっともだ、かのようだ、というものだ、に決まっている、にもかかわらず、も同然だ、まい |
-| N2 | ～上に | in addition to; besides; not only... but also | 13 | 道に迷った**上に**、雨にまで降られた。 | 123606 199841 79248 92966 196677 | 上で、あまり、以上、ものだから、からには、ものの、ものか、ことから、からといって、からこそ |
+| N2 | ～上に | in addition to; besides; not only... but also | 13 | 道に迷った**上に**、雨にまで降られた。 | 123606 199841 79248 92966 196677 | 上で、あまり、以上、ものだから、からには、ものの、ものか、ことから、だけあって、からといって |
 | N2 | ～ないではいられない | Cannot help but; cannot avoid; unable to refrain from | 12 | 彼を見ると、笑わ**ないではいられない**だろう。 | 95901 97940 117612 153841 153861 | まい、ずにはいられない、ざるを得ない、ないこともない、ねばならない、ないことはない、せてください、ずにすんだ、られた、ようと思う |
 | N2 | ～一方だ | Expresses that a situation or condition is continuing to increase or decrease in one direction | 12 | 物価は上がる**一方だ**。 | 11451466 774837 9458427 10194656 10637845 | ものなら、恐れがある、というものだ、に決まっている、ことなく、のももっともだ、かのようだ、にもかかわらず、も同然だ、まい |
 | N2 | ～を込めて | To express that something is done with a certain feeling, intention, or emotion | 11 | 当店のパンは、職人がひとつひとつ真心**を込めて**焼き上げています。 | 10938384 99760 145583 779030 1046243 | に基づいて、からすると、を頼りに、にて、を通じて、に反して、にわたって、にかけては、をめぐって、ではないか |
@@ -621,45 +627,45 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N2 | ～たきり | since then; after | 5 | 父が寝**たきり**なので私たちが交代で面倒をみています。 | 84853 93511 100584 113238 115118 | てこそ、次第で、てまで、つつ、がい、てからでないと、気味、次第、もしないで、がち |
 | N2 | ～でたまらない | can't stand; unbearably | 5 | トムは自分の仕事が嫌**でたまらない**んだ。 | 10387911 10492374 10522586 95432 176936 | に限り、を問わず、に決まっている、をめぐる、の下で、につき、に先立ち、ようがない、にかかわらず、をはじめとする |
 | N2 | ～を中心に | Indicates that something is centered around or focused on a main topic or area | 5 | 世界は君**を中心に**回っているわけではないんだよ。 | 5287 143400 212124 76276 5896353 | をはじめ、だけあって、のことだから、の上では、をもとに、に際して、からして、あるいは、次第で、をもとにして |
-| N2 | Verb ないことには Verb ない | Express that something cannot be done without meeting a certain condition | 4 | やってみ**ないことには**勝てもし**ない**よ。 | 9938029 10899477 3626293 226973 | にしろ～にしろ、につけ～につけ、ば～というものでもない、かれ～かれ、つ～つ、ようにも～れない、のは～ぐらいのものだ、たり～たりします、か～まいか、のみならず～も |
+| N2 | Verb ないことには Verb ない | Express that something cannot be done without meeting a certain condition | 4 + 1 | やってみ**ないことには**勝てもし**ない**よ。 | 9938029 10899477 3626293 226973 K | にしろ～にしろ、につけ～につけ、ば～というものでもない、かれ～かれ、つ～つ、ようにも～れない、のは～ぐらいのものだ、たり～たりします、か～まいか、のみならず～も |
 | N2 | ～か～まいか | Used to express a dilemma or indecision between two options or actions | 4 | 行こう**か**行か**まいか**迷ってるんだ。 | 10780345 11056076 88661 153391 | のみならず～も、か～ないかのうちに、やら～やら、まで～て、ばかりか～も、ことは…が、というか～というか、のやら～のやら、し～し、はおろか～すら |
-| N2 | ～だけあって | Expresses that something is as expected or deserves its reputation | 4 | 専門家**だけあって**彼はその分野に詳しい。 | 141414 110943 216824 1127854 | を中心に、のことだから、をはじめ、をもとに、に際して、の上では、をもとにして、からして、あるいは、はもとより |
-| N2 | ～てこそ | only when; precisely because | 4 | 画家は自分の持っている技法を使っ**てこそ**真の画家となる。 | 185468 934602 76762 144743 | たきり、てまで、てからでないと、てからというもの、てはじめて、たとたん、たが最後、たら最後、てくれと、てまでも |
-| N2 | ～に限り | only; limited to; exclusive to | 4 | こんな時は、迎え酒**に限り**ます。 | 74529 184284 237184 4476918 | をめぐる、でたまらない、の下で、を問わず、に決まっている、に先立ち、をはじめとする、につき、でならない、ようがない |
-| N2 | ～のみならず～も | Not only... but also; as well as | 4 | 彼女**のみならず**彼女の息子達**も**幸せだった。 | 94655 109706 119581 150658 | はともかく～は、やら～やら、さえ～ば、まで～て、を～として、はおろか～も、ばかりか～も、から～にかけて、はもちろん～も、から～に至るまで |
-| N2 | A。したがって B | therefore; consequently; so | 3 | **したがって**、あなたはお金を自由に使う楽しみにふけることはできない。 | 216175 220217 216174 | しかも、なお、それなら、すると、おまけに、ということは、それが、ただし、それなのに、もっとも |
+| N2 | ～だけあって | Expresses that something is as expected or deserves its reputation | 4 + 2 | 専門家**だけあって**彼はその分野に詳しい。 | 141414 110943 216824 1127854 K | を中心に、のことだから、をはじめ、をもとに、に際して、の上では、をもとにして、からして、あるいは、はもとより |
+| N2 | ～てこそ | only when; precisely because | 4 + 3 | 画家は自分の持っている技法を使っ**てこそ**真の画家となる。 | 185468 934602 76762 144743 K | たきり、てまで、てからでないと、てからというもの、てはじめて、たとたん、たが最後、たら最後、てくれと、てまでも |
+| N2 | ～に限り | only; limited to; exclusive to | 4 + 23 | こんな時は、迎え酒**に限り**ます。 | 74529 184284 237184 4476918 K | をめぐる、でたまらない、の下で、を問わず、に決まっている、に先立ち、をはじめとする、につき、でならない、ようがない |
+| N2 | ～のみならず～も | Not only... but also; as well as | 4 + 39 | 彼女**のみならず**彼女の息子達**も**幸せだった。 | 94655 109706 119581 150658 K | はともかく～は、やら～やら、さえ～ば、まで～て、を～として、はおろか～も、ばかりか～も、から～にかけて、はもちろん～も、から～に至るまで |
+| N2 | A。したがって B | therefore; consequently; so | 3 + 106 | **したがって**、あなたはお金を自由に使う楽しみにふけることはできない。 | 216175 220217 216174 K K | しかも、なお、それなら、すると、おまけに、ということは、それが、ただし、それなのに、もっとも |
 | N2 | Noun のことだから | since; because; knowing | 3 | あなた**のことだから**上々でしょう。 | 233557 9679009 11056140 | をもとに、に際して、だけあって、を中心に、をもとにして、をはじめ、はもとより、は抜きにして、の上では、からして |
-| N2 | Noun をめぐる Noun | concerning; regarding; pertaining to | 3 | 円形の軌道に沿って、地球**をめぐっ**ている。 | 11049618 76164 189006 | に限り、の下で、でたまらない、に先立ち、を問わず、に決まっている、をはじめとする、でならない、にほかならない、につき |
-| N2 | Noun をもとに | Based on; drawing from; using as a reference | 3 | この映画は小説**をもとに**している。 | 222913 11294867 |  |
-| N2 | ～からこそ | precisely because; it is precisely because | 3 | 彼女のことを愛していた**からこそ**、結婚しなかったんだ。 | 9451659 94961 11029774 | ばかりに、あげく、かいがあって、ことに、以上、上に、上は、上で、あまり、ものだから |
-| N2 | ～に際して | at the time of; upon; when | 3 | 書物の選択**に際して**、過去の偉大な作家は最も注意されるべきだ。 | 123390 139666 |  |
-| N2 | ～の下で | Under the context or condition of; under | 3 | 米は暖かい気候**の下で**成長する。 | 83507 982435 1037435 | に際して、をもとに、をもとにして、のことだから、はもとより、だけあって、は抜きにして、を中心に、をはじめ、にあたり |
-| N2 | ～ばかりに | simply because; due to; on account of | 3 | 彼女はその知らせを聞いて、胸が張り裂けん**ばかりに**泣いた。 | 92367 206963 170562 | とすれば、からこそ、てこそ、だけあって、一方、あげく、たきり、にあたり、かいがあって、あるいは |
-| N2 | A。しかも B | moreover; besides; furthermore | 2 | 彼女は美しいばかりか、心も優しく、**しかも**、聡明である。 | 87093 195810 |  |
-| N2 | A。なお B | moreover; besides; in addition | 2 | **なお**、危険防止の為、サブアド利用をお奨めします。 | 75118 74313 |  |
-| N2 | Noun をもとにして | Based on; using; utilizing | 2 | 彼は親譲りの財産**をもとにして**富を作った。 | 103682 149997 |  |
+| N2 | Noun をめぐる Noun | concerning; regarding; pertaining to | 3 + 27 | 円形の軌道に沿って、地球**をめぐっ**ている。 | 11049618 76164 189006 K K | に限り、の下で、でたまらない、に先立ち、を問わず、に決まっている、をはじめとする、でならない、にほかならない、につき |
+| N2 | Noun をもとに | Based on; drawing from; using as a reference | 3 + 31 | この映画は小説**をもとに**している。 | 222913 11294867 K K K | のことだから、に際して、だけあって、を中心に、はもとより、をはじめ、は抜きにして、の上では、にあたり、からして |
+| N2 | ～からこそ | precisely because; it is precisely because | 3 + 12 | 彼女のことを愛していた**からこそ**、結婚しなかったんだ。 | 9451659 94961 11029774 K K | ばかりに、だけあって、一方、あげく、かいがあって、ことに、以上、上に、上は、反面 |
+| N2 | ～に際して | at the time of; upon; when | 3 + 90 | 書物の選択**に際して**、過去の偉大な作家は最も注意されるべきだ。 | 123390 139666 K K K | をもとに、のことだから、をもとにして、だけあって、はもとより、は抜きにして、を中心に、をはじめ、にあたり、の上では |
+| N2 | ～の下で | Under the context or condition of; under | 3 + 7 | 米は暖かい気候**の下で**成長する。 | 83507 982435 1037435 K K | に際して、をもとに、をもとにして、のことだから、はもとより、だけあって、は抜きにして、を中心に、をはじめ、にあたり |
+| N2 | ～ばかりに | simply because; due to; on account of | 3 + 2 | 彼女はその知らせを聞いて、胸が張り裂けん**ばかりに**泣いた。 | 92367 206963 170562 | とすれば、からこそ、てこそ、だけあって、一方、あげく、たきり、にあたり、かいがあって、あるいは |
+| N2 | A。しかも B | moreover; besides; furthermore | 2 + 12 | 彼女は美しいばかりか、心も優しく、**しかも**、聡明である。 | 87093 195810 K K K | なお、したがって、ということは、それなら、すると、おまけに、それなのに、もっとも、それが、ただし |
+| N2 | A。なお B | moreover; besides; in addition | 2 + 882 | **なお**、危険防止の為、サブアド利用をお奨めします。 | 75118 74313 K K K | しかも、したがって、ということは、それなら、それなのに、すると、おまけに、もっとも、それが、ただし |
+| N2 | Noun をもとにして | Based on; using; utilizing | 2 + 2 | 彼は親譲りの財産**をもとにして**富を作った。 | 103682 149997 |  |
 | N2 | ～どころではない | Not the time/place for; far from; can't possibly | 2 | 彼女は才能に恵まれている**どころではない**。 | 89925 95785 |  |
 | N2 | ～ないこともない | not impossible | 2 | トムに電話して、こっちに来て手伝ってもらえるよう頼め**ないこともない**よ。 | 8978581 1130417 |  |
-| N2 | ～に先立ち | before; prior to; preceding | 2 | 話し合いのもとにするために、ミーティング**に先立ち**、皆様からいただいた提案をとりまとめてみました。 | 77183 223132 |  |
-| N2 | ～はともかく～は | as for | 2 | 冗談**はともかく**、頭痛**は**医者に診てもらうべきだ。 | 12574119 183637 |  |
-| N2 | ～はもとより | Expressing that something is obvious, and there is also something else | 2 | MPEG-4 AVC録画の実力テスト：使いやすさ**はもとより**、画質・音質の実力も高い。 | 74336 125549 |  |
+| N2 | ～に先立ち | before; prior to; preceding | 2 + 10 | 話し合いのもとにするために、ミーティング**に先立ち**、皆様からいただいた提案をとりまとめてみました。 | 77183 223132 K K K | の下で、をはじめとする、をめぐる、でならない、にほかならない、に限り、でたまらない、を問わず、だけましだ、に決まっている |
+| N2 | ～はともかく～は | as for | 2 + 4 | 冗談**はともかく**、頭痛**は**医者に診てもらうべきだ。 | 12574119 183637 K | やら～やら、のみならず～も、さえ～ば、まで～て、はおろか～も、を～として、から～に至るまで、というか～というか、とも～とも、ばかりか～も |
+| N2 | ～はもとより | Expressing that something is obvious, and there is also something else | 2 + 10 | MPEG-4 AVC録画の実力テスト：使いやすさ**はもとより**、画質・音質の実力も高い。 | 74336 125549 K K K | は抜きにして、をもとにして、に際して、にあたり、をもとに、に応えて、をきっかけに、のことだから、をはじめとして、だけあって |
 | N2 | ～は抜きにして | Leaving aside, excluding | 2 | 綺麗事**は抜きにして**、正直に言いなさいよ。 | 10502104 11588722 |  |
 | N2 | ～やら～やら | things like..., and so on | 2 | そうじゃない。性差別**やら**女性蔑視**やら**、そういうものとは関係なく、男と女は違うんだ。 | 75556 75533 |  |
 | N2 | ～よりほかない | have no choice but; cannot do anything but | 2 | 私たちはそこへ行く**よりほかなかっ**た。 | 166453 176417 |  |
-| N2 | ～一方 | Indicates that while one action or situation is happening | 2 | 彼女の親切に感謝する**一方**負担にも感じる。 | 94235 82081 |  |
+| N2 | ～一方 | Indicates that while one action or situation is happening | 2 + 25 | 彼女の親切に感謝する**一方**負担にも感じる。 | 94235 82081 K K K | にあたり、ばかりに、からこそ、ことに、だけあって、ところ、にともなって、ままに、反面、折には |
 | N2 | A。ということは B | if A, that means B; A implies B | 1 | 美人薄命とはいうけれど。**ということは**、内のかみさんは長生きだな。 | 85535 |  |
-| N2 | Noun をはじめとする Noun | starting with; including; such as | 1 | 放射性物質が東京**をはじめとする**日本の各地に広がることが懸念されている。 | 794663 |  |
-| N2 | ～あげく | in the end; finally; after | 1 | コンピューターを物色して歩いた**あげく**、デイヴィドより２００ドル安い値段で手に入れた。 | 217228 |  |
+| N2 | Noun をはじめとする Noun | starting with; including; such as | 1 + 56 | 放射性物質が東京**をはじめとする**日本の各地に広がることが懸念されている。 | 794663 K K K K | でならない、にほかならない、に先立ち、の下で、をめぐる、だけましだ、に限り、にしたら、でたまらない、もかまわず |
+| N2 | ～あげく | in the end; finally; after | 1 + 1 | コンピューターを物色して歩いた**あげく**、デイヴィドより２００ドル安い値段で手に入れた。 | 217228 |  |
 | N2 | ～たかと思ったら | as soon as; no sooner than | 1 | いきなりザアッと雨が激しく降っ**たかと思ったら**、今はカラッと晴れている。 | 1152383 |  |
-| N2 | ～でならない | can’t help but; overwhelmingly | 1 | 私はただそれが気がかり**でならない**。 | 3459057 |  |
-| N2 | ～にあたり | at the time of; in; on; upon | 1 | 生徒会会長の選出**にあたり**、１組はトムを２組はメアリーを推した。 | 9414607 |  |
+| N2 | ～でならない | can’t help but; overwhelmingly | 1 + 1 | 私はただそれが気がかり**でならない**。 | 3459057 K |  |
+| N2 | ～にあたり | at the time of; in; on; upon | 1 + 38 | 生徒会会長の選出**にあたり**、１組はトムを２組はメアリーを推した。 | 9414607 K K K K | に応えて、をきっかけに、をはじめとして、は抜きにして、はもとより、から言うと、をもとにして、に際して、をもとに、のことだから |
 | N2 | ～にほかならない | nothing but; none other than | 1 | 世界の歴史は自由意識の進歩**にほかならない**。 | 143420 |  |
-| N2 | ～に応えて | Responding to; living up to; meeting | 1 | そのピアニストはアンコール**に応えて**２曲弾いた。 | 212708 |  |
-| N2 | ～をきっかけに | Indicates that something serves as a trigger or starting point for another action/event | 1 | 松川先生との出会い**をきっかけに**、私の人生は変わった。 | 75275 |  |
+| N2 | ～に応えて | Responding to; living up to; meeting | 1 + 2 | そのピアニストはアンコール**に応えて**２曲弾いた。 | 212708 K |  |
+| N2 | ～をきっかけに | Indicates that something serves as a trigger or starting point for another action/event | 1 + 19 | 松川先生との出会い**をきっかけに**、私の人生は変わった。 | 75275 K K K K | に応えて、にあたり、をはじめとして、から言うと、は抜きにして、はもとより、をもとにして、にともなって、に関わって、に際して |
 | N2 | A。それなのに B | even though; despite; but still | 0 |  |  |  |
 | N2 | A。だって B | because; since; it's just that | 0 |  |  |  |
-| N2 | A。もっとも B | although; but; however | 0 |  |  |  |
-| N2 | Noun をはじめとして | starting with; beginning with; including | 0 |  |  |  |
+| N2 | A。もっとも B | although; but; however | 0 + 31 | **もっとも**、最初から酒好きだったわけではない。 | K K K K K | それなのに、ということは、なお、しかも、したがって、それなら、すると、おまけに、それが、ただし |
+| N2 | Noun をはじめとして | starting with; beginning with; including | 0 + 8 | 真台子・竹台子**をはじめとして**様々な種類がある。 | K K K K | をきっかけに、に応えて、から言うと、にあたり、は抜きにして、はもとより、にともなって、に関わって、はまだしも、をもとにして |
 | N2 | どうにか～ないものか | Express a strong desire or wish for something to be possible | 0 |  |  |  |
 | N2 | ～かいがあって | to be worth the effort; to pay off | 0 |  |  |  |
 | N2 | ～かいもなく | without worth; in vain; fruitless | 0 |  |  |  |
@@ -669,18 +675,18 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N2 | ～でばかりはいられない | Cannot afford to only do something; cannot always rely on it | 0 |  |  |  |
 | N2 | ～にしろ～にしろ | either way; in any case; be it | 0 |  |  |  |
 | N2 | ～につけ～につけ | whenever; each time; whether...or | 0 |  |  |  |
-| N2 | ～にともなって | along with; as a result of | 0 |  |  |  |
+| N2 | ～にともなって | along with; as a result of | 0 + 17 | 高度成長**にともなって**湖水の水質汚濁や富栄養化がすすんだ。 | K K K K K | に関わって、はまだしも、から言うと、からの、をはじめとして、をきっかけに、に応えて、というもの、にあたり、をもって |
 | N2 | ～に関わって | concerning; in connection with; regarding | 0 |  |  |  |
 | N2 | ～はまだしも | Expresses that while the first item is somewhat acceptable, the second item is not | 0 |  |  |  |
 | N2 | ～もかまわず | without hesitating; without worrying about | 0 |  |  |  |
 | N2 | ～上は | now that; since; once | 0 |  |  |  |
-| N2 | ～反面 | on the one hand; on the other hand | 0 |  |  |  |
-| N2 | ～折には | when; in case of | 0 |  |  |  |
+| N2 | ～反面 | on the one hand; on the other hand | 0 + 4 | 常識とされる地方もある**反面**、そういった風習が全くない地方もある。 | K K K | 折には、ままに、限り、ところを、にともなって、ところ、ことに、がままに、となると、なり |
+| N2 | ～折には | when; in case of | 0 + 2 |  |  |  |
 | N1 | ～つもりだ | Expresses the speaker's intention or plan | 827 | 両親が年をとったら面倒を見る**つもりです**。 | 78064 78614 78618 78659 79712 | くらいなら、つもりで、に限る、とされる、だけましだ、べからず、とのことだ、べく、よりほかない、ものとする |
 | N1 | Noun からの | from | 234 | 僕たちは子供のころ**からの**知り合いです。 | 82333 95551 98368 123236 155357 | はまだしも、というもの、に関わって、にともなって、をもって、もしないで、となると、から言うと、ながらも、ですら |
 | N1 | Verb のない Noun | a Noun without (Verb) | 218 | もうよろしくてよ。実**のない**会話にはうんざりですわ。 | 74276 77681 83373 83697 84887 | に耐える、もかまわず、に限る、とされる、までだ、にしたら、だけましだ、はさておき、を余儀なくされる、にほかならない |
 | N1 | Verb る / Noun(である) 限り(は) | as long as; while this condition is true | 154 | 話しかけない**限り**めったに話さない人もいる。 | 77194 79974 92077 98854 142842 | ところを、折には、反面、ままに、にともなって、がままに、となると、なり、ところ、とすれば |
-| N1 | ～ところを | just when; even though | 103 | 売春宿から出てきた**ところを**友人に見られてばつが悪かった。 | 75344 108677 120710 154402 157774 | 上は、とすれば、ことに、かいがあって、ものとして、あげく、ばかりに、からこそ、以上、上に |
+| N1 | ～ところを | just when; even though | 103 | 売春宿から出てきた**ところを**友人に見られてばつが悪かった。 | 75344 108677 120710 154402 157774 | 折には、反面、上は、とすれば、ことに、かいがあって、ものとして、あげく、一方、ばかりに |
 | N1 | ～足りない | not enough; insufficient | 66 | 彼女は運転免許をとるには年が**足りない**。 | 91082 102132 161255 172932 178965 | ないこともない、なくはない、差し支えない、終わる、あります、ところを、限り、くらいなら、のない、に耐える |
 | N1 | Noun なしでは～ない | cannot do without; not possible without | 61 | 父はたった１日でもコーヒー**なしでは**やっていけ**ない**。 | 84703 94318 111203 143801 144505 | につけ～につけ、なしには～ない、たりとも～ない、であれ～であれ、かれ～かれ、にせよ～にせよ、といい～といい、といわず～といわず、なくして～はない、なり～なり |
 | N1 | Verb るくらいなら | rather than; if it comes to doing X, I'd rather | 60 | 彼の言いなりになる**くらいなら**、独りで暮らした方がましだ。 | 117649 126451 173270 182956 204030 | つもりで、に限る、とされる、つもりだ、べからず、だけましだ、とのことだ、べく、ものとする、よりほかない |
@@ -700,7 +706,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | Verb るべからず | must not do; should not do | 18 | ここにゴミ捨てる**べからず**。 | 76763 174034 76179 415152 1041307 | とされる、に限る、つもりで、とのことだ、くらいなら、べく、つもりだ、ものとする、べくもない、までもない |
 | N1 | A うと B うと | whether A or B | 17 | 好きだろ**うと**嫌いだろ**うと**、この薬を飲まなければなりません。 | 173822 8608718 85315 143278 143282 | まで～て、さえ～ば、やら～やら、ば～ものを、というか～というか、のやら～のやら、のみならず～も、か～まいか、か～ないかのうちに、うが～うが |
 | N1 | Verb ないまでも | Even if not to the extent of; although not completely | 16 | 昨晩は、寒いとはいわ**ないまでも**涼しかった。 | 169742 88065 92922 92923 102552 | んばかりに、ないものだろうか、ずじまい、ずとも、ずに、んがために、ないと、ないで、とすれば、なり |
-| N1 | ～ずにすんだ | was able to do without; managed to avoid | 16 | 彼らは罰せられ**ずにすんだ**。 | 96391 160665 80133 92011 108680 | ないこともない、ずにはすまない、なくもない、ないではいられない、ずにはおかない、まい、ないではおかない、ないではすまない、ないものでもない、ずにはいられない |
+| N1 | ～ずにすんだ | was able to do without; managed to avoid | 16 | 彼らは罰せられ**ずにすんだ**。 | 96391 160665 80133 92011 108680 | ないこともない、ずにはすまない、なくはない、なくもない、ないではいられない、ずにはおかない、まい、ないではおかない、ないではすまない、ないものでもない |
 | N1 | ～とすれば | if it were the case that; if we assume that | 15 | 君の話が本当だ**とすれば**、私は何をすべきだろうか。 | 178002 194545 3156104 167287 79398 | や否や、ながらも、なり、となると、とすると、がままに、ものとして、ところを、限り、折には |
 | N1 | Verb てみせる | Show by doing; demonstrate; prove by action | 14 | 必ず期待に応え**てみせ**ます。 | 85475 159219 199417 10610046 10629285 | そうもない、やしない、ようもない、てかなわない、てやまない、かける、ぬく、たかと思ったら、たことにしてください、っこない |
 | N1 | Verb るや否や | as soon as; the moment | 13 | 彼女は私を見る**や否や**、わっと泣き出した。 | 89261 190475 10668594 104067 119507 | ながらも、とすれば、とすると、なり、となると、がままに、ものとして、ところを、限り、折には |
@@ -709,7 +715,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | Noun はさておき | putting aside; aside from; notwithstanding | 12 | 冗談**はさておき**、頭痛は医者に診てもらった方がいい。 | 12574118 74852 78023 85801 115883 | を余儀なくされる、ぶる、ときたら、までだ、とされる、に限る、によらず、に耐える、のない、に堪える |
 | N1 | Verb そうもない | it doesn't seem like; it's not likely | 12 | 今日は晴れ**そうもない**よ。 | 171568 97266 98066 112135 147161 | てみせる、やしない、ようもない、てやまない、ぬく、てかなわない、かける、たかと思ったら、たことにしてください、っこない |
 | N1 | ～とすると | if; when; assuming that | 12 | 僕がブランコに乗ろう**とすると**、いつも君が乗ってるんだよ。 | 9510820 10586023 11038437 83200 94846 | ながらも、や否や、とすれば、ものとして、なり、となると、がままに、ところを、限り、折には |
-| N1 | ～とのことだ | I've heard that; I was told that | 12 | 和平交渉がすでに秘密裡に開始された**とのことです**。 | 77205 872681 11286195 12723951 81031 | ごとく、ものとする、つもりで、かいもなく、とはいえ、限りだ、だけではすまない、ものなら、かのようだ、にもかかわらず |
+| N1 | ～とのことだ | I've heard that; I was told that | 12 | 和平交渉がすでに秘密裡に開始された**とのことです**。 | 77205 872681 11286195 12723951 81031 | ごとく、ものとする、つもりで、とみられる、かいもなく、とはいえ、限りだ、だけではすまない、ものなら、かのようだ |
 | N1 | ～足る Noun | worthy of; enough to ~ | 12 | 取るに**足ら**ない問題です。 | 205421 105122 121326 141284 164180 | ぶった、とのことだ、を余儀なくされる、とすると、べく、そうもない、ごとく、はさておき、んばかりに、ですら |
 | N1 | Noun を余儀なくされる | to be compelled; to be obliged | 11 | 世論のため彼は引退**を余儀なくされ**た。 | 143343 2912424 10131907 10781846 107734 | はさておき、ぶる、ときたら、によらず、までだ、とされる、に堪える、に限る、に越したことはない、極まりない |
 | N1 | Verb るべく | in order to; for the purpose of | 11 | 弟は一日も早く借金を返す**べく**、昼も夜も必死で働いている。 | 6766380 6768247 6768260 11037053 6766340 | とのことだ、ものとする、べからず、までもない、には及ばない、に堪える、とされる、に越したことはない、に限る、つもりで |
@@ -719,7 +725,7 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | Noun なしには～ない | without; cannot do without; not possible without | 9 | 知恵は経験**なしには**得られ**ない**。 | 127068 151588 159408 190281 197136 | たりとも～ない、であれ～であれ、なしでは～ない、につけ～につけ、かれ～かれ、にせよ～にせよ、といい～といい、といわず～といわず、なくして～はない、なり～なり |
 | N1 | ～ぶる | Used when someone is acting or pretending to be something they are not (often a negative… | 9 | 彼は知識人**ぶる**のが好きだ。 | 102238 143728 7894147 11563551 110967 | ときたら、を余儀なくされる、によらず、はさておき、に堪える、に越したことはない、極まりない、がてら、がてら、というところだ |
 | N1 | Verb てからというもの | Expresses that ever since a certain event happened, a condition has continued until now | 8 | トムが去っ**てからというもの**、とても寂しくてね。 | 9162696 11410238 145301 11858125 9066319 | たが最後、たら最後、てからでないと、てまでも、てこそ、たきり、てまで、ては、ては、てはじめて |
-| N1 | ～ものとして | assuming; under the assumption that | 8 | 彼が死んだ**ものとして**諦めた事は非常に残念である。 | 120308 176948 92300 115896 161820 | とすれば、上は、ことに、かいがあって、あげく、となれば、と言わんばかりの、ばかりに、からこそ、以上 |
+| N1 | ～ものとして | assuming; under the assumption that | 8 | 彼が死んだ**ものとして**諦めた事は非常に残念である。 | 120308 176948 92300 115896 161820 | とすれば、折に、折には、反面、上は、ことに、かいがあって、あげく、となれば、一方 |
 | N1 | Noun じゃあるまいし | is not; it's not like | 7 | 馬鹿**じゃあるまいし**。 | 8898966 11030870 11924159 95709 168607 | ぶって、にもまして、まみれ、を経て、を限りに、並み、ですら、ながらも、に言わせれば、といえども |
 | N1 | Noun たりとも～ない | not even ~; not a single ~ | 7 | 私は１日**たりとも**この辞書**なし**では済まされない。 | 162028 187379 235723 235816 109900 | なしには～ない、であれ～であれ、うと～うと、はおろか～も、なしでは～ない、から～に至るまで、まで～て、ば～ものを、ば～というものでもない、というか～というか |
 | N1 | Noun ときたら | speaking of; when it comes to | 7 | うちの上司**ときたら**、朝令暮改なんだから、仕事がちっとも進まないよ。 | 228189 117211 185998 509425 231105 | によらず、ぶる、を余儀なくされる、に堪える、に越したことはない、極まりない、はさておき、がてら、がてら、というところだ |
@@ -739,122 +745,122 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | ～に越したことはない | nothing better than | 5 | 警戒する**に越したことはない**。 | 74626 10913730 11571061 3251032 9694340 | に堪える、には及ばない、までもない、べくもない、べからざる、ものとする、とみられる、べく、とのことだ、ではすまない |
 | N1 | ～極まりない | utterly; extremely; boundlessly | 5 | 迷惑**極まりない**人ね。 | 11320552 211565 2287147 4291672 10125476 | に越したことはない、に堪える、がてら、がてら、というところだ、によらず、とみられる、ときたら、ぶった、ぶる |
 | N1 | A であれ B であれ | whether A or B | 4 | 偶然**であれ**故意**であれ**、彼がそれをしたのは本当だ。 | 179273 234168 127255 78373 | たりとも～ない、なしには～ない、なしでは～ない、につけ～につけ、かれ～かれ、にせよ～にせよ、といい～といい、といわず～といわず、なくして～はない、なり～なり |
-| N1 | Noun がてら | while...at the same time; on the occasion of; along with | 4 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 | 極まりない、に越したことはない、に堪える、というところだ、とみられる、によらず、ぶった、ときたら、といったところだ、とは比べものにならない |
+| N1 | Noun がてら | while...at the same time; on the occasion of; along with | 4 + 1 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 | 極まりない、に越したことはない、に堪える、というところだ、とみられる、によらず、ぶった、ときたら、といったところだ、とは比べものにならない |
 | N1 | Noun に言わせれば | according to; if you ask; in the opinion of | 4 | 私**に言わせれば**、彼女は少し変わっている。 | 164403 10120196 164402 | といえども、をものともせずに、並み、とあれば、を限りに、を経て、まみれ、にもまして、あっての、ぶって |
-| N1 | Verb がてら | while; on the occasion of | 4 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 | というところだ、極まりない、に越したことはない、に堪える、とみられる、ぶった、によらず、といったところだ、とは比べものにならない、ともあろう |
+| N1 | Verb がてら | while; on the occasion of | 4 + 1 | 仕事から帰り**がてら**スーパーに行ってきた。 | 6738893 6738903 8748068 75639 | というところだ、極まりない、に越したことはない、に堪える、とみられる、ぶった、によらず、といったところだ、とは比べものにならない、ともあろう |
 | N1 | Verb るべからざる Noun | must not; should not | 4 | 彼は、このチームには欠く**べからざる**選手であると思わないか。 | 6766301 143747 149334 6766278 | に越したことはない、に堪える、には及ばない、までもない、とみられる、べくもない、ものとする、ではすまない、べく、に堪えない |
-| N1 | ～といえども | Even if it is said that; Even though; Although | 4 | 貧しい**といえども**彼女は幸せだ。 | 85200 144777 178263 603271 | ことなしに、とあれば、折に、ものとして、が早いか、とすると、ながらも、や否や、とすれば、なり |
+| N1 | ～といえども | Even if it is said that; Even though; Although | 4 + 4 | 貧しい**といえども**彼女は幸せだ。 | 85200 144777 178263 603271 K | ことなしに、とあれば、折に、ものとして、が早いか、とすると、ながらも、や否や、とすれば、なり |
 | N1 | Noun というところだ | it's approximately; it's about | 3 | 彼女は多く見ても２０歳**というところだ**。 | 88068 194344 195550 | といったところだ、ならいざ知らず、までだ、からある、に限り、といえども、べからざる、をものともせずに、がてら、てやまない |
-| N1 | Noun はおろか～も | Not only...but also; not to mention; to say nothing of | 3 | 僕はイタリア語を書くの**はおろか**読め**も**しない。 | 82127 159150 162410 | から～に至るまで、というか～というか、とも～とも、と～を兼ねて、にとどまらず～も、もさることながら～も、にとどまらず～も、だの～だの、まで～て、こそ～が |
+| N1 | Noun はおろか～も | Not only...but also; not to mention; to say nothing of | 3 + 3 | 僕はイタリア語を書くの**はおろか**読め**も**しない。 | 82127 159150 162410 K K | から～に至るまで、というか～というか、とも～とも、と～を兼ねて、にとどまらず～も、もさることながら～も、にとどまらず～も、だの～だの、まで～て、こそ～が |
 | N1 | Noun をものともせずに | despite something, action was carried out; without being fazed by something | 3 | 寒さ**をものともせずに**、彼は薄着で外出した。 | 183999 85394 213325 | といえども、とあれば、に言わせれば、あっての、ではあるまいし、ともなれば、並み、ならでは、を限りに、を経て |
 | N1 | Verb てやまない | can't stop; never cease to | 3 | 君が愛し**てやまない**妹がケモナーになっちゃったよ。 | 9677542 10792801 2030684 | ぬく、ようもない、そうもない、てみせる、たことにしてください、やしない、てかなわない、かける、たかと思ったら、たらきりがない |
 | N1 | Verb ないものだろうか | Isn't there a way...?; Can't we...? | 3 | タトエバにもっと日本語話者を呼び込む方法は**ないものでしょうか**。 | 2665498 201030 638561 | なんと言いますか、いかがですか、どうですか、てやまない、ことなしに、をものともせずに、とあれば、とみられる、というところだ、ぬく |
 | N1 | Verb ることなしに | without doing something | 3 | 教えられる**ことなしに**できるようになる。 | 180368 144474 1000755 | とあれば、折に、といえども、が早いか、ものとして、とすると、そばから、ながらも、や否や、ことのないように |
 | N1 | ～とあれば | if; when; since | 3 | 必要**とあれば**色々と考えていきたい。 | 11025015 1585474 2030657 | をものともせずに、あっての、ではあるまいし、といえども、に言わせれば、ともなれば、ならでは、並み、を限りに、を経て |
-| N1 | ～とみられる | It is considered that; It is thought that; It is believed that | 3 | 昨年の鉄鋼生産は１億トンに達したもの**とみられ**ている。 | 169791 788896 74413 | ぶった、といったところだ、というところだ、とは比べものにならない、ともあろう、がてら、ならいざ知らず、がてら、極まりない、に越したことはない |
+| N1 | ～とみられる | It is considered that; It is thought that; It is believed that | 3 + 82 | 昨年の鉄鋼生産は１億トンに達したもの**とみられ**ている。 | 169791 788896 74413 K K | ぶった、といったところだ、というところだ、とは比べものにならない、ともあろう、がてら、ならいざ知らず、がてら、極まりない、に越したことはない |
 | N1 | ～ぬく | Expresses the concept of doing something completely or thoroughly | 3 | 山を掘り**ぬい**て、トンネルを作った。 | 169404 104059 137072 | てやまない、ようもない、たことにしてください、そうもない、てみせる、やしない、てかなわない、かける、たかと思ったら、たらきりがない |
 | N1 | ～ぶった | acted/pretended like ~; hit/bashed | 3 | 私たちは子供たちを負**ぶった**のよ。 | 10663673 116693 162378 | とみられる、といったところだ、とは比べものにならない、ともあろう、ならいざ知らず、というところだ、がてら、がてら、極まりない、に越したことはない |
-| N1 | ～折に | when; at the time of | 3 | あなたはちょうどよい**折に**来た。 | 232518 172080 227393 | とあれば、ことなしに、といえども、が早いか、ものとして、そばから、ことのないように、とすると、となれば、と言わんばかりの |
-| N1 | Noun あっての Noun | B cannot exist without A; B only exists because of A | 2 | 命**あっての**物種。 | 80759 150872 |  |
+| N1 | ～折に | when; at the time of | 3 + 12 | あなたはちょうどよい**折に**来た。 | 232518 172080 227393 K K | とあれば、ことなしに、といえども、が早いか、ものとして、そばから、ことのないように、とすると、となれば、と言わんばかりの |
+| N1 | Noun あっての Noun | B cannot exist without A; B only exists because of A | 2 + 1 | 命**あっての**物種。 | 80759 150872 |  |
 | N1 | Noun ではあるまいし | it’s not as if; it’s not that | 2 | 私達は金持ち**ではあるまいし**。 | 151590 6729752 |  |
 | N1 | Noun といったところだ | at most; as much as; limited to | 2 | 新しいレストランの食事は特にどうということはない。よくて平均的**といったところだ**。 | 145458 231256 |  |
 | N1 | Noun とは比べものにならない | beyond comparison | 2 | 私の料理などお母さんの**とは比べものにならない**。 | 162418 163848 |  |
 | N1 | Noun ともあろう Noun | Used to criticize or question unbecoming behavior by someone of a certain status | 2 | 大学の教授**ともあろう**ものが、なぜ殺人事件を起こしたのだろうか。 | 75899 10497261 |  |
-| N1 | Noun ともなれば | if it comes to; when; once | 2 | 同じ世界ながら見る心が違えば地獄**ともなれば**天国ともなる。 | 123694 79753 |  |
+| N1 | Noun ともなれば | if it comes to; when; once | 2 + 3 | 同じ世界ながら見る心が違えば地獄**ともなれば**天国ともなる。 | 123694 79753 K K | ならでは、ではあるまいし、あっての、とあれば、をものともせずに、といえども、ぐるみ、たる、に言わせれば、にあっては |
 | N1 | Noun ならいざ知らず | maybe X is possible, but Y is definitely not; let alone | 2 | 彼**ならいざ知らず**、私ではその試験には合格できっこない。 | 75800 75944 |  |
-| N1 | Noun ならでは | only found in; only possible with | 2 | 観光地では地元**ならでは**のものを食べたい。 | 11025020 3423911 |  |
-| N1 | Verb ずじまい | Expressing regret for not having done something; not being able to; missing the chance to do it | 2 | 彼の名前は分から**ずじまい**だったな。 | 11479807 2104118 |  |
-| N1 | Verb ずとも | Even without doing (X), (Y) can still happen | 2 | 君の考えは当たら**ずとも**遠からずだ。 | 178322 115540 |  |
+| N1 | Noun ならでは | only found in; only possible with | 2 + 3 | 観光地では地元**ならでは**のものを食べたい。 | 11025020 3423911 K K | ともなれば、ではあるまいし、あっての、とあれば、をものともせずに、ぐるみ、たる、といえども、にあっては、にすら |
+| N1 | Verb ずじまい | Expressing regret for not having done something; not being able to; missing the chance to do it | 2 + 1 | 彼の名前は分から**ずじまい**だったな。 | 11479807 2104118 K | ずとも、ないものだろうか、んばかりに、ないまでも、んがために、ずに、ないと、ないで、たが最後、たら最後 |
+| N1 | Verb ずとも | Even without doing (X), (Y) can still happen | 2 + 5 | 君の考えは当たら**ずとも**遠からずだ。 | 178322 115540 K K K | ずじまい、ないものだろうか、んばかりに、ないまでも、んがために、ずに、ないと、ないで、たが最後、たら最後 |
 | N1 | Verb たが最後 | once something happens, there is no going back; once; as soon as | 2 | 見つかっ**たが最後**、真珠は取り上げられてしますぞ。 | 175184 6741011 |  |
 | N1 | Verb たら最後 | Expresses that once a certain action happens | 2 | 祖父は、いったん寝**たら最後**、誰も起こせない。 | 6741027 175328 |  |
 | N1 | Verb るが早いか | as soon as; the moment when | 2 | 授業の終わりのベルが鳴る**が早いか**、生徒達は教室を出て行った。 | 6738930 6739012 |  |
 | N1 | どんなに～うが | no matter how much; even if | 2 | **どんなに**文句言お**うが**、何も変わんないさ。 | 11735143 199495 |  |
-| N1 | ～から Noun に至るまで | from...to; ranging from...to | 2 | 昔**から**今**に至るまで**存在する、あらゆる社会の歴史は階級闘争の歴史である。 | 142443 98370 |  |
+| N1 | ～から Noun に至るまで | from...to; ranging from...to | 2 + 12 | 昔**から**今**に至るまで**存在する、あらゆる社会の歴史は階級闘争の歴史である。 | 142443 98370 K K K | というか～というか、とも～とも、と～を兼ねて、にとどまらず～も、もさることながら～も、はおろか～も、にとどまらず～も、だの～だの、こそ～が、に～を重ねて |
 | N1 | ～ではすまない | Expresses that just doing something is not enough or will not suffice | 2 | 彼女は牛乳なし**ではすまない**。 | 90502 199455 |  |
-| N1 | ～ながらの Noun | dinner while watching TV | 2 | 乾いてぼそぼそになったパンをかみ**ながらの**山の旅で、大蛇にあった。 | 76268 195555 |  |
+| N1 | ～ながらの Noun | dinner while watching TV | 2 + 4 | 乾いてぼそぼそになったパンをかみ**ながらの**山の旅で、大蛇にあった。 | 76268 195555 K K K | たら最後、たが最後、てまでも、てからというもの、ながらも、もしないで、ては、ては、ようにも、てからでないと |
 | N1 | ～に堪えない | unbearable to watch; unbearable to listen to | 2 | 動物がいじめられているのは見る**に堪えない**。 | 154832 210787 |  |
 | N1 | ～ば～ものを | if only; had I but | 2 | 望遠鏡を使え**ば**、遠くにある**ものを**見ることができます。 | 9420519 149834 |  |
-| N1 | ～極まる | Also expresses an extreme degree or state, typically negative | 2 | 下品**極まる**盛り場に通いつける。 | 188215 573680 |  |
+| N1 | ～極まる | Also expresses an extreme degree or state, typically negative | 2 + 1 | 下品**極まる**盛り場に通いつける。 | 188215 573680 K | にあるまじき、に限ったことではない、ならいざ知らず、のいかんにかかわらず、の嫌いがある、ともあろう、とは比べものにならない、といったところだ、ぶった、とみられる |
 | N1 | A というか B というか | rather than say A, it's more like B; whether to call it A or B | 1 | 駐禁で切符を切られた直後にＵターン禁止でつかまった。運が悪い**というか**、弱り目に祟り目**というか**。 | 126309 |  |
-| N1 | A とも B とも | either A or B; whether A or B | 1 | 彼女は愛**とも**憎しみ**とも**つかないものを感じた。 | 91246 |  |
+| N1 | A とも B とも | either A or B; whether A or B | 1 + 51 | 彼女は愛**とも**憎しみ**とも**つかないものを感じた。 | 91246 K K K K | というか～というか、と～を兼ねて、から～に至るまで、にとどまらず～も、もさることながら～も、にとどまらず～も、はおろか～も、だの～だの、こそ～が、に～を重ねて |
 | N1 | A のやら B のやら | Used when the speaker is unsure or confused between multiple possibilities | 1 | 怒っていい**のやら**笑っていい**のやら**、分からなかったよ。 | 9855965 |  |
-| N1 | Noun ぐるみ | entirely; all together; as a whole group | 1 | "着**ぐるみ**"と"ファースーツ"は似ているようで、趣旨が違う。 | 9550395 |  |
+| N1 | Noun ぐるみ | entirely; all together; as a whole group | 1 + 3 | "着**ぐるみ**"と"ファースーツ"は似ているようで、趣旨が違う。 | 9550395 K K | たる、にあっては、にすら、に即して、の手前、を前提として、ならでは、ともなれば、ではあるまいし、がゆえに |
 | N1 | Noun たる Noun | being in the position/state of | 1 | 医者**たる**者は最新の医学の発達についていくべきだ。 | 190914 |  |
-| N1 | Noun と Noun を兼ねて | Used to indicate doing two things at once or fulfilling two roles/purposes | 1 | 私は勉強**と**遊び**を兼ねて**いる仕事につきたい。 | 152889 |  |
-| N1 | Noun にあっては | Indicates a specific situation or environment in which something happens or is the case | 1 | この核時代**にあっては**、世界中どこの国だって安全ではない。 | 222614 |  |
+| N1 | Noun と Noun を兼ねて | Used to indicate doing two things at once or fulfilling two roles/purposes | 1 + 1 | 私は勉強**と**遊び**を兼ねて**いる仕事につきたい。 | 152889 K |  |
+| N1 | Noun にあっては | Indicates a specific situation or environment in which something happens or is the case | 1 + 18 | この核時代**にあっては**、世界中どこの国だって安全ではない。 | 222614 K K K K | たる、にすら、ぐるみ、に即して、の手前、を前提として、ならでは、がゆえに、となれば、ともなれば |
 | N1 | Noun にあるまじき Noun | unfitting; unbecoming; inappropriate | 1 | 教師**にあるまじき**行為だ。 | 8318782 |  |
-| N1 | Noun にすら | even; even in; even as; even to | 1 | 嫉妬深い人は、友達**にすら**、意地悪をして、満足感を得る。 | 149549 |  |
-| N1 | Noun にとどまらず～も | not only...but also; not stopping at | 1 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 |  |
-| N1 | Noun に即して Verb | to act in accordance with; in line with; based on | 1 | 彼の伝記は全くの事実**に即して**書かれたものだ。 | 116459 |  |
-| N1 | Noun に限ったことではない | not only; not just | 1 | このことは、人間共通の宿命とさえいえる素因であって、なにも、ドイツ人**に限ったことではない**。 | 76755 |  |
+| N1 | Noun にすら | even; even in; even as; even to | 1 + 1 | 嫉妬深い人は、友達**にすら**、意地悪をして、満足感を得る。 | 149549 |  |
+| N1 | Noun にとどまらず～も | not only...but also; not stopping at | 1 + 3 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 K K K | と～を兼ねて、もさることながら～も、とも～とも、というか～というか、から～に至るまで、だの～だの、こそ～が、はおろか～も、に～を重ねて、にひきかえ～は |
+| N1 | Noun に即して Verb | to act in accordance with; in line with; based on | 1 + 1 | 彼の伝記は全くの事実**に即して**書かれたものだ。 | 116459 |  |
+| N1 | Noun に限ったことではない | not only; not just | 1 + 1 | このことは、人間共通の宿命とさえいえる素因であって、なにも、ドイツ人**に限ったことではない**。 | 76755 K |  |
 | N1 | Noun のいかんにかかわらず | Regardless of, irrespective of | 1 | 天候**のいかんにかかわらず**駅へ迎えに参ります。 | 125054 |  |
 | N1 | Noun の嫌いがある | Have a dislike for a particular Noun | 1 | ジムくんは行き過ぎ**の嫌いがある**。 | 76676 |  |
 | N1 | Noun の手前 | Before doing something; on the verge of | 1 | あの信号**の手前**で降ろしてください。 | 230827 |  |
-| N1 | Noun もさることながら Noun も | not only... but also | 1 | 失業問題**もさることながら**、環境問題**も**大切だ。 | 76053 |  |
-| N1 | Noun を前提として | on the assumption of; based on | 1 | 私たちは結婚**を前提として**交際しています。 | 165882 |  |
+| N1 | Noun もさることながら Noun も | not only... but also | 1 + 1 | 失業問題**もさることながら**、環境問題**も**大切だ。 | 76053 |  |
+| N1 | Noun を前提として | on the assumption of; based on | 1 + 10 | 私たちは結婚**を前提として**交際しています。 | 165882 K K K K | の手前、に即して、にすら、がゆえに、にあっては、となれば、たる、ぐるみ、から言わせれば、ならでは |
 | N1 | Verb ずにはすまない | Cannot do without; unavoidable; have to | 1 | 彼のふしだらな行為は気付かれ**ずにはすまなかっ**た。 | 118260 |  |
 | N1 | Verb そばから | Expresses that as soon as one action finishes, another begins immediately | 1 | お金が入る**そばから**、すぐ使ってしまうんだ。 | 9191453 |  |
 | N1 | Verb たことにしてください | Asking someone to pretend or accept that something has already happened or taken a certain state | 1 | さっきの話はなかっ**たことにしてください**。 | 2921355 |  |
 | N1 | Verb てまでも | even if it means doing; no matter what it takes | 1 | 彼は自身の健康を犠牲にし**てまでも**成功したいと思っていた。 | 108536 |  |
 | N1 | Verb ることのないように | so as not to; to avoid | 1 | この書類を書き写すとき一語もおとす**ことのないように**気をつけなさい。 | 221198 |  |
 | N1 | Verb るときりがない | Used to indicate that something can go on endlessly or without limits | 1 | 相手になって話している**ときりがない**。 | 140451 |  |
-| N1 | Verb るにとどまらず～も | not only… but also; not limited to… | 1 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 |  |
+| N1 | Verb るにとどまらず～も | not only… but also; not limited to… | 1 + 3 | アウグスティヌスの思想的影響はキリスト教**にとどまらず**、西洋思想全体に及んでいるといって**も**過言ではない。 | 392628 K K K | もさることながら～も、だの～だの、と～を兼ねて、とも～とも、というか～というか、こそ～が、から～に至るまで、に～を重ねて、にひきかえ～は、はおろか～まで |
 | N1 | Verb るにはあたらない | there is no need to; it’s not necessary to | 1 | 彼が失敗したことは、べつだん驚く**にはあたらない**。 | 3450228 |  |
 | N1 | ～がゆえに | because; due to; as a result of | 1 | 「なんでトムはそんなに喜んでるの？」「君**がゆえに**」 | 9594047 |  |
-| N1 | ～となれば | if it comes to...; when we talk about...; in the case of | 1 | その計画が実行できない**となれば**、どうしなければなりませんか。 | 211292 |  |
-| N1 | ～とはいえ | Even though; although; but | 1 | あぁ……、若かった**とはいえ**、しょうもない凡ミスだ。 | 76485 |  |
+| N1 | ～となれば | if it comes to...; when we talk about...; in the case of | 1 + 5 | その計画が実行できない**となれば**、どうしなければなりませんか。 | 211292 K K K K | と言わんばかりの、ことのないように、そばから、かたわら、ともなると、が早いか、折に、とあれば、ことなしに、をよそに |
+| N1 | ～とはいえ | Even though; although; but | 1 + 9 | あぁ……、若かった**とはいえ**、しょうもない凡ミスだ。 | 76485 K K K K | 限りだ、だけではすまない、とみられる、ものとする、ごとく、とのことだ、ときている、つもりで、かいもなく、ものなら |
 | N1 | ～と言わんばかりの Noun | as if to say; almost says; suggests | 1 | 彼はまるで私たちが彼を侮辱した**と言わんばかりの**態度だった。 | 1185858 |  |
-| N1 | ～なくはない | it's not that it's impossible; it's not that I can't | 1 | 可能性が**なくはない**。 | 3496778 |  |
-| N1 | ～なくもない | not impossible; might as well | 1 | 君にそう強く言われるとそんな気がし**なくもない**けれど。 | 178704 |  |
-| N1 | ～に至った | reached the point; led to | 1 | 私は私たちが致命的な誤りを犯したという結論**に至った**。 | 156507 |  |
-| N1 | ～に難くない | not difficult to ~; not hard to imagine/understand | 1 | それは想像**に難くない**。 | 12629415 |  |
-| N1 | ～差し支えない | it’s fine if; there’s no issue | 1 | 彼は決して事業に成功しないだろうと言っても**差し支えない**。 | 107869 |  |
+| N1 | ～なくはない | it's not that it's impossible; it's not that I can't | 1 + 1 | 可能性が**なくはない**。 | 3496778 K |  |
+| N1 | ～なくもない | not impossible; might as well | 1 + 1 | 君にそう強く言われるとそんな気がし**なくもない**けれど。 | 178704 |  |
+| N1 | ～に至った | reached the point; led to | 1 + 24 | 私は私たちが致命的な誤りを犯したという結論**に至った**。 | 156507 K K K K | に難くない、からある、からする、こそあれ、こそすれ、だけではすまない、の嫌いがある、でなくてなんだろう、のいかんにかかわらず、に限ったことではない |
+| N1 | ～に難くない | not difficult to ~; not hard to imagine/understand | 1 + 5 | それは想像**に難くない**。 | 12629415 K K K K | に至った、からある、からする、こそあれ、こそすれ、だけではすまない、でなくてなんだろう、の嫌いがある、のいかんにかかわらず、に限ったことではない |
+| N1 | ～差し支えない | it’s fine if; there’s no issue | 1 + 2 | 彼は決して事業に成功しないだろうと言っても**差し支えない**。 | 107869 K K | に難くない、限りだ、に至った、なくもない、かたわら、なくはない、と言わんばかりの、とはいえ、となれば、かたがた |
 | N1 | ～限りだ | I feel so ~; as ~ as can be | 1 | ここしばらく、全く本を読んでいないんです。お恥ずかしい**限りです**。 | 3576084 |  |
-| N1 | A かたわら B | while also; at the same time as | 0 |  |  |  |
+| N1 | A かたわら B | while also; at the same time as | 0 + 7 | 職務の**かたわら**辞書編纂を企画した。 | K K K | かたがた、折に、ものとして、ままに、かいがあって、あげく、末、上に、あまり、際に |
 | N1 | A かれ B かれ | whether A or B | 0 |  |  |  |
 | N1 | A にせよ B にせよ | Either A or B; Regardless of whether it's A or B | 0 |  |  |  |
 | N1 | Noun かたがた | while; and at the same time | 0 |  |  |  |
 | N1 | Noun からある | at least that many; no less than | 0 |  |  |  |
 | N1 | Noun から言わせれば | from ~'s point of view | 0 |  |  |  |
-| N1 | Noun こそあれ | though there is ... (some negative or burdensome aspect), still  | 0 |  |  |  |
+| N1 | Noun こそあれ | though there is ... (some negative or burdensome aspect), still  | 0 + 1 | また、たとえ事実であったとしてもそれは家格の高さを示す事**こそあれ**、軟弱さの象徴とは言い難い。 | K |  |
 | N1 | Noun こそすれ | it may be X, but definitely not Y | 0 |  |  |  |
 | N1 | Noun ずくめ | entirely; nothing but | 0 |  |  |  |
 | N1 | Noun だけではすまない | it can't be settled with just; cannot be resolved merely by | 0 |  |  |  |
 | N1 | Noun でなくてなんだろう | If not X, then what is it? | 0 |  |  |  |
 | N1 | Noun といい Noun といい | both A and B; whether it's A or B; not to mention A and also B | 0 |  |  |  |
 | N1 | Noun といわず Noun といわず | both A and B; be it A or B | 0 |  |  |  |
-| N1 | Noun ともなると | When it comes to | 0 |  |  |  |
-| N1 | Noun と相まって | in combination with; together with; along with | 0 |  |  |  |
+| N1 | Noun ともなると | When it comes to | 0 + 1 | そのため、辺境**ともなると**とてつもない遠い地への兵役となっていた。 | K |  |
+| N1 | Noun と相まって | in combination with; together with; along with | 0 + 2 |  |  |  |
 | N1 | Noun なくして～はない | without ~, there can't be ~; can't do ~ without first doing ~ | 0 |  |  |  |
 | N1 | Noun なり Noun なり | either A or B; A or B, for example | 0 |  |  |  |
-| N1 | Noun なりとも | at least; even a little | 0 |  |  |  |
+| N1 | Noun なりとも | at least; even a little | 0 + 1 |  |  |  |
 | N1 | Noun に Noun を重ねて | one after another; pile up | 0 |  |  |  |
-| N1 | Noun にして初めて | only when/after... for the first time | 0 |  |  |  |
+| N1 | Noun にして初めて | only when/after... for the first time | 0 + 2 | 第五子**にして初めて**誕生した皇子であっただけに、その誕生は非常な喜びをもって受け止められた。 | K |  |
 | N1 | Noun にひきかえ Noun は | in contrast to; as opposed to | 0 |  |  |  |
-| N1 | Noun に先駆けて | ahead of; before; preceding in time | 0 |  |  |  |
-| N1 | Noun に即した Noun | in accordance with; based on | 0 |  |  |  |
+| N1 | Noun に先駆けて | ahead of; before; preceding in time | 0 + 3 | ヤコブ・ベルヌーイ**に先駆けて**ベルヌーイ数を発見していたことも知られている。 | K K |  |
+| N1 | Noun に即した Noun | in accordance with; based on | 0 + 4 | 組香とは、ある一定のルール**に即した**香りの楽しみ方のひとつである。 | K K K K | に限ったことでもない、のいかんによらず、のごとき、はいざ知らず、でなくてなんだろう、だけではすまない、はどうであれ、こそすれ、こそあれ、からする |
 | N1 | Noun に限ったことでもない | Not limited to; not just; not exclusively | 0 |  |  |  |
 | N1 | Noun のいかんでは | It depends on the Noun | 0 |  |  |  |
 | N1 | Noun のいかんによっては | Depending on the matter; depending on noun | 0 |  |  |  |
 | N1 | Noun のいかんによらず | regardless of; irrespective of; no matter | 0 |  |  |  |
-| N1 | Noun のごとき Noun | like; as if | 0 |  |  |  |
+| N1 | Noun のごとき Noun | like; as if | 0 + 3 | 蝉の抜殻**のごとき**着物を抱いて源氏は帰途につく。 | K K |  |
 | N1 | Noun の極み | Used to express the extreme or utmost point of something | 0 |  |  |  |
 | N1 | Noun の至り | the height of; the extreme of | 0 |  |  |  |
 | N1 | Noun はいざ知らず | I can understand it for ~, but for …? (surprising) | 0 |  |  |  |
 | N1 | Noun はおろか～まで | not just A, but even B; let alone A, even B | 0 |  |  |  |
 | N1 | Noun はどうであれ | regardless of; no matter how… | 0 |  |  |  |
 | N1 | Noun も兼ねて | as well as; also; at the same time | 0 |  |  |  |
-| N1 | Noun も相まって | Used to express that combined with something else, it caused a certain outcome | 0 |  |  |  |
+| N1 | Noun も相まって | Used to express that combined with something else, it caused a certain outcome | 0 + 3 | このこと**も相まって**、従業員の服装を西洋式に改める百貨店が増加した。 | K K K | も兼ねて、をよそに、を前提にして、を境にして、を機にして、の至り、を皮切りに / を皮切りにして、の極み、を皮切りにして、を踏まえて |
 | N1 | Noun をおいて他に Verb ない | apart from ~ there's nothing else | 0 |  |  |  |
-| N1 | Noun をよそに | Despite; Notwithstanding; Regardless of | 0 |  |  |  |
-| N1 | Noun を前提にして | Assuming; presupposing; on the assumption of | 0 |  |  |  |
-| N1 | Noun を境にして | as a turning point; since (time); from (time) on | 0 |  |  |  |
+| N1 | Noun をよそに | Despite; Notwithstanding; Regardless of | 0 + 2 | 一方でこのような騒ぎ**をよそに**、施設の整備は進められていった。 | K |  |
+| N1 | Noun を前提にして | Assuming; presupposing; on the assumption of | 0 + 2 | 過去の平安時代の文学に対しても、その概念**を前提にして**議論され語られた時期があった。 | K K |  |
+| N1 | Noun を境にして | as a turning point; since (time); from (time) on | 0 + 4 | 1世紀末ごろ**を境にして**急に大型化する。 | K K K | を前提にして、を機にして、をよそに、を皮切りに / を皮切りにして、を皮切りにして、も相まって、も兼ねて、を踏まえて、の至り、の極み |
 | N1 | Noun を機にして | To take the opportunity to; taking the occasion to; on the occasion of | 0 |  |  |  |
-| N1 | Noun を皮切りに / を皮切りにして | starting with; beginning with | 0 |  |  |  |
+| N1 | Noun を皮切りに / を皮切りにして | starting with; beginning with | 0 + 9 | これ**を皮切りに**、全国に測候所が設置され、気象観測網が整備されていった。 | K |  |
 | N1 | Noun を皮切りにして | Starting with; Beginning with | 0 |  |  |  |
-| N1 | Noun を禁じ得ない | Cannot help but do; inevitable | 0 |  |  |  |
-| N1 | Noun を踏まえて | Based on; taking into account; in light of | 0 |  |  |  |
-| N1 | Noun 前提で | on the assumption that; under the condition of | 0 |  |  |  |
+| N1 | Noun を禁じ得ない | Cannot help but do; inevitable | 0 + 1 | だが、いかんせん孤軍奮闘の感**を禁じ得ない**。 | K |  |
+| N1 | Noun を踏まえて | Based on; taking into account; in light of | 0 + 4 | それ**を踏まえて**、現在唱えられている原因を列挙する。 | K K K K | を皮切りにして、を皮切りに / を皮切りにして、を機にして、を境にして、を前提にして、をよそに、も相まって、も兼ねて、の至り、の極み |
+| N1 | Noun 前提で | on the assumption that; under the condition of | 0 + 1 | 蕎麦を食べる**前提で**作られた濃厚なつゆをうどんに用いるのも、これに起因すると見られる。 | K |  |
 | N1 | Verb こそすれ | Xこそすれ、Y〜ない; One might do X, but definitely not Y | 0 |  |  |  |
 | N1 | Verb ずにはおかない | cannot help but; will definitely; must do something | 0 |  |  |  |
 | N1 | Verb たらきりがない | if one starts doing something, it will not stop | 0 |  |  |  |
@@ -864,17 +870,17 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | Verb ばきりがない | If one starts to..., there will be no end | 0 |  |  |  |
 | N1 | Verb ようか Verb るまいか | Should I do it or not? | 0 |  |  |  |
 | N1 | Verb ようと Verb るまいと | This structure indicates that regardless of whether one does (verb) or not | 0 |  |  |  |
-| N1 | Verb ようにも | even though one wants to do something, one can't for some reason | 0 |  |  |  |
+| N1 | Verb ようにも | even though one wants to do something, one can't for some reason | 0 + 1 | 話をし**ようにも**物騒な事ばかりを口にする小春を怪しみ、侍は小春に訳を尋ねる。 | K |  |
 | N1 | Verb るともなく Verb | without a particular intention; unconsciously; before one knows it | 0 |  |  |  |
 | N1 | Verb るともなしに Verb | Expresses doing something unintentionally or without conscious thought | 0 |  |  |  |
-| N1 | Verb る始末だ | Indicates a (often unfortunate) result or conclusion of an action | 0 |  |  |  |
+| N1 | Verb る始末だ | Indicates a (often unfortunate) result or conclusion of an action | 0 + 5 | 逆に両国から攻撃される**始末で**あった。 | K K K | 嫌いがある、ともなく、といったらありゃしない、といったらない、ときている、となったら、もなんでもない、限りだ、に難くない、なくもない |
 | N1 | Verb る嫌いがある | Tendency to do a negative action; have a bad habit of ~ | 0 |  |  |  |
 | N1 | いつまで～のやら | don't know when... will end | 0 |  |  |  |
 | N1 | ～かと思いきや | just when I thought; but | 0 |  |  |  |
 | N1 | ～がゆえの Noun | because of; due to | 0 |  |  |  |
 | N1 | ～こととて | since; because | 0 |  |  |  |
 | N1 | ～だろうとなかろうと | regardless of whether it is or isn't | 0 |  |  |  |
-| N1 | ～とあって | Expresses a special situation or event due to certain circumstances | 0 |  |  |  |
+| N1 | ～とあって | Expresses a special situation or event due to certain circumstances | 0 + 1 | まだ若く、またその犯した罪があだ討ち**とあって**牢獄では受刑者たちにかわいがられていた。 | K |  |
 | N1 | ～といったらありはしない | extremely; unbelievable; unsurpassed | 0 |  |  |  |
 | N1 | ～といったらありゃしない | you have no idea how; it's incredibly | 0 |  |  |  |
 | N1 | ～といったらない | nothing can be more ... than this | 0 |  |  |  |
@@ -886,8 +892,182 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 | N1 | ～なら～なりに | if it is X, then it's X in its own way | 0 |  |  |  |
 | N1 | ～のは Noun ぐらいのものだ | only (Noun) is the case; nothing but (Noun) | 0 |  |  |  |
 | N1 | ～もなんでもない | it’s nothing at all; it doesn’t matter | 0 |  |  |  |
-| N1 | ～んがために | in order to; for the sake of | 0 |  |  |  |
+| N1 | ～んがために | in order to; for the sake of | 0 + 2 |  |  |  |
 
+
+The sentences kept from the Kyoto corpus, to read through: their furigana is a machine's, and the pattern is found
+by form, not by sense.
+
+| Level | Pattern | Sentence | Translation | Article |
+|---|---|---|---|---|
+| N3 | ～というと | ちなみに花**というと**平安期以前は梅を指すことが多かった。 | Note that "flowers" meant Japanese apricot blossoms in the Heian and earlier periods. | 散華 |
+| N3 | ～というと | 文人の書画**というと**文人画が有名である。 | The calligraphic works and paintings by Bunjin were known as literati paintings. | 文人 |
+| N3 | ～にかわって | 木刀**にかわって**竹刀が普及する事によって、直接打ち合える試合が可能になった。 | With shinai replacing 'bokuto' wooden swords, it became possible for people to directly hit each other in tournaments. | 竹刀 |
+| N3 | ～わりには | ただし、「黄色」と言われる**わりには**、実際の色は緑や黄緑に近い。 | Although it is called "yellow" koji, its color is actually closer to green or yellow green in reality. | 日本酒 |
+| N2 | Verb ないことには Verb ない | 往々にして「付き合ってみ**ないことには**判ら**ない**」という側面のある相性だ。 | Generally speaking, aisho has an aspect which 'cannot be discovered unless one actually has a certain degree of closeness to the person.' | 相性 |
+| N2 | ～だけあって | 扱う範囲は総合学術誌を目指した**だけあって**広範であった。 | Just as expected of a general academic bulletin, it dealt with wide issues. | 明六雑誌 |
+| N2 | ～てこそ | また「戦いは前に出**てこそ**」という信条を持っていたともされる。 | Furthermore, it is said that he had a principle that "there is much point in stepping forward at a war". | 小西行長 |
+| N2 | ～に限り | 天皇は馬子**に限り**許した。 | The Emperor gave the permission only to Umako. | 物部守屋 |
+| N2 | ～のみならず～も | 利用者は学生**のみならず**、一般の人**も**多い。 | Not only students but also ordinary people use this place. | 同志社大学 |
+| N2 | A。したがって B | **したがって**、以前よりは苦労しなくなっているという。 | Therefore, it is said that finding material for such roofs has become easier than the past. | 茅葺 |
+| N2 | A。したがって B | **したがって**、引用には注意が必要とされている。 | Therefore, it is said that use of caution is necessary in citing the strategy. | 川中島の戦い |
+| N2 | Noun をめぐる Noun | その後、遺産相続**をめぐる**夫の一族との裁判に勝った。 | Morgan's inheritance was contested in court, and Yuki won. | モルガンお雪 |
+| N2 | Noun をめぐる Noun | ここでは、邪馬台国**をめぐる**様々な論争を紹介する。 | Various controversies on Yamatai are introduced as follows. | 邪馬台国 |
+| N2 | Noun をもとに | この話**をもとに**したのが「むぎや」である。 | Mugiya (a folk song that was sung by the warriors of the Taira Family) was created based on the above story. | 平家の落人 |
+| N2 | Noun をもとに | これ**をもとに**したものであることが分かる。 | So we know that "Hokke Gisho" was based on "Fahuayiji." | 三経義疏 |
+| N2 | Noun をもとに | 一般的な馬乗袴**をもとに**している。 | Shimaibakama evolved from the general hakama for horse riding ("umanori bakama" in Japanese). | 仕舞袴 |
+| N2 | ～からこそ | 小童だ**からこそ**悪質ないたずらも許される。 | Even despicable trickery is overlooked because it is committed by little children. | 一寸法師 |
+| N2 | ～からこそ | 後付の逸話である**からこそ**、年代の矛盾が出てくると考えるのが自然だろう。 | It is natural to think that since it was an added episode there are some contradictions on dates. | 奥州後三年記 |
+| N2 | ～に際して | この訪問**に際して**は、提灯行列も出るなどの歓迎を受けた。 | During the visit, the Emperor received hearty welcome, such as the lantern procession. | 明仁 |
+| N2 | ～に際して | とくに田植時と稲の刈上げ**に際して**さかんにまつられる。 | Festivals in rice planting and reaping seasons are especially held on a large scale. | 田の神 |
+| N2 | ～に際して | 製造**に際して**は、過程で真水に触れてはならない。 | During manufacture, the roe must not come into contact with fresh water. | イクラ |
+| N2 | ～の下で | そのような状況**の下で**、塩などの密売人が各地に出没するようになる。 | Under such circumstances, traffickers of salt and other goods appeared in many places. | 専売制 |
+| N2 | ～の下で | その上神格化していたために手厚い保護**の下で**、個体数を増やしていった。 | Besides, because they had been deified, they were protected carefully, and they increased in the number of individuals. | 奈良公園 |
+| N2 | A。しかも B | **しかも**、そこでは靴、上履きのような履物を必要としない。 | Furthermore, shoes or slippers are not required in a Japanese-style room. | 和室 |
+| N2 | A。しかも B | **しかも**、そのようなことが、2度に及んだという。 | It is believed that he took such action twice. | 鉄眼道光 |
+| N2 | A。しかも B | **しかも**、子はなくその後継者問題が急浮上した。 | In addition, he had no children and the problem of a successor arose. | 将軍継嗣問題 |
+| N2 | A。なお B | **なお**、地方官も左右弁官局の共同管理下に置かれている。 | Local administrative officials, Chihokan, were placed under the joint control of Sabenkankyoku, and Ubenkankyoku. | 太政官 |
+| N2 | A。なお B | **なお**、大半のものには羽根も付いていない。 | The majority of these arrows do not have feathers. | 巻藁 (弓道) |
+| N2 | A。なお B | **なお**、皿うどんは、名前はうどんだが全く別の料理である。 | Meanwhile, Sara-Udon (Nagasaki dish of noodles with various toppings) is not classified as Udon noodles despite the name of "Udon." | うどん |
+| N2 | ～に先立ち | それ**に先立ち**「準備室」が開設された。 | Prior to its foundation, a 'preparatory office' was established. | 舞鶴市 |
+| N2 | ～に先立ち | これ**に先立ち**新三郎が使いとして赤子を受け取ろうとした。 | Shinzaburo tried to take the baby from Shizuka to fulfill his order. | 静御前 |
+| N2 | ～に先立ち | 顕氏の兄弟はそれぞれが武勇に優れ活躍したが、彼等は顕氏**に先立ち**この世を去る。 | Akiuji's brothers were excellent in military prowess and did splendid service, but they died before Akiuji. | 細川氏 |
+| N2 | ～はともかく～は | 頭**はともかく**背鰭のあるサメの背をウサギが横に跳ぶ絵**は**描けない。 | The heads can be an exception, but a picture of a hare hopping across the backs of sharks that have dorsal fins cannot be drawn. | 因幡の白兎 |
+| N2 | ～はもとより | 登場人物**はもとより**、「私」の行動自体、事実とはかなり異なる。 | Aside from the characters appearing the story, the behavior of the narrator himself is quite different from fact. | 金閣寺 (小説) |
+| N2 | ～はもとより | これらは子供**はもとより**、童心に帰った大人・青年らの関心も集める。 | These stalls attract not only children but also adults and youths who feel like kids. | 縁日 |
+| N2 | ～はもとより | そのときすでに父**はもとより**、母も前月に他界していた。 | His father had already died, and her mother passed away one month before Ginko's certification. | 荻野吟子 |
+| N2 | ～一方 | 剛腕政治家である**一方**、熱心な仏教徒であった。 | He was a brilliant politician, while he was an earnest Buddhist. | 安達景盛 |
+| N2 | ～一方 | こうして神社が寺院に接近する**一方**、寺院も神社側への接近を示している。 | While shrines came close to temples, temples also came close to shrines. | 神仏習合 |
+| N2 | ～一方 | 活性化への活用が進む**一方**、その行き過ぎた商業主義への批判もみられる。 | While local dishes are utilized more and more for local revitalization, some people criticize the excessive commercialization. | 日本の郷土料理 |
+| N2 | Noun をはじめとする Noun | 家集**をはじめとする**まとまった著作は残っていない。 | No large collection of her poems including the line of personal collections of poetry remains today. | 後鳥羽院宮内卿 |
+| N2 | Noun をはじめとする Noun | 和歌・連歌**をはじめとする**上流の教養を身につけて成長した。 | He grew to be an adult with culture of the nobles including waka (Japanese traditional poems with 31 syllables) and renga (linked verse). | 観世流 |
+| N2 | Noun をはじめとする Noun | 新撰組**をはじめとする**幕府軍が駐屯した。 | The Shogunate forces including the Shinsengumi were stationed here. | 鳥羽・伏見の戦い |
+| N2 | Noun をはじめとする Noun | 漢学に明るく、和歌**をはじめとする**諸学・諸芸にも深く通ず。 | He had a profound knowledge not only of Sinology but also of other learnings and arts including waka poetry. | 野宮定基 |
+| N2 | ～でならない | 泰時は兄が不憫**でならなかっ**たので、目をかけて衣食の世話をしてやった。 | Because Yasutoki could not help but feel pity for the elder brother, he was kind to him and support him in his daily life. | 北条泰時 |
+| N2 | ～にあたり | また、就任**にあたり**従五位下に叙任されることになっていた。 | The person was ordained as Jugoinoge (Junior Fifth Rank, Lower Grade) upon his inauguration. | 京都町奉行 |
+| N2 | ～にあたり | 神社を造営する**にあたり**その材木となる木を神木扱いする。 | The trees to be used as lumber for constructing a shrine are treated as shinboku. | 神木 |
+| N2 | ～にあたり | 鎖国を進める**にあたり**、貿易許可証である朱印状は邪魔な存在になっていた。 | In promoting isolation, a shuinjo, namely a trade permit was an obstacle. | 奉書船 |
+| N2 | ～にあたり | 彼らは日本への定住**にあたり**氏族としてグループ化した。 | When they settled in Japan, they formed a clan. | 仏教公伝 |
+| N2 | ～に応えて | 元老院は、この諮問**に応えて**、憲法取調局を設置した。 | The Camber of Elders established a Constitution Interrogation Office in response to the ordinance. | 大日本帝国憲法 |
+| N2 | ～をきっかけに | これ**をきっかけに**大きな衝突が起こり、将軍御所は延焼した。 | This triggered a violent clash, and the shogun's palace was burned down. | 安達泰盛 |
+| N2 | ～をきっかけに | 同作品に主演したがこれ**をきっかけに**近代映画協会へ参加する。 | She appeared as the lead actress this production and used it as a stepping stone from which to join the Kindai Eiga Kyokai. | 新藤兼人 |
+| N2 | ～をきっかけに | そしてこれ**をきっかけに**義明と信保が対立する。 | This triggered the conflict between Yoshiaki & Nobuyasu. | 小弓公方 |
+| N2 | ～をきっかけに | この事件**をきっかけに**文化財保護法が制定された。 | The accident triggered the establishment of the Law for the Protection of Cultural Properties. | 法隆寺金堂壁画 |
+| N2 | A。もっとも B | **もっとも**、最初から酒好きだったわけではない。 | Indeed, it wasn't as if he liked sake all along. | 横山大観 |
+| N2 | A。もっとも B | **もっとも**、本戦に参加したという記録はない。 | Still, there is no record about his participation in the main battle. | 織田信高 |
+| N2 | A。もっとも B | **もっとも**、油彩画も義務教育では教えられていない。 | The oil painting is not taught as part of the compulsory education either. | 日本画 |
+| N2 | A。もっとも B | **もっとも**、必ずしも全ての離縁状が3行半であったわけではない。 | But not all Rienjo were necessarily written in three and a half lines in fact. | 離縁状 |
+| N2 | A。もっとも B | **もっとも**、この時点で顕光はすでに70歳を超えている。 | However, Akimitsu had already passed the age of 70. | 藤原顕光 |
+| N2 | Noun をはじめとして | 真台子・竹台子**をはじめとして**様々な種類がある。 | There are a variety of daisu such as shin daisu and take daisu. | 台子 |
+| N2 | Noun をはじめとして | 武具、馬具**をはじめとして**副葬品は豊富に出土した。 | As a result, burial goods like arms and harnesses were excavated in abundance. | 新沢千塚古墳群 |
+| N2 | Noun をはじめとして | 宗家**をはじめとして**ほとんどの職分が観世座に属していた。 | Most of the occupational branch families, including the head family, belonged to the Kanze-za troupe. | 狂言 |
+| N2 | Noun をはじめとして | 知恩院の修復**をはじめとして**、作事・普請の才を認められた人であった。 | From the time of his restoration of Chion-in Temple, his construction skills were highly regarded. | 石州流 |
+| N2 | ～にともなって | 高度成長**にともなって**湖水の水質汚濁や富栄養化がすすんだ。 | As the economy grew rapidly, the lake's water quality degraded and it became increasingly eutrophic. | 琵琶湖 |
+| N2 | ～にともなって | 絹糸の大量生産**にともなって**、絹は他の商品と比べてそれほど高価ではなくなった。 | As the mass-production of silk began, the price of silk was no longer much higher than other products. | 和服 |
+| N2 | ～にともなって | 明治4年7月、廃藩置県**にともなって**、免官された。 | In April 1871, he was dismissed from his post following Haihan-chiken (abolition of feudal domains and establishment of prefectures). | 松平茂昭 |
+| N2 | ～にともなって | 発酵**にともなって**放熱されるので温度上昇も著しいころである。 | Since heat is released in line with progress of fermentation, the temperature rise is most significant during this stage. | 日本酒 |
+| N2 | ～にともなって | それ**にともなって**、徳川義直の猶子となる。 | He was then adopted by Yoshinao TOKUGAWA. | 広幡忠幸 |
+| N2 | ～反面 | 常識とされる地方もある**反面**、そういった風習が全くない地方もある。 | Although they are common in some areas, they are not practiced at all in others. | お盆 |
+| N2 | ～反面 | いずれも守護の支配を受けていた**反面**、その独立性をある程度、守護から認められてもいた。 | While all of the unions were controlled by shugo on the one hand, they were allowed to be independent to some extent on the other hand. | 守護領国制 |
+| N2 | ～反面 | 後世では極めて瀟洒なものになった**反面**、整いすぎて形式化したものが少なくない。 | The style became quite elegant in later years but not a few are too balanced and formalistic. | 米法山水 |
+| N1 | ～といえども | 貴族**といえども**減刑は許されず、恩赦の対象にもならなかった。 | Even nobles were neither given reduction of the penalty nor granted amnesty. | 八虐 |
+| N1 | Noun はおろか～も | しかし、配下に働く蔵人**はおろか**蔵元に**も**教えなかった。 | However, they did not teach it to kurabito nor Kuramoto. | 日本酒の歴史 |
+| N1 | Noun はおろか～も | この時すでに体力が衰え、歩くこと**はおろか**立つことさえ**も**ままならなかった。 | By this time, he had lost much of his physical strength, and it was a great effort for him to stand, much less walk. | 市川壽海 (3代目) |
+| N1 | ～とみられる | 戦闘法は逆の手に盾を持って使用した**とみられる**。 | It seems that hoko was used together with a shield which was held with the other hand during the battle. | 武芸 (日本) |
+| N1 | ～とみられる | 戯曲風に構成しており、12世紀初めの成立**とみられる**。 | It is composed like a play, and is regarded to be completed in the early 12th century. | 院政期文化 |
+| N1 | ～折に | これは斉昭が謹慎処分となった**折に**も影響した。 | This may have had an influence when Nairaki was placed on probation. | 姉小路 |
+| N1 | ～折に | ちなみに「ピストル」とは公開の**折に**称されたものだが、厳密には拳銃である。 | A 'pistol' by the way, was a name applied for the public display, and in the strict sense, it was actually a handgun. | 岡田以蔵 |
+| N1 | Noun ともなれば | 悪神でも大将**ともなれば**その守護は人間には判らない。 | Even in case of evil gods, a protection of their head is unrecognizable for humans. | 日月神示 |
+| N1 | Noun ともなれば | 多くの蕎麦好きは、新蕎麦の季節**ともなれば**特に蕎麦の香りを重要視する。 | Many of soba enthusiasts take the scent of soba seriously, particularly, during the fresh buckwheat crop season. | 蕎麦 |
+| N1 | Noun ならでは | 口承によるその地域**ならでは**の事情や背景も伝わりにくい。 | Furthermore, regionally unique situations and background in oral story telling are not easily conveyed. | 妖怪 |
+| N1 | Noun ならでは | それぞれの杜氏集団が、一つの流派を形成し、その集団**ならでは**の奥義を持っている。 | Each toji group forms one school, and each one has its own secret techniques. | 杜氏 |
+| N1 | Verb ずじまい | 正太郎の行方は分から**ずじまい**だった。 | It is not known where Shotaro has gone. | 雨月物語 |
+| N1 | Verb ずとも | あるいは、発明せ**ずとも**雑誌で使用されることで一般化した語彙もある。 | Or, although they were not invented, some vocabulary were generalized after they were used in the bulletin. | 明六雑誌 |
+| N1 | Verb ずとも | 固定客が多い為、大々的な広告を出さ**ずとも**経営の成り立っている旅館も多々ある。 | Many of them do not need big advertisements for promoting their business because most of their guests are repeat customers. | 旅館 |
+| N1 | Verb ずとも | そして、家康には及ば**ずとも**他にも大勢力を持つ大名は多数存在した。 | Some feudal lords were also influential even though they were less influential than Ieyasu. | 豊臣政権 |
+| N1 | ～から Noun に至るまで | これは天皇家**から**貴族社会**に至るまで**そうだった。 | It was like this from the emperor family to the aristocratic society. | 武士団 |
+| N1 | ～から Noun に至るまで | 日常的な喧嘩**から**国家間の戦争**に至るまで**全般を指す。 | It encompasses everything from a general quarrel to a war between nations. | 十界 |
+| N1 | ～から Noun に至るまで | 古代**から**現代**に至るまで**皇室との縁は深い。 | The Imperial Family has had a close relationship to sumo since ancient times. | 相撲 |
+| N1 | ～ながらの Noun | そこからまた温泉方面へ徒歩で周回し**ながらの**見学となる。 | They then walk around in the direction of the hot spring to see the festival. | 鞍馬の火祭 |
+| N1 | ～ながらの Noun | 兄弟間の相克を危惧し**ながらの**死であった。 | He died feeling uneasiness about the sibling rivalry. | 藤原秀衡 |
+| N1 | ～ながらの Noun | 朝鮮半島沿岸を進み**ながらの**90日間の船旅であった。 | The voyage along the coast of the Korean Peninsula took 90 days. | 円仁 |
+| N1 | ～極まる | その結果、数多くの囚人が悲惨**極まる**強制労働にて死亡した。 | As a result, many prisoners were forced to work in cruelly harsh conditions and died. | 金子堅太郎 |
+| N1 | A とも B とも | 侮辱による紹介**とも**、一定の評価をしていた**とも**とれる。 | Some take this as a derogatory introduction, while others see it as a sign of recognition. | 松永久秀 |
+| N1 | A とも B とも | 数え歳**とも**、単に数え**とも**いう。 | This method of counting the age of a person is called Kazoedoshi, or simply, Kazoe. | 数え年 |
+| N1 | A とも B とも | 甥**とも**弟**とも**言われている。 | He was said to be Masashige's nephew or small brother. | 楠木正家 |
+| N1 | A とも B とも | 定朝の子**とも**弟子**とも**言われている。 | He is said to have been a child or a disciple of Jocho. | 覚助 (仏師) |
+| N1 | Noun ぐるみ | しかし実際には関所役人も関与した宿場**ぐるみ**での関所破りが常態化していたという。 | In reality, however, sekisho yaburi is said to have been fully normalized throughout the post stations with the collusion of the checkpoint officials. | 関所 |
+| N1 | Noun ぐるみ | なかには石見国浜田藩のように、藩**ぐるみ**で密貿易に関った。 | Some domains, including the Hamada Domain of Iwami Province, were concerned with illegal trade involving the whole domain. | 鎖国 |
+| N1 | Noun と Noun を兼ねて | 倉庫や保管庫として建てられるもののほか、保管庫**と**店舗**を兼ねて**建てられるものもある。 | As well as those built as warehouses or for storage, there are also some which were constructed with the dual function of storage and shop. | 土蔵 |
+| N1 | Noun にあっては | 諸藩**にあっては**、次のような用いられかたがされている。 | Kahan was used as follows in domains. | 加判 |
+| N1 | Noun にあっては | また、陣中**にあっては**女色にふけったともいう。 | He famously womanized at the front. | 松永久秀 |
+| N1 | Noun にあっては | 院政期**にあっては**、三仏寺投入堂がことに著名である。 | In the Insei period, Nageire-do Hall of the Sanbutsu-ji Temple is particularly famous. | 院政期文化 |
+| N1 | Noun にあっては | その語り口は、古代**にあっては**非常に真新しい思想と表現であった。 | The way of narrating the story was very unconventional for the period and it expressed a new concept. | 浦島太郎 |
+| N1 | Noun にとどまらず～も | これらは官人の子弟**にとどまらず**、民間人からの登用**も**可能であった。 | It was possible for commoners as well as sons of civil servants to gain appointments to these positions. | 陰陽師 |
+| N1 | Noun にとどまらず～も | 中世においても、出挙は、単なる利子付き貸借**にとどまらず**、租税という面**も**持っていた。 | In the medieval Japan as well, Suiko had characteristics not only of loaning but also of land tax. | 出挙 |
+| N1 | Noun にとどまらず～も | 物語の挿絵**にとどまらず**、人物の心意や場面の情趣を**も**描いた物語絵巻の傑作である。 | This is the great story emakimono which described the feelings of characters and emotions as illustrations are going beyond the role as an illustration. | 院政期文化 |
+| N1 | Noun に限ったことではない | またこの様なことは鳶職**に限ったことではなく**町の中でお金が循環するという相互扶助でもある。 | This kind of things was not particularly unique to tobishoku and it explains how the money circulates in a town as a form of mutual aid. | 鳶職 |
+| N1 | Noun を前提として | ここでは三角形のおにぎり**を前提として**包み方を記す。 | The way to wrap is described here assuming triangle onigiri. | おにぎり |
+| N1 | Noun を前提として | しかし、それはあくまで主家との一定の自立**を前提として**いた。 | However, this occurred persistently on the premise that shokeshu was independent from the employer's household to some extent. | 庶家 |
+| N1 | Noun を前提として | 見物人が集まること**を前提として**いるため、上記と同じような状態になる。 | It is based on the fact that when viewers are crowded around them, the situation would be the same as previously described. | 練り |
+| N1 | Noun を前提として | 本殿は人が内部に入ること**を前提として**いないため、拝殿より小さいことが多い。 | Honden is not intended to be built for people to enter and stay inside; therefore, it tends to be smaller than haiden. | 神社建築 |
+| N1 | Verb るにとどまらず～も | これらは官人の子弟**にとどまらず**、民間人からの登用**も**可能であった。 | It was possible for commoners as well as sons of civil servants to gain appointments to these positions. | 陰陽師 |
+| N1 | Verb るにとどまらず～も | 中世においても、出挙は、単なる利子付き貸借**にとどまらず**、租税という面**も**持っていた。 | In the medieval Japan as well, Suiko had characteristics not only of loaning but also of land tax. | 出挙 |
+| N1 | Verb るにとどまらず～も | 物語の挿絵**にとどまらず**、人物の心意や場面の情趣を**も**描いた物語絵巻の傑作である。 | This is the great story emakimono which described the feelings of characters and emotions as illustrations are going beyond the role as an illustration. | 院政期文化 |
+| N1 | ～となれば | 罪を犯した武士が普化宗の僧**となれば**、刑をまぬがれ保護された。 | If samurai who committed crimes became monks of the Fuke sect of Buddhism, they escaped punishment and were protected. | 虚無僧 |
+| N1 | ～となれば | また、合戦で白兵戦**となれば**、弓が使えないこともあった。 | Moreover, warriors could not use bows in close combat. | 打根 |
+| N1 | ～となれば | 特に大名であったり将軍であったり、地位の高いもの**となれば**尚のことであった。 | Especially using Kamon of a higher class, such as Daimyo (Japanese feudal lord) or Shogun (general) created more friction. | 家紋 |
+| N1 | ～となれば | しかし、淀城がこのような構造である以上、籠城**となれば**新政府軍にとって脅威となったであろう。 | If they had entered Yodo-jo Castle, it would have been a threat to the new government army because of the structure of the castle. | 淀城 |
+| N1 | ～とはいえ | 引退した**とはいえ**、政治的発言力は保っていた。 | Although she retired, her political influence was still there. | 姉小路 |
+| N1 | ～とはいえ | 熟練したジャグラーでもめったに火傷することはない**とはいえ**注意を要する。 | Even skilled jugglers need to be very careful, though it is unlikely that such a skilled juggler burns himself. | たいまつ |
+| N1 | ～とはいえ | 21世紀になって緩くなった**とはいえ**、洛南高校は校則が厳しいことで知られる。 | Rakunan High School has long been known for its strict school regulations, even though it has become more lax in the twenty-first century. | 洛南高等学校・附属中学校 |
+| N1 | ～とはいえ | このように師実の時代は衰退した**とはいえ**、摂関政治はまだある程度の効力は持っていた。 | Although it was in a period of decline, the regent-and-advisor political administration still had some power during the time of Morozane. | 藤原師実 |
+| N1 | ～なくはない | 問題の解決を後世に託して終了したとも言え**なくはない**。 | It can be also said that it ended with asking future generation to solve problems. | 明六雑誌 |
+| N1 | ～に至った | 結果として蜂起**に至った**。 | This led to an uprising. | 承平天慶の乱 |
+| N1 | ～に至った | 重い懲戒処分**に至った**原因である。 | This caused the police station to take severe disciplinary action on the captain. | カツ丼 |
+| N1 | ～に至った | それからしばらくして、疵が悪化し、それがもとで死**に至った**。 | After a while, his wound worsened and he died from it. | 松原忠司 |
+| N1 | ～に至った | 晩年には大僧都**に至った**。 | He was eventually promoted to Daisojo (the highest rank of monk) in his last years. | 尊意 |
+| N1 | ～に難くない | その中の成功事例が全国普及を後押しをしたことは想像**に難くない**。 | It is easy to imagine that the success case among them triggered the spread to hot springs of all parts of the country. | 温泉饅頭 |
+| N1 | ～に難くない | 対向車と正面衝突していれば重大な事故を起こしたことは想像**に難くない**。 | It is easy to imagine that, if these two trains collided head-on, a serious accident would have been caused. | 新幹線 |
+| N1 | ～に難くない | 22歳という若き大夫が、こうしたベテランの名手に支えられていたことは想像**に難くない**。 | It is easy to imagine that a young Tayu at age 22 was supported by such experienced masters. | 観世宗節 |
+| N1 | ～に難くない | 最上家はもちろん諸大名、世間一般にもショッキングなものと受け取られたことは想像**に難くない**。 | It is not hard to imagine that it shocked many feudal lords and the Japanese society as well as the Mogami family. | 駒姫 |
+| N1 | ～差し支えない | もちろん、故人が生前好んだ食べ物や花を供えても**差し支えない**。 | Of course, it is acceptable to offer foods that were loved by the deceased or flowers. | 神葬祭 |
+| N1 | ～差し支えない | 女性が緋色のものを用いることもあるが、これは口紅などが付着しても**差し支えない**ようにである。 | Women may use a scarlet fukusa, which helps making lipstick marks unnoticeable. | 帛紗 |
+| N1 | A かたわら B | 職務の**かたわら**辞書編纂を企画した。 | He planned to edit a dictionary while working. | 物集高見 |
+| N1 | A かたわら B | 老職の**かたわら**石州流茶道を嗜んだ。 | Besides taking position as a roju, he enjoyed tea ceremony of Sekishu school. | 稲葉正往 |
+| N1 | A かたわら B | 北村は、家業の林業を営む**かたわら**、夫婦で茶道と美術品収集に励んだ。 | Besides their family business of forestry, Kinjiro KITAMURA and his wife were enthusiastic about the tea ceremony and collecting works of art. | 北村美術館 |
+| N1 | Noun こそあれ | また、たとえ事実であったとしてもそれは家格の高さを示す事**こそあれ**、軟弱さの象徴とは言い難い。 | Even if it is true, it indicates nothing more than his high social standing and cannot be seen as a symbol of his weakness. | 今川義元 |
+| N1 | Noun ともなると | そのため、辺境**ともなると**とてつもない遠い地への兵役となっていた。 | Therefore, military service at the frontier meant having to go to a place that was extremely far away. | 藩鎮 |
+| N1 | Noun にして初めて | 第五子**にして初めて**誕生した皇子であっただけに、その誕生は非常な喜びをもって受け止められた。 | As he was the first prince born after four princesses, his birth was celebrated on a gigantic scale. | 明仁 |
+| N1 | Noun に先駆けて | ヤコブ・ベルヌーイ**に先駆けて**ベルヌーイ数を発見していたことも知られている。 | It is also well known that Seki actually discovered Bernoulli numbers before Jakob BERNOULLI did. | 関孝和 |
+| N1 | Noun に先駆けて | そのため千秋楽の公演は人気があり、他の公演日**に先駆けて**前売りチケットが売切れになったりする。 | Therefore, performances on the senshuraku day are favored, and advance tickets are sometimes sold out before those for the other days. | 千秋楽 |
+| N1 | Noun に即した Noun | 組香とは、ある一定のルール**に即した**香りの楽しみ方のひとつである。 | Kumiko is one of the ways to enjoy incense in accordance with a certain rituals. | 香道 |
+| N1 | Noun に即した Noun | この事を考慮すると、これも歴史的事実**に即した**英訳とは言えない。 | Considering that the proper English translation is "farmer," translating "hyakusho ikki" as "peasant uprising" is not grounded in historical fact. | 一揆 |
+| N1 | Noun に即した Noun | 律令制の行き詰まりから、9世紀中頃より、現実**に即した**行政改革が行われた。 | Due to the stalemate of the ritsuryo system, a practical administrative reform was implemented around the middle of the 9th century. | 郡司 |
+| N1 | Noun に即した Noun | 生活**に即した**民芸品に注目して「用の美」を唱え、民芸運動を起こした。 | He declared the 'beauty of usage' by focusing on folk art that was used for living, and triggered the Mingei Movement. | 柳宗悦 |
+| N1 | Noun のごとき Noun | 蝉の抜殻**のごとき**着物を抱いて源氏は帰途につく。 | Genji gets home holding her clothes which look like the empty shell of a cicada. | 源氏物語各帖のあらすじ |
+| N1 | Noun のごとき Noun | 人語を解し、赤い顔をした人間**のごとき**容姿で、酒を好むとされている。 | Shojo is supposed to look like human beings with red face, understand human language and love alcohol. | 猩猩 |
+| N1 | Noun も相まって | このこと**も相まって**、従業員の服装を西洋式に改める百貨店が増加した。 | From here onwards, more and more department stores adopted uniforms in the western style for their employees. | ファッション |
+| N1 | Noun も相まって | 高貴な身分**も相まって**他の流人よりも厚遇されていたという説がある。 | It is said that he was treated better than other exiles because he was a person of high rank. | 宇喜多秀家 |
+| N1 | Noun も相まって | しかし、当時の長安の情勢は唐の衰退等**も相まって**騒然としていた。 | The political situation in Chang'an was in turmoil, reflecting the declining strength of the Tang Dynasty. | 円仁 |
+| N1 | Noun をよそに | 一方でこのような騒ぎ**をよそに**、施設の整備は進められていった。 | On the other hand, regardless of these troubles, facilities had been steadily provided there. | 京都大学フィールド科学教育研究センター森林ステーション芦生研究林 |
+| N1 | Noun を前提にして | 過去の平安時代の文学に対しても、その概念**を前提にして**議論され語られた時期があった。 | During the period, the literature in the Heian period was argued and explained from the standpoint of kanzen choaku. | もののあはれ |
+| N1 | Noun を前提にして | 手裏剣術では、片手に刀を持っていること**を前提にして**逆の手で手裏剣を打つ技もある。 | In the shuriken (a small throwing blade) art, they have a technique to keep a sword in one hand and throw shuriken with the other hand. | 二刀流 |
+| N1 | Noun を境にして | 1世紀末ごろ**を境にして**急に大型化する。 | Dotaku got bigger and bigger prominently from the end of the first century. | 銅鐸 |
+| N1 | Noun を境にして | つまり鞆の浦**を境にして**潮の流れが逆転する。 | Namely, at Tomonoura the flow of ocean currents turns opposite. | 鞆の浦 |
+| N1 | Noun を境にして | この門**を境にして**、洛中と洛外、すなわち都の「内」と「外」が区別された。 | This gatehouse separated Rakuchu and Rakugai, or 'inside ' and 'outside' of the capital city. | 羅城門 |
+| N1 | Noun を皮切りに / を皮切りにして | これ**を皮切りに**、全国に測候所が設置され、気象観測網が整備されていった。 | Started by Hiroshima, the meteorological stations were built nationwide, and the weather observation network gradually developed. | 桜井勉 |
+| N1 | Noun を禁じ得ない | だが、いかんせん孤軍奮闘の感**を禁じ得ない**。 | Yet he was, after all, fighting a lonely battle. | 上方落語 |
+| N1 | Noun を踏まえて | それ**を踏まえて**、現在唱えられている原因を列挙する。 | The causes accepted widely now are shown below. | 八甲田雪中行軍遭難事件 |
+| N1 | Noun を踏まえて | 所属寺の報恩講との兼ね合い**を踏まえて**、日時を決める。 | Schedule should be decided taking in consideration of the schedule of the Hoonko of the temple you belong to. | 勤行 (真宗大谷派) |
+| N1 | Noun を踏まえて | 台湾総督府はこの事件**を踏まえて**これらの組織の整理を行った。 | Governor General of Taiwan reorganized these organizations due to this incident. | 北埔事件 |
+| N1 | Noun を踏まえて | ただし、遺族がその様な習俗を望む場合、心情**を踏まえて**拒否しない僧侶も存在する。 | However, some monks do not refuse to use salt for purification, based on the wishes of the bereaved family, if the bereaved family hope to do so. | 門徒物知らず |
+| N1 | Noun 前提で | 蕎麦を食べる**前提で**作られた濃厚なつゆをうどんに用いるのも、これに起因すると見られる。 | It seems that the Tokyo custom of using the highly seasoned soup made on the premise in conjunction with soba for udon stems from the idea mentioned above. | 蕎麦 |
+| N1 | Verb ようにも | 話をし**ようにも**物騒な事ばかりを口にする小春を怪しみ、侍は小春に訳を尋ねる。 | Since Koharu only talked about frightening things when samurai tried to talk with her, he wondered about Koharu, and asked her a reason. | 心中天網島 |
+| N1 | Verb る始末だ | 逆に両国から攻撃される**始末で**あった。 | Indeed, the end result of Kenu's diplomacy was to provoke attacks against him by both kingdoms. | 近江毛野 |
+| N1 | Verb る始末だ | 一時は廃寺同然となり、五重塔、三重塔さえ売りに出る**始末だっ**た。 | At one point it became of abolished status and even the five-storied and three-storied pagoda were up for sale. | 興福寺 |
+| N1 | Verb る始末だ | そのうえ再三の督促を命じても、そのたびに猶予を願う府県が出る**始末で**あった。 | Besides, despite the Ministry's repeated urging, a number of prefectures asked for a postponement every time. | 特選神名牒 |
+| N1 | ～とあって | まだ若く、またその犯した罪があだ討ち**とあって**牢獄では受刑者たちにかわいがられていた。 | As he was still young and the crime he committed was a vengeance, inmates took care of him in the prison. | 西川寅吉 |
 
 ## Strokes
 
@@ -940,4 +1120,4 @@ offered as the wrong choices for the best sentence, the likeliest first. The app
 
 ## Files
 
-65 files, 8.67 MB in all. index.json: 772 KB.
+65 files, 8.69 MB in all. index.json: 772 KB.

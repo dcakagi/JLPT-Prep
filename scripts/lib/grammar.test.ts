@@ -141,6 +141,55 @@ describe('patterns learned from their lessons', () => {
   })
 })
 
+describe('written prose', () => {
+  const pattern = () => learned([1, lesson('～とはいえ (〜to wa ie)', ['日曜日とはいえ、店は開いている。', '春とはいえ、まだ寒い。', '子供とはいえ、許されない。', '知らなかったとはいえ、失礼しました。'])])
+  const prose = (title: string, ja: string) => ({ title, ja, en: `of ${title}` })
+  const level = () => undefined
+  it('fills what Tatoeba leaves, after Tatoeba\'s own: whole sentences, the plainest first, one an article', () => {
+    const all = pattern(), [p] = all
+    search(all, [real(1, '冗談とはいえ、言い過ぎだ。')], tokenise, new Map(), {}, { level, sents: [
+      prose('姉小路', '引退したとはいえ、政治的な発言力は保っていた。'),
+      prose('姉小路', '年を取ったとはいえ、まだ元気に働いていた。'),                       // the article has given one
+      prose('藤原道長', '藤原道長は京都とはいえ、平安京の外に住んでいた。'),                  // little but names: not shown
+      prose('洛南高等学校', '京都とはいえ、町の外れはとても静かであった。'),                   // a name: after the plain ones
+      prose('地歌', 'とはいえ、箏のみの作品が圧倒的に増えていく。'),                        // goes on from the sentence before
+      prose('四条大宮駅', '有名とはいえ、交差点の角に存する小さな駅。'),                     // ends in a noun: a note
+      prose('日本酒', '甘口とはいえ、後味はすっきりとしている。'),
+      prose('書道', '今日は良い天気なので、公園を散歩した。'),
+    ] })
+    expect(p.ex.map(ex => ex[2])).toEqual([1, 'kyoto:日本酒', 'kyoto:姉小路', 'kyoto:洛南高等学校'])
+    expect(p.count).toBe(1)                                                     // what orders the patterns is Tatoeba's alone
+    expect(p.also).toBe(5)
+    const [ja, en, , from, to] = p.ex[1]
+    expect(ja).toBe('[甘口|あまくち]とはいえ、[後味|あとあじ]はすっきりとしている。')        // a machine's furigana
+    expect(en).toBe('of 日本酒')
+    expect(plain(ja).slice(from, to)).toBe('とはいえ')
+    expect(p.found).toHaveLength(4)
+  })
+  it('is not looked in for a pattern with sentences enough, or one kept out of it by hand', () => {
+    const sents = { level, sents: [prose('日本酒', '甘口とはいえ、後味はすっきりとしている。')] }
+    const all = pattern()
+    search(all, ['冗談', '休日', '仕事', '家族', '友人'].map((w, i) => real(i + 1, `${w}とはいえ、それは言い過ぎだと思う。`.replace('それは', `${w}でも`))), tokenise, new Map(), {}, sents)
+    expect(all[0].ex.map(ex => ex[2])).toEqual([1, 2, 3, 4, 5])
+    expect(all[0].also).toBe(0)
+    const kept = pattern()
+    search(kept, [], tokenise, new Map(), { '1:～とはいえ': { prose: false } }, sents)
+    expect(kept[0].ex).toEqual([])
+    const denied = pattern()
+    search(denied, [], tokenise, new Map(), { '1:～とはいえ': { deny: ['甘口とはいえ、後味はすっきりとしている。'] } }, sents)
+    expect(denied[0].ex).toEqual([])
+  })
+  it('prefers sentences in the words of the lists, at the pattern\'s level or below', () => {
+    const all = pattern()
+    const levels = new Map([['後味', 1], ['甘口', 1], ['元気', 5], ['年', 5], ['働く', 5], ['取る', 5]])
+    search(all, [], tokenise, new Map(), {}, { level: f => levels.get(f), sents: [
+      prose('甲', '碩学とはいえ、蘊蓄を披瀝するのは憚られた。'),                           // words no list has
+      prose('乙', '年を取ったとはいえ、まだ元気に働いていた。'),
+    ] })
+    expect(all[0].ex.map(ex => ex[2])).toEqual(['kyoto:乙', 'kyoto:甲'])
+  })
+})
+
 describe('what is offered in a pattern\'s place', () => {
   it('follows the same form of word, ends as it does, and is not written inside it', () => {
     const all = learned(

@@ -117,7 +117,7 @@ describe('built data', () => {
   it('has sentences for every grammar pattern it can: real ones first, each with the pattern where it is said to be', () => {
     const files = readdirSync(path.join(dir, 'built')).filter(f => f.startsWith('g-')).sort()
     const real = [0, 0, 0, 0, 0, 0], none: string[] = []
-    let row = 0
+    let row = 0, kyoto = 0
     for (const file of files) for (const item of read<GrammarDetail[]>(file)) {
       const pat = g.pat[row], level = +g.l[row], fill = g.cz[row++] === '1'
       const ex = item.ex ?? [], hx = item.hx ?? []
@@ -135,20 +135,29 @@ describe('built data', () => {
         for (const r of rows) expect(Number.isInteger(r) && r >= 0 && r < g.id.length && r !== row - 1 && bare(g.pat[r]) !== bare(pat) && bare(g.pat[r]) !== '', `${pat}: ${g.pat[r]}`).toBe(true)
       }
       if (fill) expect(bare(pat), pat).not.toBe('')
+      // real sentences are Tatoeba's, by number, then the Kyoto corpus's, by article, no two of one article
+      const from = ex.map(([, , src]) => typeof src === 'number' ? 0 : 1)
+      expect(from, pat).toEqual([...from].sort())
+      const articles = ex.map(([, , src]) => src).filter(src => typeof src === 'string')
+      expect(new Set(articles).size, pat).toBe(articles.length)
+      kyoto += articles.length
+      for (const [, , src] of ex) expect(typeof src === 'number' ? src > 0 : /^kyoto:.+/.test(src), `${pat}: ${src}`).toBe(true)
+      for (const [, , src] of hx) expect(src, pat).toBe('hanabira')
       for (const [ja, en, src, ...marks] of [...ex, ...hx]) {
         const text = plain(ja)
-        expect(typeof src === 'number' ? src > 0 : src === 'hanabira', pat).toBe(true)
         expect(en.length > 0 && text.length >= 5, `${pat}: ${text}`).toBe(true)
-        if (typeof src === 'number') expect(marks.length, `${pat}: ${text}`).toBeGreaterThan(0)
+        if (src !== 'hanabira') expect(marks.length, `${pat}: ${text}`).toBeGreaterThan(0)
         expect(marks.length % 2, pat).toBe(0)
         // the pieces of the pattern, one after the other, inside the sentence
         marks.forEach((m, j) => expect(m! >= (j ? marks[j - 1]! + (j % 2 ? 1 : 0) : 0) && m! <= text.length, `${pat}: ${text} ${marks}`).toBe(true))
       }
     }
     expect(none).toEqual([])
-    // the share of each level's patterns with three real sentences when last looked at, less a little: N4 92%, N1 33%
+    // the share of each level's patterns with three real sentences when last looked at, less a little: N4 93%, N2 77%,
+    // N1 44%. The upper levels have theirs with the Kyoto corpus: 168 of its sentences when last built
     const of = perLevel(g.l)
-    ;[0.65, 0.85, 0.78, 0.62, 0.3].forEach((floor, i) => expect(real[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
+    ;[0.65, 0.85, 0.82, 0.74, 0.4].forEach((floor, i) => expect(real[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
+    expect(kyoto).toBeGreaterThan(120)
   })
 
   it('has every kanji drawn, with as many strokes as it has', () => {

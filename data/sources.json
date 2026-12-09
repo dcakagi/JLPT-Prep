@@ -80,6 +80,13 @@
     "home": "https://kanjivg.tagaini.net",
     "licence": "CC BY-SA 3.0"
   },
+  "kyoto": {
+    "url": "https://alaginrc.nict.go.jp/WikiCorpus/src/wiki_corpus_2.01.tar.gz",
+    "file": "nict-wiki_corpus_2.01.tar.gz",
+    "name": "Japanese-English Bilingual Corpus of Wikipedia's Kyoto Articles (NICT)",
+    "home": "https://alaginrc.nict.go.jp/WikiCorpus/index_E.html",
+    "licence": "CC BY-SA 3.0"
+  },
   "grammar5": {
     "url": "https://raw.githubusercontent.com/tristcoil/hanabira.org-japanese-content/1462bb37f0eb229fea58a18eb4855428bdbffa25/grammar_json/grammar_ja_N5_full_alphabetical_0001.json",
     "file": "hanabira-1462bb37-grammar-n5.json",

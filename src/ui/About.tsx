@@ -9,6 +9,7 @@ const SOURCES: [what: string, name: string, url: string, licence: string, versio
   ['Kanji: readings, meanings, stroke counts, grades', 'KANJIDIC2, © Electronic Dictionary Research and Development Group', 'https://www.edrdg.org/wiki/index.php/KANJIDIC_Project', 'CC BY-SA 4.0', 'kanjidic'],
   ['Example sentences, translations and furigana', 'Tatoeba, and the sentence index made for WWWJDIC', 'https://tatoeba.org', 'CC BY 2.0 FR', 'tatoeba'],
   ['Grammar patterns, their explanations and lesson examples', 'hanabira.org', 'https://hanabira.org', 'CC BY 4.0', 'hanabira'],
+  ['More example sentences for the grammar of written Japanese', 'Japanese-English Bilingual Corpus of Wikipedia’s Kyoto Articles, NICT', 'https://alaginrc.nict.go.jp/WikiCorpus/index_E.html', 'CC BY-SA 3.0', 'kyoto'],
   ['Stroke order and components of kanji', 'KanjiVG, © Ulrich Apel', 'https://kanjivg.tagaini.net', 'CC BY-SA 3.0', 'kanjivg'],
   ['Word levels', 'yomitan-jlpt-vocab by Stephen Kraus, from Jonathan Waller’s JLPT lists', 'https://github.com/stephenmk/yomitan-jlpt-vocab', 'CC BY-SA 4.0'],
   ['Kanji levels', 'kanji-data by David Gouveia', 'https://github.com/davidluzgouveia/kanji-data', 'MIT'],
@@ -77,10 +78,18 @@ export function About({ s }: { s: Session }) {
       </ul>
       <p className="muted small">
         The data was put together on {built}. As a whole it is given under CC BY-SA 4.0; every sentence links to its page at
-        Tatoeba, where its authors are named. Which real sentences show a grammar pattern is found by machine (with
+        Tatoeba, where its authors are named, or to the Wikipedia article it is a sentence of. Which real sentences show
+        a grammar pattern is found by machine (with
         the <a href="https://github.com/takuyaa/kuromoji.js" target="_blank" rel="noreferrer">kuromoji</a> tokeniser), by
-        form and not by sense, so some are not good examples: flag those, and they are not shown again. The grammar
+        form and not by sense, so some are not good examples: flag those, and they are not shown again. The furigana
+        on Wikipedia's sentences and on lesson examples is that machine's too, and now and then wrong. The grammar
         explanations are hanabira.org's, and may contain mistakes.
+      </p>
+      <p className="muted small">
+        The example sentences marked Wikipedia used in this service contain English contents which is translated by the
+        National Institute of Information and Communications Technology (NICT) from Japanese sentences on Wikipedia.
+        Our use of this data is licensed by the Creative Commons Attribution-Share-Alike License 3.0. Please refer
+        to <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">creativecommons.org/licenses/by-sa/3.0</a> or <a href="https://alaginrc.nict.go.jp/WikiCorpus/index_E.html" target="_blank" rel="noreferrer">alaginrc.nict.go.jp/WikiCorpus</a> for details.
       </p>
 
       <h2>The app</h2>

@@ -5,12 +5,17 @@ import type { Session } from '../store/session.ts'
 import { Furigana } from './Furigana.tsx'
 import { useSession } from './useSession.ts'
 
-/** Where a sentence is from: a Tatoeba sentence by its number, anything else by name. */
+/** Where a sentence is from: a Tatoeba sentence by its number; one of the Kyoto corpus by the Wikipedia article it
+ * is a sentence of (kyoto:龍安寺); anything else by name. */
 function Source({ src }: { src: number | string }) {
-  return typeof src === 'number'
-    ? <a className="src" href={`https://tatoeba.org/sentences/show/${src}`} target="_blank" rel="noreferrer" title={`Tatoeba sentence ${src}`}>Tatoeba</a>
-    : src === 'hanabira' ? <a className="src" href="https://hanabira.org" target="_blank" rel="noreferrer" title="Written for a lesson of hanabira.org">hanabira.org</a>
-    : <span className="src">{src}</span>
+  if (typeof src === 'number') return <a className="src" href={`https://tatoeba.org/sentences/show/${src}`} target="_blank" rel="noreferrer" title={`Tatoeba sentence ${src}`}>Tatoeba</a>
+  if (src === 'hanabira') return <a className="src" href="https://hanabira.org" target="_blank" rel="noreferrer" title="Written for a lesson of hanabira.org">hanabira.org</a>
+  if (src.startsWith('kyoto:')) {
+    const title = src.slice(6)
+    return <a className="src" href={`https://ja.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`} target="_blank" rel="noreferrer"
+      title={`From the Japanese Wikipedia article ${title}, translated by NICT. Its furigana is a machine's.`}>Wikipedia</a>
+  }
+  return <span className="src">{src}</span>
 }
 
 /** One sentence. A tap on it shows all its furigana. Its flag says it is a bad example of the item. */

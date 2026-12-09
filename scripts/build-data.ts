@@ -15,6 +15,7 @@ import { frequencies } from './lib/freq.ts'
 import { confusable, learn, patterns, search, type GrammarOverrides, type Morph, type Pattern, type Point } from './lib/grammar.ts'
 import type { JMdict, Kanjidic } from './lib/jmdict.ts'
 import { buildKanji, shortMeaning, type KanjiCard } from './lib/kanji.ts'
+import { loadKyoto } from './lib/kyoto.ts'
 import { readKanjiVG } from './lib/kanjivg.ts'
 import { wordfreq } from './lib/msgpack.ts'
 import { entryCounts, loadTatoeba, pickExamples, plain } from './lib/tatoeba.ts'
@@ -71,7 +72,12 @@ if (unknownFix.length) throw new Error(`data/overrides/grammar.json names patter
 learn(grammar, tokenise, grammarFixes)
 const listedAt = new Map<string, number>()      // the easiest level a dictionary entry is listed at
 for (const w of words) listedAt.set(w.seq, Math.max(listedAt.get(w.seq) ?? 0, w.level))
-search(grammar, sents, tokenise, listedAt, grammarFixes)
+// where Tatoeba has too few sentences of a pattern, the written prose of the Kyoto corpus is looked in as well
+const formLevel = new Map<string, number>()     // the easiest level a word is listed at, by how it is written
+for (const w of words) for (const f of [w.form, ...w.other]) formLevel.set(f, Math.max(formLevel.get(f) ?? 0, w.level))
+const prose = loadKyoto(raw('kyoto'))
+search(grammar, sents, tokenise, listedAt, grammarFixes, { sents: prose, level: f => formLevel.get(f) })
+const fromKyoto = (ex: Sentence) => typeof ex[2] === 'string' && ex[2].startsWith('kyoto:')
 
 // --- order, and usefulness on one scale -------------------------------------------------------------------------
 
@@ -112,6 +118,7 @@ const index: Index = {
   src: {
     jmdict: `${jmdict.version} (${jmdict.dictDate})`, kanjidic: `${kanjidic.version} (${kanjidic.dictDate})`,
     tatoeba: sources.tatoebaIndex.file.slice(8, 18), kanjivg: sources.kanjivg.file.slice(8, 16), hanabira: sources.grammar5.file.slice(9, 17),
+    kyoto: /_(\d[\d.]*\d)\./.exec(sources.kyoto.file)?.[1] ?? '',
   },
   k: {
     ch: kanji.map(k => k.ch).join(''), l: kanji.map(k => k.level).join(''), u: kanji.map(k => u(kanjiUse.get(k)!)),
@@ -251,9 +258,10 @@ ${LEVELS.flatMap(l => sample(l, 6).filter(w => examples.has(w.id)).map(w => { co
 ## Grammar
 
 ${lessons.length} lessons from hanabira.org, ${grammar.length} patterns: ${lessons.length - grammar.length} lessons name a pattern an easier lesson has, and are left to it.
-A pattern is looked for in the Tatoeba sentences if it is found in at least three in five of its own lessons' examples and
-is long enough to tell from other uses. With ${REAL} real sentences or more it shows those; with fewer, also the examples
-written for its lesson.
+A pattern is looked for in real sentences if it is found in at least three in five of its own lessons' examples and
+is long enough to tell from other uses: in Tatoeba's first, and where those have fewer than five, in the ${prose.length}
+sentences of the Kyoto corpus (Wikipedia articles translated by NICT) that can stand by themselves. With ${REAL} real
+sentences or more it shows those; with fewer, also the examples written for its lesson.
 
 | | N5 | N4 | N3 | N2 | N1 | all |
 |---|---|---|---|---|---|---|
@@ -264,6 +272,10 @@ ${row(`With ${REAL} or 4`, count(grammar.filter(p => p.ex.length >= REAL && p.ex
 ${row(`With 1 to ${REAL - 1}`, count(grammar.filter(p => p.ex.length > 0 && p.ex.length < REAL), p => p.level))}
 ${row('Looked for, none found', count(grammar.filter(p => p.search && !p.ex.length), p => p.level))}
 ${row('Not looked for', count(grammar.filter(p => !p.search), p => p.level))}
+${row('With a sentence from the Kyoto corpus', count(grammar.filter(p => p.ex.some(fromKyoto)), p => p.level))}
+${row(`With ${REAL} or more only for those`, count(grammar.filter(p => p.ex.length >= REAL && p.ex.filter(ex => !fromKyoto(ex)).length < REAL), p => p.level))}
+${row('Sentences from Tatoeba', LEVELS.map(l => grammar.filter(p => p.level === l).reduce((a, p) => a + p.ex.filter(ex => !fromKyoto(ex)).length, 0)))}
+${row('Sentences from the Kyoto corpus', LEVELS.map(l => grammar.filter(p => p.level === l).reduce((a, p) => a + p.ex.filter(fromKyoto).length, 0)))}
 
 Lessons left to an easier one: ${grammar.filter(p => p.others.length).map(p => `${p.pat} (N${p.level}; also N${p.others.map(o => o.level).join(', N')})`).join('; ')}
 
@@ -271,13 +283,21 @@ Not looked for:
 
 ${grammar.filter(p => !p.search).map(p => `- N${p.level} ${p.pat}: ${p.why}`).join('\n')}
 
-Every pattern looked for, with how many sentences have it and the best one. To mend one, see data/overrides/grammar.json.
+Every pattern looked for, with how many of Tatoeba's sentences have it (and of the Kyoto corpus, where that was
+looked in) and the best one. To mend one, see data/overrides/grammar.json.
 Offered in its place: where a pattern has the ${REAL} sentences to be asked by filling it in, the patterns that may be
 offered as the wrong choices for the best sentence, the likeliest first. The app leaves out those that mean the same.
 
-| Level | Pattern | Meaning | Sentences | The best | Tatoeba | Offered in its place |
+| Level | Pattern | Meaning | Sentences | The best | From | Offered in its place |
 |---|---|---|---|---|---|---|
-${grammar.map((p, row) => !p.search ? '' : `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => ex[2]).join(' ')} | ${p.ex.length >= REAL ? offered[row][0].map(d => bare(grammar[d].pat)).join('、') : ''} |\n`).join('')}
+${grammar.map((p, row) => !p.search ? '' : `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count}${p.also ? ` + ${p.also}` : ''} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => fromKyoto(ex) ? 'K' : ex[2]).join(' ')} | ${p.ex.length >= REAL ? offered[row][0].map(d => bare(grammar[d].pat)).join('、') : ''} |\n`).join('')}
+
+The sentences kept from the Kyoto corpus, to read through: their furigana is a machine's, and the pattern is found
+by form, not by sense.
+
+| Level | Pattern | Sentence | Translation | Article |
+|---|---|---|---|---|
+${grammar.flatMap(p => p.ex.filter(fromKyoto).map(ex => `| N${p.level} | ${p.pat} | ${bold(ex)} | ${ex[1].replace(/\|/g, '/')} | ${String(ex[2]).slice(6)} |`)).join('\n')}
 
 ## Strokes
 

@@ -74,6 +74,11 @@
     "bytes": 3608635,
     "sha256": "d4a8e5e11533fe6a5d81a158b2c153964322641d2982c90a919461f3c06dca6b"
   },
+  "kyoto": {
+    "file": "nict-wiki_corpus_2.01.tar.gz",
+    "bytes": 74096805,
+    "sha256": "456172bdd1d7a32dbe68ae3e55e0a6de25a4f40582636fd7712a5404319a10e5"
+  },
   "grammar5": {
     "file": "hanabira-1462bb37-grammar-n5.json",
     "bytes": 179611,

@@ -9,6 +9,7 @@
 import { isKanji, toHiragana } from '../../src/core/ja.ts'
 import type { Sentence } from '../../src/data/types.ts'
 import { bare } from '../../src/quiz/cloze.ts'
+import type { Prose } from './kyoto.ts'
 import { readingOf } from './tatoeba.ts'
 
 /** A lesson, as in hanabira's files. */
@@ -208,7 +209,8 @@ export function hits(ts: Tok[], alts: string[][]): Hit[] {
 
 /** A pattern to study: a lesson, or several of the same pattern at different levels, as the easiest of them.
  * own: how many of its lessons' examples it is found in, of how many; sigs, prevs: how it is used in those;
- * search: whether it is looked for in real sentences; count: how many real sentences have it.
+ * search: whether it is looked for in real sentences; count: how many of Tatoeba's sentences have it; also: how
+ * many of the written prose looked in where those are too few.
  * atts: the forms of word it has been seen to follow, in its lessons and in real sentences (Tok.att), and how
  * many times each;
  * ex: the real sentences kept, and found: where the pattern is in each. */
@@ -216,15 +218,17 @@ export type Pattern = {
   id: string; level: number; pat: string; alts: string[][]; open: boolean
   point: Point; others: { level: number; point: Point }[]
   gloss: string; own: number; of: number; sigs: Set<string>; prevs: Set<string>; nexts: Set<string>; atts: Map<string, number>; joins: boolean; search: boolean; why?: string
-  count: number; ex: Sentence[]; found: Hit[]; hx: Sentence[]
+  count: number; also: number; ex: Sentence[]; found: Hit[]; hx: Sentence[]
 }
 
 /** By hand, per pattern id. alts: the pieces to look for, in place of those of the title; search: look, or do not,
  * whatever the rule says; sigs, prevs: the parts of speech its words must have and the kinds of word it may
  * follow, in place of those learned; reads: how
  * its first piece must be read in the sentence's furigana (のもとで, where 下 could be した); gloss: its short
- * meaning; deny: Tatoeba sentences that are not examples of it. */
-export type GrammarOverrides = Record<string, { alts?: string[][]; search?: boolean; sigs?: string[]; prevs?: string[]; reads?: string; gloss?: string; deny?: number[] }>
+ * meaning; deny: sentences that are not examples of it: Tatoeba's by number, others by their text; prose: false
+ * where it is not to be looked for in written prose, its words mostly meaning something else there (の手前 is "on
+ * this side of" a gate far more often than "out of regard for"). */
+export type GrammarOverrides = Record<string, { alts?: string[][]; search?: boolean; sigs?: string[]; prevs?: string[]; reads?: string; gloss?: string; deny?: (number | string)[]; prose?: boolean }>
 
 /** A pattern's lessons merged where titles name the same pattern, each as its easiest lesson. */
 export function patterns(lessons: { level: number; point: Point }[], fixes: GrammarOverrides = {}): Pattern[] {
@@ -244,7 +248,7 @@ export function patterns(lessons: { level: number; point: Point }[], fixes: Gram
       id, level: first.level, pat: first.pat, alts, open: first.open, point: first.point, others: all.slice(1),
       gloss: fix?.gloss ?? shortMeaning(first.point.short_explanation),
       own: 0, of: 0, sigs: new Set<string>(), prevs: new Set<string>(), nexts: new Set<string>(), atts: new Map<string, number>(),
-      joins: /^[A-Z]。/.test(first.pat), search: false, count: 0, ex: [], found: [], hx: [],
+      joins: /^[A-Z]。/.test(first.pat), search: false, count: 0, also: 0, ex: [], found: [], hx: [],
     }
   })
 }
@@ -339,14 +343,26 @@ const KEEP = 5
 /** Sentences in the Japanese of another age (Tatoeba has verses of an old Bible), where たる and なり are other words. */
 const OLD = /[ゐゑ]|給[ふひへは]|[來眞從僞惡國學體]/
 
+/** Written prose to look in where Tatoeba has too few sentences of a pattern. level: the level of a word on the
+ * word lists, by how it is written. */
+export type More = { sents: Prose[]; level: (form: string) => number | undefined }
+
+/** The words a reader must know to follow a sentence: what a dictionary has an entry for. */
+const CONTENT = new Set(['名詞 一般', '名詞 サ変接続', '名詞 形容動詞語幹', '名詞 副詞可能', '動詞 自立', '形容詞 自立', '副詞 一般'])
+/** A sentence of prose worse than this is not shown: three names in it, or as many words from beyond the lists. */
+const FLOOR = -6
+
 /** Finds the patterns in real sentences, and keeps the best few for each: with furigana checked by a person, short
  * but not a fragment, and with no word harder than the pattern's own level (`wordLevel`: the level of a dictionary
- * entry that is on the word lists). Then gives each pattern its lessons' own examples, the pattern marked where it
- * is found. */
-export function search(all: Pattern[], sents: Real[], tokenise: Tokenise, wordLevel: Map<string, number>, fixes: GrammarOverrides = {}): void {
+ * entry that is on the word lists). A pattern Tatoeba has too few of is then looked for in written prose (`more`),
+ * which has the formal patterns everyday sentences lack: whole sentences only, the plainest first (few names and
+ * numbers, words from the lists), one an article, and after Tatoeba's. Then gives each pattern its lessons' own
+ * examples, the pattern marked where it is found. */
+export function search(all: Pattern[], sents: Real[], tokenise: Tokenise, wordLevel: Map<string, number>, fixes: GrammarOverrides = {}, more?: More): void {
   const find = finder(all)
-  type Cand = { s: Real; hit: Hit; score: number }
+  type Cand = { ja: string; en: string; src: number | string; furi?: string; hit: Hit; score: number }
   const cands = new Map<Pattern, Cand[]>()
+  const add = (to: Map<Pattern, Cand[]>, p: Pattern, c: Cand) => { const list = to.get(p); if (list) list.push(c); else to.set(p, [c]) }
   for (const s of sents) {
     const n = [...s.ja].length
     if (n < 5 || n > 60 || s.en.length > 160 || OLD.test(s.ja)) continue
@@ -359,19 +375,64 @@ export function search(all: Pattern[], sents: Real[], tokenise: Tokenise, wordLe
       let harder = 0
       for (const o of s.tokens) { const l = wordLevel.get(o.seq ?? ''); if (l !== undefined && l < p.level) harder += p.level - l }
       const score = (s.reviewed ? 2 : 0) - (s.furi ? 0 : 3) + (s.indexed ? 1 : 0) - (n < 8 ? (8 - n) * 0.7 : n > 28 ? (n - 28) * 0.25 : 0) - 1.5 * harder
-      const list = cands.get(p)
-      if (list) list.push({ s, hit, score }); else cands.set(p, [{ s, hit, score }])
+      add(cands, p, { ja: s.ja, en: s.en, src: s.id, furi: s.furi, hit, score })
     }
   }
+  const alike = (a: Cand, b: Cand) => a.en === b.en || a.ja === b.ja || a.ja.slice(0, 8) === b.ja.slice(0, 8)
+  const kept = new Map<Pattern, Cand[]>()
   for (const p of all) {
-    const kept: Cand[] = []
-    for (const x of (cands.get(p) ?? []).sort((a, b) => b.score - a.score || a.s.id - b.s.id)) {
-      if (kept.some(k => k.s.en === x.s.en || k.s.ja === x.s.ja || k.s.ja.slice(0, 8) === x.s.ja.slice(0, 8))) continue
-      kept.push(x)
-      if (kept.length === KEEP) break
+    const list: Cand[] = []
+    for (const x of (cands.get(p) ?? []).sort((a, b) => b.score - a.score || (a.src as number) - (b.src as number))) {
+      if (list.some(k => alike(k, x))) continue
+      list.push(x)
+      if (list.length === KEEP) break
     }
-    p.ex = kept.map(({ s, hit }) => marked(s.furi ?? withFurigana(tokenise(s.ja)), s.en, s.id, hit))
-    p.found = kept.map(k => k.hit)
+    kept.set(p, list)
+  }
+
+  const short = new Set(all.filter(p => p.search && kept.get(p)!.length < KEEP && fixes[p.id]?.prose !== false))
+  if (more && short.size) {
+    const prose = new Map<Pattern, Cand[]>()
+    for (const s of more.sents) {
+      if (OLD.test(s.ja)) continue
+      const morphs = tokenise(s.ja), last = morphs.at(-2)
+      // a whole sentence: not one that goes on from the last (が、…), nor a heading or a note that ends in a noun
+      if (!last || /^(?:助詞|助動詞|記号)$/.test(morphs[0].pos) || !/^(?:動詞|形容詞|助動詞)$/.test(last.pos)) continue
+      const found = find(toks(morphs)).filter(x => short.has(x.p))
+      if (!found.length) continue
+      const n = [...s.ja].length, furi = withFurigana(morphs)
+      // a long run of kanji is a name, a title or a quotation from Chinese
+      let plain = -(n > 28 ? (n - 28) * 0.25 : 0) - (/[一-鿿]{7,}/.test(s.ja) ? 2 : 0)
+      for (const m of morphs) plain -= m.pos_detail_1 === '固有名詞' ? 2 : m.pos_detail_1 === '数' ? 0.5 : 0
+      for (const { p, hit } of found) {
+        const fix = fixes[p.id]
+        if (fix?.deny?.includes(s.ja)) continue
+        if (fix?.reads && readingOf(furi, hit.spans[0][0], hit.spans[0][1]) !== fix.reads) continue
+        p.also++
+        p.atts.set(hit.att, (p.atts.get(hit.att) ?? 0) + 1)
+        let score = plain
+        for (const m of morphs) {
+          if (!CONTENT.has(`${m.pos} ${m.pos_detail_1}`)) continue
+          const l = more.level(m.basic_form === '*' ? m.surface_form : m.basic_form)
+          if (l === undefined) score -= [...m.surface_form].some(isKanji) ? 0.6 : 0
+          else if (l < p.level) score -= 1.5 * (p.level - l)
+        }
+        if (score >= FLOOR) add(prose, p, { ja: s.ja, en: s.en, src: `kyoto:${s.title}`, furi, hit, score })
+      }
+    }
+    for (const p of short) {
+      const list = kept.get(p)!
+      for (const x of (prose.get(p) ?? []).sort((a, b) => b.score - a.score || (a.ja < b.ja ? -1 : 1))) {
+        if (list.length === KEEP) break
+        if (!list.some(k => alike(k, x) || k.src === x.src)) list.push(x)
+      }
+    }
+  }
+
+  for (const p of all) {
+    const list = kept.get(p)!
+    p.ex = list.map(x => marked(x.furi ?? withFurigana(tokenise(x.ja)), x.en, x.src, x.hit))
+    p.found = list.map(x => x.hit)
     p.hx = p.point.examples.map(ex => {
       const morphs = tokenise(ex.jp)
       return marked(withFurigana(morphs), ex.en, 'hanabira', best(hits(toks(morphs), p.alts)))
