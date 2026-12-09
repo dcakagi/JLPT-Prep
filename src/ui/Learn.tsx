@@ -37,24 +37,45 @@ function Blank({ s, ex, filled, tell }: { s: Session; ex: Sentence; filled: bool
   )
 }
 
-/** How many items a check asks. */
-export const CHECKED = 20
+/** How many items a round asks: of a check, or of what is starred. */
+export const ROUND = 20
 
-/** A check of a kind and level, and after it another if asked for: each a run of its own. */
+/** A round of questions on chosen items, in place of the stream. n: which round it is; list: its items, fixed
+ * when it starts.
+ * check: they are a sample of what is taken as known of a kind and level, asked to see whether it is; was: the
+ * level as it was put before. Each is asked as anything is asked for the first time, so what is missed becomes a
+ * card and the level learns from every answer.
+ * starred: they are items the learner starred, of a kind (or any) and a level (or 0, any). Their answers move
+ * their cards as any answer does, but not the level: the learner chose them. seen: what the rounds of this
+ * sitting have had, this one too. */
+type Run = { n: number; list: number[]; check?: { kind: Kind; level: number; was: number }; starred?: { kind?: Kind; level: number; seen: number[] } }
+
+/** A check of a kind and level, and after it another if asked for: each a round of its own. */
 export function Check({ s, kind, level }: { s: Session; kind: Kind; level: number }) {
-  const [round, setRound] = useState(0)
-  return <Learn key={round} s={s} check={{ kind, level }} again={() => setRound(r => r + 1)} />
+  const make = (n: number): Run => ({ n, list: s.sample(kind, level, ROUND), check: { kind, level, was: s.study.fits[kind].mu } })
+  const [run, setRun] = useState(() => make(0))
+  return <Learn key={run.n} s={s} run={run} again={() => setRun(make(run.n + 1))} />
+}
+
+/** What the learner starred, as questions: a round of those least likely to be known now, and after it another
+ * if asked for, of what the rounds before did not have; once all of it has been asked, from the start again. */
+export function Starred({ s, kind, level }: { s: Session; kind?: Kind; level: number }) {
+  const make = (n: number, seen: number[]): Run => {
+    const all = s.starredIn(kind, level).filter(i => !s.hidden(i)), left = all.filter(i => !seen.includes(i))
+    const list = s.weakest(left.length ? left : all, ROUND, Date.now())
+    return { n, list, starred: { kind, level, seen: left.length ? [...seen, ...list] : list } }
+  }
+  const [run, setRun] = useState(() => make(0, []))
+  return <Learn key={run.n} s={s} run={run} again={() => setRun(make(run.n + 1, run.starred?.seen ?? []))} />
 }
 
 /** The stream: one question after another, each the one most worth asking now.
- * check: instead of the stream, a run through a sample of what is taken as known of a kind and level, to see
- * whether it is. Each is asked as anything is asked for the first time, so what is missed becomes a card and the
- * level learns from every answer; at its end the run says how it went. again: starts another. */
-export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; level: number }; again?: () => void }) {
+ * run: instead of the stream, a round of questions on chosen items; at its end it says how it went. again: starts
+ * another. */
+export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => void }) {
   useSession(s)
   const d = s.data
-  // the items of a check, and the level as it was put before it: fixed when it starts
-  const [run] = useState(() => check && { list: s.sample(check.kind, check.level, CHECKED), was: s.study.fits[check.kind].mu })
+  const check = run?.check
   const [tally, setTally] = useState<boolean[]>([])
   const [turn, setTurn] = useState(0)
   const [fresh, setFresh] = useState(true)
@@ -66,10 +87,10 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
 
   // fixed for the question: it must not change under the learner when the answer moves the cards
   const q = useMemo(() => {
-    // in a check: the next of its items, as new; one that has got a card since (a kanji named as what a word was
-    // missed for) as a review
+    // in a round: the next of its items, by itself. One that has a card as a review, one that has none as new: of a
+    // check all are new, but for one that has got a card since (a kanji named as what a word was missed for)
     const item = run?.list[turn]
-    const ask: Ask | undefined = run ? (item === undefined ? undefined : { i: item, kind: s.study.cards[item] ? 'review' : 'new' }) : s.next(Date.now(), { fresh })
+    const ask: Ask | undefined = run ? (item === undefined ? undefined : { i: item, kind: s.study.cards[item] ? 'review' : 'new', own: !!run.starred }) : s.next(Date.now(), { fresh })
     if (!ask) return undefined
     const i = ask.via ?? ask.i, n = s.study.cards[i]?.n ?? 0, seed = choiceSeed(i, n, s.meta.seed + turn)
     // a word that is known is asked the hard way, typed; anything newer or shakier by choice
@@ -134,7 +155,7 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
   const goRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (done) goRef.current?.focus({ preventScroll: true }) }, [done])
 
-  // keys: 1 to 4 choose, 0 is "don't know", Enter goes on
+  // keys: 1 to 4 choose, 0 is "don't know", Enter goes on; once answered, S stars the item or takes its star off
   const live = useRef({ pick, next, done, q, steps, at: picked.length, peek })
   live.current = { pick, next, done, q, steps, at: picked.length, peek }
   useEffect(() => {
@@ -144,7 +165,12 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
       const on = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return
       // Enter goes on, pressed anew (a held key would run through the questions to come); on another button it presses that
-      if (done) { if (on?.closest?.('textarea')) return; if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() } return }
+      if (done) {
+        if (on?.closest?.('textarea')) return
+        if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() }
+        else if (e.key.toLowerCase() === 's' && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); void s.star([q.i], !s.starred(q.i), Date.now()) }
+        return
+      }
       if (q.typed || !steps?.[at] || on?.closest?.('input, textarea, select')) return
       const n = steps[at].choices.options.length
       if (e.key >= '1' && e.key <= '9' && +e.key <= n) { e.preventDefault(); pick(+e.key - 1) }
@@ -155,10 +181,12 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
   }, [])
 
   const today = s.today(Date.now())
-  const what = check ? `${levelName(check.level)} ${KINDS_NAME[check.kind].toLowerCase()}` : ''
+  // what a round is of, in words: "N4 words"; "starred N1 grammar", "starred items"
+  const of = check ?? run?.starred
+  const what = !of ? '' : `${run?.starred ? 'starred ' : ''}${of.level ? `${levelName(of.level)} ` : ''}${of.kind === undefined ? 'items' : KINDS_NAME[of.kind].toLowerCase()}`
   const foot = run ? (
     <footer className="bar">
-      <span>Checking {what}: {Math.min(turn + 1, run.list.length)} of {run.list.length}</span>
+      <span>{check ? `Checking ${what}` : 'Starred'}: {Math.min(turn + 1, run.list.length)} of {run.list.length}</span>
       <span>{tally.filter(Boolean).length} right</span>
       <a href="#learn">Stop</a>
     </footer>
@@ -183,8 +211,8 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
     const n = run.list.length, right = tally.filter(Boolean).length, missed = run.list.filter((_, j) => tally[j] === false)
     const count = d.from[check.kind + 1] - d.from[check.kind]
     const below = (mu: number) => Math.max(0, Math.min(count, Math.round(mu / SCALE * count)))
-    const was = below(run.was), is = below(s.study.fits[check.kind].mu)
-    const left = s.sample(check.kind, check.level, CHECKED).length
+    const was = below(check.was), is = below(s.study.fits[check.kind].mu)
+    const left = s.sample(check.kind, check.level, ROUND).length
     return (
       <section className="panel idle checked">
         <h1>{n ? `${right} of ${n} right` : 'Nothing to check'}</h1>
@@ -206,6 +234,32 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
           <a className="button" href={`#browse/${KEYS[check.kind]}/${check.level}`}>Browse {what}</a>
         </div>
         {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} />}
+      </section>
+    )
+  }
+
+  if (run?.starred && !q) {
+    const n = run.list.length, right = tally.filter(Boolean).length, missed = run.list.filter((_, j) => tally[j] === false)
+    // what is starred now, and of it what the rounds of this sitting have not had
+    const all = s.starredIn(run.starred.kind, run.starred.level).filter(i => !s.hidden(i)), seen = run.starred.seen
+    const left = all.filter(i => !seen.includes(i)).length
+    return (
+      <section className="panel idle checked">
+        <h1>{n ? `${right} of ${n} right` : 'Nothing starred to ask'}</h1>
+        {n === 0 ? <p className="muted">There are no {what}. Open any card, under Browse or after a question, and press ☆ on it: what is starred can then be gone through here.</p>
+          : missed.length === 0 ? <p>You knew {n === 1 ? 'the one' : n === 2 ? 'both' : `all ${n}`} of the {what} asked.</p>
+          : <>
+            <p>{missed.length === 1 ? 'The one missed' : `The ${missed.length} missed`} will be asked again in a few minutes, among the questions of the day.</p>
+            <ul className="rows">
+              {missed.map(i => { const me = shown(d, i); return <li key={i}><button onClick={() => setPeek(i)}><span className="what" lang="ja"><b>{me.form}</b></span><span className="muted">{me.gloss}</span></button></li> })}
+            </ul>
+          </>}
+        <div className="buttons">
+          {all.length > 0 && again && <button className="go" onClick={again}>{left > 0 ? `Go through ${Math.min(left, ROUND)} more` : all.length === 1 ? 'Ask it again' : 'Go through them again'}</button>}
+          <a className="button" href="#learn">Back to learning</a>
+          <a className="button" href={`#browse/${run.starred.kind === undefined ? 'a' : KEYS[run.starred.kind]}/${run.starred.level}/starred`}>Browse what is starred</a>
+        </div>
+        {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} mark />}
       </section>
     )
   }
@@ -242,7 +296,7 @@ export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; l
       <div className="meta">
         <span className={`badge n${me.level}`}>{levelName(me.level)}</span>
         <span>{kindName(me.kind)}</span>
-        <span className="muted">{run ? 'check' : isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
+        <span className="muted">{check ? 'check' : run ? 'starred' : isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
       </div>
       {/* a pattern asked by its use is not shown until its blank is filled */}
       {!done && steps && !byUse && prompt}

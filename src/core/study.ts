@@ -14,12 +14,15 @@ export type Result = { meaning: boolean; other: boolean }
 export const GUESS = 1 / 4
 
 /** After the first quiz of an item never seen: its level learns from the answer, and the item gets its card.
- * `rnd` in [0, 1) spreads the memories of what was found known. Returns the items whose cards changed. */
-export function first(st: Study, i: number, r: Result, now: number, rnd: number, g1 = GUESS): number[] {
+ * `rnd` in [0, 1) spreads the memories of what was found known. own: the learner chose the item, so the level
+ * does not learn from it (see mark). Returns the items whose cards changed. */
+export function first(st: Study, i: number, r: Result, now: number, rnd: number, g1 = GUESS, own = false): number[] {
   const k = st.deck.kind[i], two = !!st.deck.two[i], x = st.deck.x[i]
   const p = pKnown(x, st.fits[k])
-  observe(st.places[k], x, r.meaning && (r.other || !two), two ? g1 * g1 : g1)
-  st.fits[k] = fit(st.places[k])
+  if (!own) {
+    observe(st.places[k], x, r.meaning && (r.other || !two), two ? g1 * g1 : g1)
+    st.fits[k] = fit(st.places[k])
+  }
   st.cards[i] = meet(now, two, r.meaning, r.other, p, g1, rnd)
   return [i]
 }

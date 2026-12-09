@@ -20,6 +20,9 @@ answer checking are adapted here (MIT).
   know. If you doubt that a level is as known as the app takes it to be, Browse offers a check: 20 questions
   drawn evenly from it, which the level estimate then learns from. **Stats** shows the days' questions and where
   every kind and level stands.
+- **Star** any kanji, word or pattern on its card (☆, or the S key after an answer). What is starred is one list
+  under Browse, the last starred first, and can be gone through as questions, 20 at a time. Stars do not change
+  what the app asks otherwise, and travel in the backup file.
 - Works offline once opened, and installs to a phone's home screen. Progress is exported to and imported from one
   file (Settings), which is also how a phone and a computer are brought together.
 

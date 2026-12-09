@@ -138,10 +138,11 @@ function Note({ s, i, open }: { s: Session; i: number; open: boolean }) {
 }
 
 /** An item in full, as shown after its question. open: shows another item's card, where one is named.
- * At its foot the learner can hide the item: one that is wrong, or not worth their while, is then never asked. */
+ * At its head the learner can star the item, to find it again and go through it with the others starred (Browse).
+ * At its foot they can hide it: one that is wrong, or not worth their while, is then never asked. */
 export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
   useSession(s)
-  const d = s.data, me = shown(d, i), hidden = s.hidden(i)
+  const d = s.data, me = shown(d, i), hidden = s.hidden(i), starred = s.starred(i)
   const [noting, setNoting] = useState<number>()        // the item a note was asked for
   return (
     <div className="answer">
@@ -149,6 +150,9 @@ export function Answer({ s, i, level = true, open }: { s: Session; i: number; le
         <span className={`form ${me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 4 ? 'long' : ''}`} lang="ja">{me.form}</span>
         {me.kind === WORD && me.readings.length > 0 && <span className="reading" lang="ja">{me.readings.join('、')}</span>}
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
+        <button className={`star ${starred ? 'on' : ''}`} aria-label="Star" aria-pressed={starred}
+          title={starred ? 'Starred: listed under Browse. Take the star off' : 'Star this, to find it again under Browse'}
+          onClick={() => void s.star([i], !starred, Date.now())}>{starred ? '★' : '☆'}</button>
       </div>
       {me.kind === KANJI ? <KanjiBody key={i} d={d} i={i} s={s} open={open} /> : me.kind === WORD ? <WordBody key={i} d={d} i={i} s={s} open={open} /> : <GrammarBody key={i} d={d} i={i} s={s} />}
       <Note key={`note${i}`} s={s} i={i} open={noting === i} />

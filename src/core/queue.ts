@@ -86,7 +86,10 @@ export type Sched = {
   seed: number
 }
 
-export type Ask = { i: number; kind: 'new' | 'review'; via?: number }
+/** own: the item was chosen by the learner (one they starred), not by the queue. Asked for the first time it gets
+ * its card as any item does, but the level does not learn from the answer: what a learner picks out is no sample
+ * of what they know. */
+export type Ask = { i: number; kind: 'new' | 'review'; via?: number; own?: boolean }
 /** fresh: false asks no new item; reviews: false no card; only: narrows both to some items.
  * owed: a new item is owed, and goes before the known cards whose turn has come (not before those being learned).
  * The caller says so when new items have not come for a while: after days away every card's turn has come, and by

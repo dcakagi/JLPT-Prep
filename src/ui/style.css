@@ -276,7 +276,8 @@ button.link:hover:not(:disabled) { background: none; opacity: .8; }
 .list .what .muted { font-size: .85rem; }
 .list .gloss { flex: 1; min-width: 0; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list .off .what b { text-decoration: line-through; font-weight: 400; color: var(--muted); }
-@media (max-width: 30rem) { .list button { flex-wrap: wrap; row-gap: 0; } .list .what { max-width: none; flex: 1 1 60%; } .rows.list button span.gloss { order: 5; flex: 1 1 100%; } }
+.list .marks { display: inline-flex; align-items: center; gap: .55rem; flex: none; }
+@media (max-width: 30rem) { .list button { flex-wrap: wrap; row-gap: 0; } .list .what { max-width: none; min-width: 0; flex: 1 1 0; } .rows.list button span.gloss { order: 5; flex: 1 1 100%; } }
 
 /* stats: figures and charts. Chart colours are a one-hue ramp, darker for surer (lighter on a dark page) */
 .viz {
@@ -354,3 +355,15 @@ a.button:hover { background: var(--soft); }
 .checked .go { margin-top: 0; }
 .browse .check { margin: .2rem 0 .7rem; }
 .browse .check a { color: var(--accent); }
+
+/* what is starred: the star on a card, in a row of a list, and the way to all of them */
+.star { color: var(--muted); }
+.star.on { color: #d8a13a; }
+button.star { margin-left: auto; align-self: center; border: 0; background: none; padding: .1rem .5rem; font-size: 1.6rem; line-height: 1.2; border-radius: .5rem; min-width: 2.75rem; min-height: 2.75rem; }
+button.star:hover { background: var(--soft); }
+.list .star { font-size: .9rem; }
+.list .kind { font-size: .8rem; }
+.browse .title { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.browse .title h1 { margin: 0; }
+.browse .title button { padding: .35rem .75rem; font-size: .9rem; }
+.browse .title button.on { border-color: #d8a13a; background: var(--soft); }

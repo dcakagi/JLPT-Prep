@@ -288,6 +288,102 @@ describe('a check of what is taken as known', () => {
   })
 })
 
+describe('what the learner stars', () => {
+  const pattern = data.at.get('g:2:～ざるを得ない')!, word = data.at.get('w:1206730:学校')!, kanji = data.kanji.indexOf('学')
+  const seeded = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
+
+  it('is listed, the last starred first, by kind and level, and through a restart', async () => {
+    const store = memoryStore()
+    const s = await Session.open(data, store, {}, T0)
+    await s.star([word], true, T0)
+    await s.star([pattern], true, T0 + MIN)
+    await s.star([kanji], true, T0 + 2 * MIN)
+    expect([s.starred(word), s.starred(pattern), s.starred(kanji), s.starred(word + 1)]).toEqual([true, true, true, false])
+    expect(s.starredIn()).toEqual([kanji, pattern, word])
+    expect(s.starredIn(GRAMMAR)).toEqual([pattern])
+    expect(s.starredIn(undefined, 2)).toEqual([pattern])
+    expect(s.starredIn(WORD, 1)).toEqual([])
+    // starred again, it keeps its place; with its star off it is gone, and starred anew it is the last starred
+    await s.star([word], true, T0 + 3 * MIN)
+    expect(s.starredIn()).toEqual([kanji, pattern, word])
+    await s.star([pattern], false, T0 + 4 * MIN)
+    const again = await Session.open(data, store, {}, T0 + DAY)
+    expect(again.starredIn()).toEqual([kanji, word])
+    expect(again.starred(pattern)).toBe(false)
+    await again.star([pattern, word], true, T0 + DAY)
+    expect(again.starredIn()).toEqual([pattern, kanji, word])
+    // a star changes nothing of what is asked
+    expect(again.study.cards.some(Boolean)).toBe(false)
+  })
+
+  it('is gone through least known first, without what is hidden', async () => {
+    const s = await Session.open(data, memoryStore(), {}, T0)
+    await s.setLevel(2)
+    const n1 = data.level.indexOf(1, data.from[WORD]), easy = data.from[WORD]
+    const mine = [word, easy, n1, n1 + 1, pattern, kanji]
+    await s.star(mine, true, T0)
+    await s.hide([n1 + 1], true)
+    await s.answer({ i: pattern, kind: 'new', own: true }, wrong, T0)
+    const now = T0 + DAY
+    // all of them when they are few, in no order
+    expect(s.weakest(s.starredIn(), 20, now, seeded(1)).sort((a, b) => a - b)).toEqual([kanji, easy, word, n1, pattern].sort((a, b) => a - b))
+    expect(s.weakest(s.starredIn(), 20, now, seeded(1))).not.toEqual(s.weakest(s.starredIn(), 20, now, seeded(2)))
+    // of more than a round holds: what was missed a day ago, and what lies above the level and was never asked
+    expect(s.weakest(s.starredIn(), 2, now, seeded(1)).sort((a, b) => a - b)).toEqual([n1, pattern].sort((a, b) => a - b))
+    // nothing to go through when all of it is hidden
+    await s.hide(mine, true)
+    expect(s.weakest(s.starredIn(), 20, now, seeded(1))).toEqual([])
+  })
+
+  it('makes a card of each answer, and the level does not learn from what the learner chose', async () => {
+    const store = memoryStore()
+    const s = await Session.open(data, store, {}, T0)
+    await s.setLevel(2)
+    const hard = Array.from({ length: 12 }, (_, j) => data.level.indexOf(1, data.from[WORD]) + 40 * j)
+    const mu = s.study.fits[WORD].mu, asked = s.study.places[WORD].n
+    for (const i of hard) await s.answer({ i, kind: 'new', own: true }, right, T0)
+    expect(hard.every(i => status(s.study.cards[i]) === 'known')).toBe(true)
+    expect([s.study.fits[WORD].mu, s.study.places[WORD].n]).toEqual([mu, asked])
+    expect(s.today(T0)).toEqual({ n: 12, ok: 12, fresh: 12 })
+    // the same answers to what the app had chosen do move it
+    const t = await Session.open(data, memoryStore(), {}, T0)
+    await t.setLevel(2)
+    for (const i of hard) await t.answer({ i, kind: 'new' }, right, T0)
+    expect(t.study.fits[WORD].mu).toBeGreaterThan(mu)
+    // and a review of a starred card is a review as any other
+    await s.answer({ i: hard[0], kind: 'review', own: true }, wrong, T0 + DAY)
+    expect(status(s.study.cards[hard[0]])).toBe('learning')
+    const again = await Session.open(data, store, {}, T0 + DAY)
+    expect(again.study.fits[WORD].mu).toBe(mu)
+    expect(status(again.study.cards[hard[0]])).toBe('learning')
+  })
+
+  it('travels in a backup; of two devices, the one that said so last is right', async () => {
+    const phoneStore = memoryStore(), deskStore = memoryStore()
+    const phone = await Session.open(data, phoneStore, {}, T0), desk = await Session.open(data, deskStore, {}, T0)
+    await phone.star([word, pattern], true, T0)
+    await desk.star([pattern, kanji], true, T0 + MIN)
+    await desk.star([pattern], false, T0 + 2 * MIN)      // taken off on the desk after the phone starred it
+    await desk.star([7], true, T0); await desk.star([7], false, T0 + MIN)
+    await phone.star([7], true, T0 + 3 * MIN)            // and starred on the phone after the desk took it off
+    const file = parseBackup(JSON.stringify(exportBackup(phone, T0 + DAY)))
+    await importBackup(desk, deskStore, file, 'merge')
+    const both = await Session.open(data, deskStore, {}, T0 + DAY)
+    expect(both.starredIn()).toEqual([7, kanji, word])
+    expect(both.starred(pattern)).toBe(false)
+    await importBackup(both, deskStore, file, 'replace')
+    const only = await Session.open(data, deskStore, {}, T0 + DAY)
+    expect(only.starredIn()).toEqual([7, word, pattern])
+    // a backup from before there were stars, or a damaged one, has none
+    const old = parseBackup(JSON.stringify({ ...exportBackup(phone, T0 + DAY), stars: undefined }))
+    await importBackup(only, deskStore, old, 'replace')
+    expect((await Session.open(data, deskStore, {}, T0 + DAY)).starredIn()).toEqual([])
+    const odd = parseBackup(JSON.stringify({ ...exportBackup(phone, T0 + DAY), stars: { [data.id[word]]: 'yes', [data.id[kanji]]: T0, x: 0 } }))
+    await importBackup(only, deskStore, odd, 'replace')
+    expect((await Session.open(data, deskStore, {}, T0 + DAY)).starredIn()).toEqual([kanji])
+  })
+})
+
 describe('a pattern that has gained sentences to be filled in', () => {
   it('is asked both ways from then on: its card takes what was known of the meaning for the use', async () => {
     const i = data.at.get('g:2:～ざるを得ない')!

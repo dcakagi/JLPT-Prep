@@ -3,7 +3,7 @@ import { MUS, TS, type Placement } from '../core/placement.ts'
 import { KINDS } from '../core/queue.ts'
 import { lastAsked, type Card } from '../core/srs.ts'
 import type { Put, Store } from './db.ts'
-import type { Day, Flags, Meta, Session, Settings } from './session.ts'
+import type { Day, Flags, Meta, Session, Settings, Stars } from './session.ts'
 
 type SavedPlace = { start: Placement['start']; ll: number[]; n: number }
 export type Backup = {
@@ -18,6 +18,8 @@ export type Backup = {
   off?: string[]
   /** The learner's notes, per item. */
   notes?: Record<string, string>
+  /** What the learner starred, and what they took the star off, each with its time. */
+  stars?: Stars
 }
 
 export function exportBackup(s: Session, now: number): Backup {
@@ -25,7 +27,7 @@ export function exportBackup(s: Session, now: number): Backup {
   s.study.cards.forEach((c, i) => { if (c) cards[s.data.id[i]] = c })
   return {
     app: 'jlpt-prep', v: 1, at: now, cards, settings: s.settings, days: s.days, meta: { ...s.meta, backup: now },
-    flags: s.flags, off: [...s.hid], notes: s.notes,
+    flags: s.flags, off: [...s.hid], notes: s.notes, stars: s.stars,
     // rounded: the fit does not need sixteen digits, and the file is a third the size
     places: s.study.places.map(p => ({ start: p.start, n: p.n, ll: Array.from(p.ll, v => Math.round(v * 1e4) / 1e4) })),
   }
@@ -52,13 +54,16 @@ const flagsOf = (f: unknown): Flags => Object.fromEntries(Object.entries(f && ty
 
 const notesOf = (n: unknown): Record<string, string> => Object.fromEntries(Object.entries(n && typeof n === 'object' ? n : {}).filter(([, text]) => typeof text === 'string' && text))
 
+const starsOf = (x: unknown): Stars => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, at]) => typeof at === 'number' && Number.isFinite(at) && at !== 0)) as Stars
+
 const toPlace = (p: SavedPlace | undefined): Placement | undefined =>
   p && p.start && Array.isArray(p.ll) && p.ll.length === TS.length * MUS.length ? { start: p.start, n: p.n, ll: Float64Array.from(p.ll) } : undefined
 
 /** Writes a backup into the store. replace: this device's progress is dropped for the backup's. merge: of each
  * card the one asked more recently is kept, of each day the fuller count, and of each level's answers the longer
- * record; what was set on this device stays, what either hid or flagged is hidden and flagged, and the notes of
- * both are kept. Returns how many cards the backup had, and how many were taken.
+ * record; what was set on this device stays, what either hid or flagged is hidden and flagged, the notes of both
+ * are kept, and an item is starred or not by whichever device said so last. Returns how many cards the backup had,
+ * and how many were taken.
  * The session in memory is stale afterwards: open it again. */
 export async function importBackup(s: Session, store: Store, b: Backup, how: 'replace' | 'merge'): Promise<{ had: number; taken: number }> {
   const puts: Put[] = []
@@ -78,9 +83,14 @@ export async function importBackup(s: Session, store: Store, b: Backup, how: 're
     puts.push({ store: 'kv', key: 'settings', value: b.settings }, { store: 'kv', key: 'days', value: b.days ?? {} }, { store: 'kv', key: 'meta', value: b.meta })
     for (const k of KINDS) if (places[k]) puts.push({ store: 'kv', key: `place:${k}`, value: places[k] })
     puts.push({ store: 'kv', key: 'flags', value: flagsOf(b.flags) }, { store: 'kv', key: 'off', value: names(b.off) }, { store: 'kv', key: 'notes', value: notesOf(b.notes) })
+    puts.push({ store: 'kv', key: 'stars', value: starsOf(b.stars) })
   } else {
     // a note written on both devices: this device's stays
     puts.push({ store: 'kv', key: 'notes', value: { ...notesOf(b.notes), ...s.notes } })
+    // a star given or taken off on both devices: the later of the two stands
+    const stars: Stars = { ...s.stars }
+    for (const [name, at] of Object.entries(starsOf(b.stars))) if (Math.abs(at) > Math.abs(stars[name] ?? 0)) stars[name] = at
+    puts.push({ store: 'kv', key: 'stars', value: stars })
     const flags: Flags = { ...s.flags }
     for (const [name, list] of Object.entries(flagsOf(b.flags))) flags[name] = [...new Set([...(flags[name] ?? []), ...list])]
     puts.push({ store: 'kv', key: 'flags', value: flags }, { store: 'kv', key: 'off', value: [...new Set([...s.hid, ...names(b.off)])] })

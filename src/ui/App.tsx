@@ -9,7 +9,7 @@ import { Session } from '../store/session.ts'
 import aliases from '../../data/aliases.json'
 import { About } from './About.tsx'
 import { Browse } from './Browse.tsx'
-import { Check, Learn } from './Learn.tsx'
+import { Check, Learn, Starred } from './Learn.tsx'
 import { TABS, route } from './route.ts'
 import { Settings } from './Settings.tsx'
 import { Setup } from './Setup.tsx'
@@ -23,7 +23,11 @@ function Ready({ s, tab, rest }: { s: Session; tab: typeof TABS[number]; rest: s
   if (tab === 'learn') {
     // #learn/check/w/4: a check of what is taken as known of the N4 words
     const check = /^check\/([kwg])\/([1-5])$/.exec(rest)
-    return check ? <Check key={rest} s={s} kind={KEYS.indexOf(check[1] as Key) as Kind} level={+check[2]} /> : <Learn s={s} />
+    if (check) return <Check key={rest} s={s} kind={KEYS.indexOf(check[1] as Key) as Kind} level={+check[2]} />
+    // #learn/starred, #learn/starred/g/1: what is starred as questions, all of it or of a kind (a: any) and level (0: any)
+    const starred = /^starred(?:\/([kwga])(?:\/([0-5]))?)?$/.exec(rest)
+    if (starred) return <Starred key={rest} s={s} kind={!starred[1] || starred[1] === 'a' ? undefined : KEYS.indexOf(starred[1] as Key) as Kind} level={+(starred[2] ?? 0)} />
+    return <Learn s={s} />
   }
   if (tab === 'browse') return <Browse s={s} rest={rest} />
   if (tab === 'stats') return <Stats s={s} />

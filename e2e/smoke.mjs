@@ -22,6 +22,8 @@ const only = process.argv[2]
 const server = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), 'preview'], { cwd: root, stdio: 'pipe' })
 let over = false
 server.on('exit', () => { if (!over) { console.error('the preview server stopped: is something else on its port?'); process.exit(1) } })
+// however this ends, by an error nothing caught too, the server goes with it
+process.on('exit', () => server.kill())
 const up = async () => {
   for (let i = 0; i < 100; i++) {
     try { if ((await fetch(URL)).ok) return } catch { /* not yet */ }
@@ -504,7 +506,9 @@ async function offline(page, context) {
   await page.keyboard.press('Escape')
   await page.reload()
   await page.getByRole('heading', { name: 'Browse' }).waitFor()
-  check(/12 today/.test(await (await page.goto(URL + '#learn'), ready(page), page.locator('.bar').innerText())), 'progress made offline is kept')
+  await page.goto(URL + '#learn')
+  await ready(page)
+  check(/12 today/.test(await page.locator('.bar').innerText()), 'progress made offline is kept')
   await context.setOffline(false)
 }
 
@@ -569,6 +573,92 @@ async function prose(page, tag) {
   await page.goto(URL + '#about')
   await page.getByRole('heading', { name: 'About' }).waitFor()
   check(/translated by the National Institute of Information and Communications Technology \(NICT\) from Japanese sentences on Wikipedia/.test(await page.locator('.about').innerText()), 'and the corpus is credited as NICT asks')
+}
+
+/** What the learner stars: from the answer of a question and from a card looked up, then all of it as one list,
+ * and gone through as questions. keys: by the keyboard where there is one. */
+async function starring(page, tag, keys) {
+  const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  const star = page.locator('.answer .head button.star').last(), on = () => star.getAttribute('aria-pressed')
+  // after an answer: by its button, or by S
+  const first = await answer(page, true)
+  check(await on() === 'false', 'an answer has a star to give')
+  if (keys) await page.keyboard.press('s'); else await star.click()
+  check(await on() === 'true' && (await star.innerText()) === '★', `the item asked is starred${keys ? ' by S' : ''}`)
+  if (keys) { await page.keyboard.press('s'); check(await on() === 'false', 'and S takes the star off again'); await page.keyboard.press('s') }
+  await shot(page, `${tag}-1-answer`)
+  await think(page)
+  await page.getByRole('button', { name: /Next/ }).click()
+  await ready(page)
+  // from a card looked up: a pattern above the level, never asked, and a word far below it
+  const sheet = page.locator('.sheet')
+  await page.goto(URL + '#browse/g/1/new')
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  const pattern = await page.locator('.list .what b').first().innerText()
+  await page.locator('.list li button').first().click()
+  await sheet.getByRole('button', { name: 'Star' }).click()
+  await page.keyboard.press('Escape')
+  check(await page.locator('.list li').first().locator('.star.on').count() === 1, 'a card looked up is starred, and its row says so')
+  await page.getByLabel('Kind').selectOption({ label: 'Words' })
+  await page.getByLabel('Level').selectOption({ label: 'All levels' })
+  await page.getByLabel('Standing').selectOption({ index: 0 })
+  await page.getByLabel('Search').fill('gakkou')
+  await page.locator('.list li button', { hasText: '学校' }).first().click()
+  await sheet.getByRole('button', { name: 'Star' }).click()
+  await page.keyboard.press('Escape')
+  // all of it, from wherever the list was: the last starred first, of every kind
+  const all = page.getByRole('button', { name: /★ Starred/ })
+  check(/\(3\)/.test(await all.innerText()), 'the list says how much is starred')
+  await all.click()
+  const listed = () => page.locator('.list .what b').allInnerTexts()
+  check(JSON.stringify(await listed()) === JSON.stringify(['学校', pattern, first]), `what is starred is one list, the last starred first (${(await listed()).join(' ')})`)
+  check(/#browse\/a\/0\/starred/.test(page.url()) && (await page.getByLabel('Search').inputValue()) === '' && await page.locator('.list .kind').count() === 3, 'of every kind, each row saying which')
+  check(/3 items/.test(await page.locator('.tally').innerText()), 'and counted')
+  await shot(page, `${tag}-2-list`)
+  check(await fitsNow(), 'the list fits the screen')
+  await page.getByLabel('Kind').selectOption({ label: 'Grammar' })
+  check(JSON.stringify(await listed()) === JSON.stringify([pattern, first].filter(f => index.g.pat.includes(f))), 'a kind narrows it')
+  await page.getByLabel('Kind').selectOption({ label: 'All kinds' })
+  await stored(page, 'stars')
+  await page.reload()
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  check((await listed()).length === 3, 'the stars outlast a reload')
+  // as questions: each once, whatever its kind and whether it was ever asked
+  await page.getByRole('link', { name: 'Go through them as questions' }).click()
+  await ready(page)
+  check(/Starred: 1 of 3/.test(await page.locator('footer.bar').innerText()) && /starred/.test(await page.locator('.meta').innerText()), 'what is starred can be gone through as questions')
+  const asked = []
+  for (let q = 0; q < 3; q++) {
+    asked.push(await answer(page, q !== 0))
+    if (q === 0) check(await on() === 'true', 'each says that it is starred')
+    await think(page)
+    await page.getByRole('button', { name: /Next/ }).click()
+    if (q < 2) await ready(page)
+  }
+  check(JSON.stringify([...asked].sort()) === JSON.stringify(['学校', pattern, first].sort()), `each of them once (${asked.join(' ')})`)
+  await page.getByRole('heading', { name: '2 of 3 right' }).waitFor()
+  const said = await page.locator('.checked').innerText()
+  check(/The one missed will be asked again in a few minutes/.test(said) && JSON.stringify(await page.locator('.checked .rows .what').allInnerTexts()) === JSON.stringify([asked[0]]), 'at the end it says how it went, and what was missed')
+  await shot(page, `${tag}-3-result`)
+  check(await fitsNow(), 'the result fits the screen')
+  await page.getByRole('button', { name: 'Go through them again' }).click()
+  await ready(page)
+  check(/Starred: 1 of 3/.test(await page.locator('footer.bar').innerText()), 'and they can be gone through again')
+  await page.getByRole('link', { name: 'Stop' }).click()
+  await page.locator('footer.bar', { hasText: 'today' }).waitFor()
+  // the star off: one from its card, the rest at once
+  await page.goto(URL + '#browse/a/0/starred')
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  await page.locator('.list li button', { hasText: '学校' }).first().click()
+  await sheet.getByRole('button', { name: 'Star' }).click()
+  await page.keyboard.press('Escape')
+  check(JSON.stringify(await listed()) === JSON.stringify([pattern, first]), 'a star taken off on the card takes the item off the list')
+  page.once('dialog', d => d.accept())
+  await page.getByRole('button', { name: 'Take the star off these 2' }).click()
+  await page.getByText(/Nothing is starred yet/).waitFor()
+  check(await page.locator('.list li').count() === 0 && !/\(/.test(await all.innerText()), 'and the stars of all that is listed can be taken off at once')
+  await all.click()
+  check(await page.locator('.list li').count() === 60 && /#browse\/a\/0\/all/.test(page.url()), 'from there, back to everything')
 }
 
 async function firstRun(page, tag) {
@@ -683,6 +773,16 @@ try {
   await run('check-phone', { width: 390, height: 844 }, async page => {
     await firstRun(page, 'check-phone')
     await checking(page, 'check-phone')
+  })
+
+  await run('starred', { width: 1100, height: 800 }, async page => {
+    await firstRun(page, 'starred')
+    await starring(page, 'starred', true)
+  })
+
+  await run('starred-phone', { width: 390, height: 844 }, async page => {
+    await firstRun(page, 'starred-phone')
+    await starring(page, 'starred-phone', false)
   })
 
   await run('grammar', { width: 1100, height: 800 }, async page => {

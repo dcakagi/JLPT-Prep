@@ -1,7 +1,7 @@
 // One learner's progress: the cards, the level of each kind, what was set, and the count of each day. Kept in
 // memory while the app runs, and written after every answer.
 import { fit, MUS, pKnown, place, restart, TS, type Placement } from '../core/placement.ts'
-import { KANJI, KINDS, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
+import { KANJI, KINDS, knows, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
 import { DAY, lapse, status, type Aspect, type Card } from '../core/srs.ts'
 import { first, mark, review, type Result, type Study } from '../core/study.ts'
 import { edge, type Data } from '../data/deck.ts'
@@ -32,6 +32,9 @@ export type Day = { n: number; ok: number; fresh: number }
  * by its words (quiz/cloze.ts, sentenceKey). Kept with the progress and in backups, from where the sentences that
  * are bad examples can be taken out of the data for good. */
 export type Flags = Record<string, (number | string)[]>
+/** What the learner starred, by the item's name: when it was starred, or below zero, when its star was taken off.
+ * The time is kept for both, so that when two devices are put together the later of the two says which it is. */
+export type Stars = Record<string, number>
 
 /** seed: fixes this learner's random choices; sinceNew: questions since the last new item; backup: when progress
  * was last exported; nudged: when the reminder to export it was last put off. */
@@ -66,6 +69,8 @@ export class Session {
   notes: Record<string, string> = {}
   /** The names of the items the learner hid: never asked. Those the data has are marked in study.off. */
   hid = new Set<string>()
+  /** The items the learner starred, to find again and go through (see Stars). */
+  stars: Stars = {}
   /** Rises with every change, for whatever shows the session. */
   version = 0
   private listeners = new Set<() => void>()
@@ -100,6 +105,8 @@ export class Session {
     if (flags && typeof flags === 'object') s.flags = flags as Flags
     const notes = kv.get('notes')
     if (notes && typeof notes === 'object') s.notes = notes as Record<string, string>
+    const stars = kv.get('stars')
+    if (stars && typeof stars === 'object') s.stars = stars as Stars
     const hid = kv.get('off')
     if (Array.isArray(hid)) s.hid = new Set(hid.filter(name => typeof name === 'string'))
     s.study.off = new Uint8Array(data.deck.n)
@@ -136,7 +143,7 @@ export class Session {
     const fresh = a.kind === 'new'
     const asked = a.via ?? a.i
     const before = [...new Set([asked, a.i, ...(this.data.deck.parts[asked] ?? [])])].map((i): [number, Card | undefined] => [i, this.study.cards[i]])
-    const moved = fresh ? first(this.study, a.i, r, now, rnd) : review(this.study, a, r, now)
+    const moved = fresh ? first(this.study, a.i, r, now, rnd, undefined, a.own) : review(this.study, a, r, now)
     this.last = fresh ? undefined : { a, now, before, ok: this.allRight(a, r) }
     const day = this.days[dayOf(now)] ??= { n: 0, ok: 0, fresh: 0 }
     day.n++
@@ -148,7 +155,7 @@ export class Session {
     this.changed()
     await this.store.write([
       ...this.cardPuts(moved), { store: 'kv', key: 'days', value: this.days }, { store: 'kv', key: 'meta', value: this.meta },
-      ...(fresh ? [this.placePut(this.data.deck.kind[a.i] as Kind)] : []),
+      ...(fresh && !a.own ? [this.placePut(this.data.deck.kind[a.i] as Kind)] : []),
     ])
   }
 
@@ -217,6 +224,38 @@ export class Session {
     this.notes = text.trim() ? { ...others, [name]: text.trim() } : others
     this.changed()
     await this.store.write([{ store: 'kv', key: 'notes', value: this.notes }])
+  }
+
+  starred(i: number): boolean { return this.stars[this.data.id[i]] > 0 }
+
+  /** Items get a star, or lose it. Starred, an item is listed under Browse and can be gone through as questions;
+   * when it is asked otherwise does not change. */
+  async star(items: number[], on: boolean, now: number): Promise<void> {
+    const stars = { ...this.stars }
+    for (const i of items) if (this.starred(i) !== on) stars[this.data.id[i]] = on ? now : -now
+    this.stars = stars
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'stars', value: this.stars }])
+  }
+
+  /** What is starred, the last starred first: all of it, or of a kind, or of a level (1 to 5). */
+  starredIn(kind?: Kind, level = 0): number[] {
+    const out: [number, number][] = []
+    for (const [name, at] of Object.entries(this.stars)) {
+      const i = at > 0 ? this.data.at.get(name) : undefined
+      if (i !== undefined && (kind === undefined || this.data.deck.kind[i] === kind) && (!level || this.data.level[i] === level)) out.push([i, at])
+    }
+    return out.sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([i]) => i)
+  }
+
+  /** For a round of questions on items the learner chose: up to n of them, those least likely to be known now (a
+   * card by its recall, what was never asked by the chance it was known before), in no order. What is hidden is
+   * left out. */
+  weakest(items: number[], n: number, now: number, rnd: () => number = Math.random): number[] {
+    const out = items.filter(i => !this.hidden(i)).map(i => ({ i, p: knows(this.study, i, now), tie: rnd() }))
+      .sort((a, b) => a.p - b.p || a.tie - b.tie).slice(0, n).map(x => x.i)
+    for (let j = out.length - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [out[j], out[k]] = [out[k], out[j]] }
+    return out
   }
 
   /** For how many days progress has gone without a backup, if that is long enough to say so; else nothing. */
