@@ -123,10 +123,15 @@ function GrammarBody({ d, i, s }: { d: Data; i: number; s: Session }) {
 function Note({ s, i, open }: { s: Session; i: number; open: boolean }) {
   const saved = s.noteOf(i)
   const [text, setText] = useState(saved)
-  // kept when the field is left, and when the card is closed with the field still in use
+  // kept when the field is left, when the card is closed with the field still in use, and when the app goes out
+  // of sight with it in use (on a phone, the last that is heard before the page may be dropped)
   const keep = useRef(() => {})
   keep.current = () => { if (text.trim() !== s.noteOf(i)) void s.note(i, text) }
-  useEffect(() => () => keep.current(), [])
+  useEffect(() => {
+    const away = () => { if (document.visibilityState === 'hidden') keep.current() }
+    document.addEventListener('visibilitychange', away)
+    return () => { document.removeEventListener('visibilitychange', away); keep.current() }
+  }, [])
   if (!open && !saved) return null
   return <textarea className="note" aria-label="Your note" placeholder="Your note: a way to remember it, a correction, a sentence of your own" rows={2}
     value={text} autoFocus={open && !saved} onChange={e => setText(e.target.value)} onBlur={() => keep.current()} />

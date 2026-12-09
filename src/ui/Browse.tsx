@@ -7,6 +7,7 @@ import { KEYS } from '../data/types.ts'
 import { bare } from '../quiz/cloze.ts'
 import type { Session } from '../store/session.ts'
 import { CardView } from './CardView.tsx'
+import { CHECKED } from './Learn.tsx'
 import { KINDS_NAME, levelName, STANDING_NAME } from './text.ts'
 import { useSession } from './useSession.ts'
 
@@ -72,6 +73,10 @@ export function Browse({ s, rest }: { s: Session; rest: string }) {
   for (const i of found) counts[stands(i)]++
   const list = f.state === 'all' ? found : found.filter(i => stands(i) === f.state)
 
+  // of the level listed, how much is taken as known without having been asked: what a check would sample
+  let taken = 0
+  if (f.level) for (let i = d.from[f.kind]; i < d.from[f.kind + 1]; i++) if (d.level[i] === f.level && !s.hidden(i) && standing(s.study, i) === 'assumed') taken++
+
   const unit = (n: number) => f.kind === KANJI ? 'kanji' : f.kind === WORD ? (n === 1 ? 'word' : 'words') : (n === 1 ? 'pattern' : 'patterns')
   // marking: as known, what is not yet; as not known, what is known or taken to be
   // several can be marked at once, once the list has been narrowed to them: never the whole of a kind
@@ -81,7 +86,7 @@ export function Browse({ s, rest }: { s: Session; rest: string }) {
   const mark = async (items: number[], known: boolean) => {
     const n = items.length.toLocaleString('en')
     const ask = known
-      ? `Mark ${n} ${unit(items.length)} as known? They will not be asked for a long time, and the app will take you to know more of what is like them.`
+      ? `Mark ${n} ${unit(items.length)} as known? They will not be asked for a long time.`
       : `Mark ${n} ${unit(items.length)} as not known? Each will be asked soon, and taught.`
     if (items.length > 3 && !confirm(ask)) return
     await s.mark(items, known, Date.now())
@@ -118,6 +123,10 @@ export function Browse({ s, rest }: { s: Session; rest: string }) {
         </div>
       )}
       {said && <p className="verdict good" role="status">{said}</p>}
+      {taken > 0 && <p className="muted small check">
+        {taken.toLocaleString('en')} of {levelName(f.level)} {taken === 1 ? 'is' : 'are'} taken as known without having been asked.{' '}
+        <a href={`#learn/check/${KEYS[f.kind]}/${f.level}`}>Check {taken > CHECKED ? `${CHECKED} of them` : taken === 1 ? 'it' : 'them'}</a>
+      </p>}
       {list.length === 0
         ? <p className="muted">Nothing matches.</p>
         : <ul className="rows list">

@@ -251,6 +251,43 @@ describe('what the learner hides', () => {
   })
 })
 
+describe('a check of what is taken as known', () => {
+  /** A number generator that is the same every time. */
+  const seeded = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
+  it('samples a level evenly: only what was never asked, is not hidden, and is taken as known', async () => {
+    const s = await Session.open(data, memoryStore(), {}, T0)
+    await s.setLevel(2)
+    const pool: number[] = []
+    for (let i = data.from[WORD]; i < data.from[WORD + 1]; i++) if (data.level[i] === 4) pool.push(i)
+    await s.hide(pool.slice(0, 50), true)
+    await s.mark(pool.slice(50, 100), true, T0)
+    const list = s.sample(WORD, 4, 20, seeded(7))
+    expect(list).toHaveLength(20)
+    expect(new Set(list).size).toBe(20)
+    for (const i of list) expect(data.level[i] === 4 && data.deck.kind[i] === WORD && !s.hidden(i) && !s.study.cards[i], shown(data, i).form).toBe(true)
+    // one from each twentieth of what is left, easiest to hardest; and not in that order
+    const left = pool.slice(100), share = left.length / 20
+    expect([...list].sort((a, b) => a - b).map((i, j) => Math.floor(left.indexOf(i) / share) === j)).not.toContain(false)
+    expect(list).not.toEqual([...list].sort((a, b) => a - b))
+    // nothing of a level above the learner's is taken as known, and so nothing of it is checked
+    expect(s.sample(WORD, 1, 20, seeded(7)).every(i => pKnown(data.deck.x[i], s.study.fits[WORD]) > 0.5)).toBe(true)
+    expect(s.sample(GRAMMAR, 5, 500, seeded(7)).length).toBe(data.index.g.l.split('5').length - 1)
+  })
+  it('makes a card of each answer, and the level learns from it as from any first answer', async () => {
+    const s = await Session.open(data, memoryStore(), {}, T0)
+    await s.setLevel(2)
+    const [a, b, c] = s.sample(WORD, 3, 3, seeded(3)), mu = s.study.fits[WORD].mu
+    await s.answer({ i: a, kind: 'new' }, right, T0)
+    expect(status(s.study.cards[a])).toBe('known')
+    expect(s.dueIn(a, T0)).toBeGreaterThan(30)                 // what was taken as known, and is: not asked again for long
+    await s.answer({ i: b, kind: 'new' }, wrong, T0)
+    await s.answer({ i: c, kind: 'new' }, wrong, T0)
+    expect(status(s.study.cards[b])).toBe('learning')
+    expect(s.study.fits[WORD].mu).toBeLessThan(mu)
+    expect(s.sample(WORD, 3, 5000, seeded(3))).not.toContain(a)
+  })
+})
+
 describe('a pattern that has gained sentences to be filled in', () => {
   it('is asked both ways from then on: its card takes what was known of the meaning for the use', async () => {
     const i = data.at.get('g:2:～ざるを得ない')!

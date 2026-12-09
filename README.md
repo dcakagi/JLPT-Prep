@@ -14,9 +14,12 @@ answer checking are adapted here (MIT).
 - Kanji and words are asked by choice among four while new, and by typing reading and meaning once known. Grammar
   patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning.
 - Every card shows real example sentences (Tatoeba), with furigana over the kanji you have not learned; kanji
-  cards have stroke order and components. A bad example can be flagged, an item hidden, a note added.
+  cards have stroke order and components. Formal grammar that Tatoeba rarely uses also draws on Japanese
+  Wikipedia articles translated by NICT. A bad example can be flagged, an item hidden, a note added.
 - **Browse** every item by kind, level and standing, search by kanji, kana, romaji or English, and mark what you
-  know. **Stats** shows the days' questions and where every kind and level stands.
+  know. If you doubt that a level is as known as the app takes it to be, Browse offers a check: 20 questions
+  drawn evenly from it, which the level estimate then learns from. **Stats** shows the days' questions and where
+  every kind and level stands.
 - Works offline once opened, and installs to a phone's home screen. Progress is exported to and imported from one
   file (Settings), which is also how a phone and a computer are brought together.
 

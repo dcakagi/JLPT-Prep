@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { Kind } from '../core/queue.ts'
 import { makeData } from '../data/deck.ts'
+import { KEYS, type Key } from '../data/types.ts'
 import { loadIndex } from '../data/load.ts'
 import { applyUpdate } from '../pwa/update.ts'
 import { openStore } from '../store/db.ts'
@@ -7,7 +9,7 @@ import { Session } from '../store/session.ts'
 import aliases from '../../data/aliases.json'
 import { About } from './About.tsx'
 import { Browse } from './Browse.tsx'
-import { Learn } from './Learn.tsx'
+import { Check, Learn } from './Learn.tsx'
 import { TABS, route } from './route.ts'
 import { Settings } from './Settings.tsx'
 import { Setup } from './Setup.tsx'
@@ -18,7 +20,11 @@ function Ready({ s, tab, rest }: { s: Session; tab: typeof TABS[number]; rest: s
   useSession(s)
   if (tab === 'about') return <About s={s} />
   if (s.settings.level === undefined) return <Setup s={s} />
-  if (tab === 'learn') return <Learn s={s} />
+  if (tab === 'learn') {
+    // #learn/check/w/4: a check of what is taken as known of the N4 words
+    const check = /^check\/([kwg])\/([1-5])$/.exec(rest)
+    return check ? <Check key={rest} s={s} kind={KEYS.indexOf(check[1] as Key) as Kind} level={+check[2]} /> : <Learn s={s} />
+  }
   if (tab === 'browse') return <Browse s={s} rest={rest} />
   if (tab === 'stats') return <Stats s={s} />
   return <Settings s={s} />

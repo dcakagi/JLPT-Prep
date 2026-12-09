@@ -115,6 +115,18 @@ export class Session {
     return next(this.study, now, { ...of, owed: owed(this.meta.sinceNew, this.settings.every) })
   }
 
+  /** For a check of what is taken as known: up to n items of a kind and level that are taken as known and were
+   * never asked, spread evenly from the easiest of them to the hardest, in no order. Chosen here and not by the
+   * learner, so the answers say how the whole of the level stands. */
+  sample(kind: Kind, level: number, n: number, rnd: () => number = Math.random): number[] {
+    const d = this.data, pool: number[] = []
+    for (let i = d.from[kind]; i < d.from[kind + 1]; i++)
+      if (d.level[i] === level && !this.hidden(i) && standing(this.study, i) === 'assumed') pool.push(i)
+    const out = pool.length <= n ? pool : Array.from({ length: n }, (_, j) => pool[Math.floor((j + rnd()) * pool.length / n)])
+    for (let j = out.length - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [out[j], out[k]] = [out[k], out[j]] }
+    return out
+  }
+
   /** The last review, and the cards it could move as they were before it: what it takes to judge it anew. */
   private last?: { a: Ask; now: number; before: [number, Card | undefined][]; ok: boolean }
   private allRight(a: Ask, r: Result) { return r.meaning && (r.other || !this.data.deck.two[a.via ?? a.i]) }

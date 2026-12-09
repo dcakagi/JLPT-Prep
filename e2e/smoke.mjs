@@ -17,7 +17,11 @@ mkdirSync(out, { recursive: true })
 const URL = 'http://localhost:5211/'
 const only = process.argv[2]
 
-const server = spawn('npx', ['vite', 'preview'], { cwd: root, stdio: 'pipe' })
+// vite itself and not through npx, so that stopping it stops the server and nothing is left on its port; and if
+// it cannot start (the port is taken), that is said, and nothing is checked against whatever else is there
+const server = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), 'preview'], { cwd: root, stdio: 'pipe' })
+let over = false
+server.on('exit', () => { if (!over) { console.error('the preview server stopped: is something else on its port?'); process.exit(1) } })
 const up = async () => {
   for (let i = 0; i < 100; i++) {
     try { if ((await fetch(URL)).ok) return } catch { /* not yet */ }
@@ -25,6 +29,18 @@ const up = async () => {
   }
   throw new Error('the preview server did not start')
 }
+
+/** What the app keeps in the browser under a name. A read waits for what is being written there, so after it the
+ * page can be left without losing that. */
+const stored = (page, key) => page.evaluate(key => new Promise((done, fail) => {
+  const open = indexedDB.open('jlpt-prep')
+  open.onerror = () => fail(open.error)
+  open.onsuccess = () => {
+    const get = open.result.transaction('kv').objectStore('kv').get(key)
+    get.onsuccess = () => { open.result.close(); done(get.result) }
+    get.onerror = () => fail(get.error)
+  }
+}), key)
 
 let failed = 0
 const check = (ok, what) => { console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`); if (!ok) failed++ }
@@ -408,6 +424,7 @@ async function pages(page, tag) {
   await page.keyboard.press('Escape')
   check(await sheet.count() === 0, 'Escape closes the card, from the note being written too')
   check(/learning/.test(await page.locator('.tally').innerText()), 'the list shows it')
+  await stored(page, 'notes')   // read after the note being written, so the page is not left before that is in
   await page.reload()
   await page.getByRole('heading', { name: 'Browse' }).waitFor()
   check((await find.inputValue()) === 'gakkou', 'the list is as it was after a reload')
@@ -448,7 +465,7 @@ async function pages(page, tag) {
 
   await page.goto(URL + '#about')
   await page.getByRole('heading', { name: 'About' }).waitFor()
-  check(await page.locator('.sources li').count() === 8 && await page.locator('.sources a[href*="tatoeba.org"]').count() === 1 && await page.locator('.sources a[href*="hanabira.org"]').count() === 1, 'the sources are named, each with its licence')
+  check(await page.locator('.sources li').count() === 9 && await page.locator('.sources a[href*="tatoeba.org"]').count() === 1 && await page.locator('.sources a[href*="hanabira.org"]').count() === 1, 'the sources are named, each with its licence')
   await page.getByText(/works offline/).waitFor({ timeout: 20_000 }).catch(() => {})
   check(await page.getByText(/works offline/).count() === 1, 'and the app says that it is kept for offline use')
   await shot(page, `${tag}-4-about`)
@@ -489,6 +506,69 @@ async function offline(page, context) {
   await page.getByRole('heading', { name: 'Browse' }).waitFor()
   check(/12 today/.test(await (await page.goto(URL + '#learn'), ready(page), page.locator('.bar').innerText())), 'progress made offline is kept')
   await context.setOffline(false)
+}
+
+/** A check of what is taken as known: from the list of a level, a run through a sample of it, and what it found. */
+async function checking(page, tag) {
+  const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  await page.goto(URL + '#browse/w/4')
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  const offer = page.locator('.check'), taken = +(/^([\d,]+) of N4 are taken as known/.exec(await offer.innerText())?.[1].replace(/,/g, '') ?? 0)
+  check(taken > 500, `the list of a level says how much of it is taken as known without having been asked (${taken})`)
+  await offer.getByRole('link', { name: 'Check 20 of them' }).click()
+  await ready(page)
+  check(/Checking N4 words: 1 of 20/.test(await page.locator('footer.bar').innerText()) && /N4\s+Word\s+check/i.test(await page.locator('.meta').innerText()), 'a check asks twenty of them')
+  await shot(page, `${tag}-1-question`)
+  const asked = [], missed = []
+  for (let q = 0; q < 20; q++) {
+    const form = await answer(page, q % 5 !== 2)
+    asked.push(form)
+    if (q % 5 === 2) missed.push(form)
+    await think(page)
+    await page.getByRole('button', { name: /Next/ }).click()
+    if (q < 19) await ready(page)
+  }
+  check(new Set(asked).size === 20 && asked.every(f => index.w.f.some((w, row) => w === f && index.w.l[row] === '4')), 'each an N4 word, none twice')
+  await page.getByRole('heading', { name: '16 of 20 right' }).waitFor()
+  const said = await page.locator('.checked').innerText()
+  check(/The 4 missed are being learned now/.test(said), 'at its end it says how many were right, and that what was missed is being learned')
+  check(/takes less as known.*your level in words is now put at about [\d,]+ of 7,832, from [\d,]+/.test(said.replace(/\s+/g, ' ')), 'and that less is taken as known for it')
+  check(JSON.stringify(await page.locator('.checked .rows .what').allInnerTexts()) === JSON.stringify(missed), `with what was missed listed (${missed.join(' ')})`)
+  await shot(page, `${tag}-2-result`)
+  check(await fitsNow(), 'the result fits the screen')
+  await page.locator('.checked .rows button').first().click()
+  check((await page.locator('.sheet .answer .form').innerText()) === missed[0], 'each of them opens as its card')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Check 20 more' }).click()
+  await ready(page)
+  check(/1 of 20/.test(await page.locator('footer.bar').innerText()) && !asked.includes(await question(page)), 'another twenty can be checked, of what has not been asked')
+  await page.getByRole('link', { name: 'Stop' }).click()
+  await page.locator('footer.bar', { hasText: 'today' }).waitFor()
+  check(await page.locator('.meta', { hasText: 'check' }).count() === 0, 'a check can be stopped, back to the questions of the day')
+  // what was missed comes back there, in minutes
+  await page.goto(URL + '#browse/w/4/learning')
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  check(await page.locator('.list li').count() === 4, 'the four missed are now being learned')
+  await page.goto(URL + '#stats')
+  await page.getByRole('heading', { name: 'Stats' }).waitFor()
+  check(/Questions today\s+20\b/.test((await page.locator('.tile').allInnerTexts())[0]), 'and the questions of a check count for the day')
+}
+
+/** A pattern of written Japanese has sentences from Wikipedia, each with a link to its article. */
+async function prose(page, tag) {
+  await page.goto(URL + '#browse/g/1/all/' + encodeURIComponent('をよそに'))
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  await page.locator('.list li button').first().click()
+  const from = page.locator('.sheet .examples a.src', { hasText: 'Wikipedia' })
+  await from.first().waitFor()
+  const href = await from.first().getAttribute('href'), title = await from.first().getAttribute('title')
+  check(/^https:\/\/ja\.wikipedia\.org\/wiki\/%/.test(href) && /translated by NICT/.test(title), `a sentence from Wikipedia links to its article (${decodeURIComponent(href)})`)
+  check((await page.locator('.sheet .examples li', { has: page.locator('a.src', { hasText: 'Wikipedia' }) }).first().locator('mark').innerText()) === 'をよそに', 'with the pattern marked in it')
+  await shot(page, `${tag}-prose`)
+  await page.keyboard.press('Escape')
+  await page.goto(URL + '#about')
+  await page.getByRole('heading', { name: 'About' }).waitFor()
+  check(/translated by the National Institute of Information and Communications Technology \(NICT\) from Japanese sentences on Wikipedia/.test(await page.locator('.about').innerText()), 'and the corpus is credited as NICT asks')
 }
 
 async function firstRun(page, tag) {
@@ -594,6 +674,17 @@ try {
     await offline(page, context)
   })
 
+  await run('check', { width: 1100, height: 800 }, async page => {
+    await firstRun(page, 'check')
+    await checking(page, 'check')
+    await prose(page, 'check')
+  })
+
+  await run('check-phone', { width: 390, height: 844 }, async page => {
+    await firstRun(page, 'check-phone')
+    await checking(page, 'check-phone')
+  })
+
   await run('grammar', { width: 1100, height: 800 }, async page => {
     await firstRun(page, 'grammar')
     await grammar(page, 'grammar')
@@ -633,6 +724,7 @@ try {
     check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'settings fit the screen')
   })
 } finally {
+  over = true
   server.kill()
 }
 console.log(failed ? `\n${failed} failed` : '\nall passed')

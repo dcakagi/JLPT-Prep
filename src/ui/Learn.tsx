@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GRAMMAR, hash, KANJI, WORD } from '../core/queue.ts'
+import { SCALE } from '../core/placement.ts'
+import { GRAMMAR, hash, KANJI, WORD, type Ask, type Kind } from '../core/queue.ts'
 import { status, type Aspect } from '../core/srs.ts'
 import type { Result } from '../core/study.ts'
 import { rowOf, shown } from '../data/deck.ts'
 import { detail } from '../data/load.ts'
-import type { GrammarDetail, Sentence } from '../data/types.ts'
+import { KEYS, type GrammarDetail, type Sentence } from '../data/types.ts'
 import { applyUpdate } from '../pwa/update.ts'
 import { cloze } from '../quiz/cloze.ts'
 import { choiceSeed, meaningChoices, readingChoices, type Choices } from '../quiz/options.ts'
@@ -12,7 +13,7 @@ import type { Session } from '../store/session.ts'
 import { Answer } from './Answer.tsx'
 import { CardView } from './CardView.tsx'
 import { Furigana } from './Furigana.tsx'
-import { kindName, levelName, POS_CLASS, wait } from './text.ts'
+import { kindName, KINDS_NAME, levelName, POS_CLASS, wait } from './text.ts'
 import { Typed } from './Typed.tsx'
 import { useSession } from './useSession.ts'
 
@@ -36,10 +37,25 @@ function Blank({ s, ex, filled, tell }: { s: Session; ex: Sentence; filled: bool
   )
 }
 
-/** The stream: one question after another, each the one most worth asking now. */
-export function Learn({ s }: { s: Session }) {
+/** How many items a check asks. */
+export const CHECKED = 20
+
+/** A check of a kind and level, and after it another if asked for: each a run of its own. */
+export function Check({ s, kind, level }: { s: Session; kind: Kind; level: number }) {
+  const [round, setRound] = useState(0)
+  return <Learn key={round} s={s} check={{ kind, level }} again={() => setRound(r => r + 1)} />
+}
+
+/** The stream: one question after another, each the one most worth asking now.
+ * check: instead of the stream, a run through a sample of what is taken as known of a kind and level, to see
+ * whether it is. Each is asked as anything is asked for the first time, so what is missed becomes a card and the
+ * level learns from every answer; at its end the run says how it went. again: starts another. */
+export function Learn({ s, check, again }: { s: Session; check?: { kind: Kind; level: number }; again?: () => void }) {
   useSession(s)
   const d = s.data
+  // the items of a check, and the level as it was put before it: fixed when it starts
+  const [run] = useState(() => check && { list: s.sample(check.kind, check.level, CHECKED), was: s.study.fits[check.kind].mu })
+  const [tally, setTally] = useState<boolean[]>([])
   const [turn, setTurn] = useState(0)
   const [fresh, setFresh] = useState(true)
   const [picked, setPicked] = useState<number[]>([])
@@ -50,13 +66,16 @@ export function Learn({ s }: { s: Session }) {
 
   // fixed for the question: it must not change under the learner when the answer moves the cards
   const q = useMemo(() => {
-    const now = Date.now(), ask = s.next(now, { fresh })
+    // in a check: the next of its items, as new; one that has got a card since (a kanji named as what a word was
+    // missed for) as a review
+    const item = run?.list[turn]
+    const ask: Ask | undefined = run ? (item === undefined ? undefined : { i: item, kind: s.study.cards[item] ? 'review' : 'new' }) : s.next(Date.now(), { fresh })
     if (!ask) return undefined
     const i = ask.via ?? ask.i, n = s.study.cards[i]?.n ?? 0, seed = choiceSeed(i, n, s.meta.seed + turn)
     // a word that is known is asked the hard way, typed; anything newer or shakier by choice
     const typed = s.settings.typing && d.deck.kind[i] === WORD && status(s.study.cards[i]) === 'known'
     return { ask, i, n, seed, typed, byUse: d.deck.kind[i] === GRAMMAR && !!d.deck.two[i] }
-  }, [turn, fresh, s, d])
+  }, [turn, fresh, s, d, run])
 
   // a pattern asked by its use needs its sentences, which are read when its turn comes: nothing until they are
   // here (undefined), and no such question if they cannot be read (null)
@@ -87,8 +106,9 @@ export function Learn({ s }: { s: Session }) {
   const judge = useCallback((r: Result) => {
     if (!q || result) return
     setResult(r)
+    if (run) setTally(all => [...all, r.meaning && (r.other || !d.deck.two[q.i])])
     wrote(s.answer(q.ask, r, Date.now()))
-  }, [q, result, s, wrote])
+  }, [q, result, s, d, run, wrote])
   const pick = useCallback((choice: number) => {
     if (!q || !steps || picked.length >= steps.length) return
     const all = [...picked, choice]
@@ -135,7 +155,14 @@ export function Learn({ s }: { s: Session }) {
   }, [])
 
   const today = s.today(Date.now())
-  const foot = (
+  const what = check ? `${levelName(check.level)} ${KINDS_NAME[check.kind].toLowerCase()}` : ''
+  const foot = run ? (
+    <footer className="bar">
+      <span>Checking {what}: {Math.min(turn + 1, run.list.length)} of {run.list.length}</span>
+      <span>{tally.filter(Boolean).length} right</span>
+      <a href="#learn">Stop</a>
+    </footer>
+  ) : (
     <footer className="bar">
       <span>{today.n} today{today.fresh > 0 && `, ${today.fresh} new`}</span>
       <span>{s.learning()} being learned</span>
@@ -144,13 +171,44 @@ export function Learn({ s }: { s: Session }) {
   )
 
   // between questions, when progress has long gone without a backup: a reminder, which can be put off
-  const overdue = !q || done ? s.backupDue(Date.now()) : undefined
+  const overdue = !run && (!q || done) ? s.backupDue(Date.now()) : undefined
   const nudge = overdue !== undefined && (
     <p className="nudge small" role="status">
       Your progress is kept in this browser only, and {s.meta.backup ? `was last backed up ${overdue} days ago` : 'has never been backed up'}.{' '}
       <a href="#settings">Export a backup</a> · <button className="link" onClick={() => void s.setMeta({ nudged: Date.now() })}>Later</button>
     </p>
   )
+
+  if (run && check && !q) {
+    const n = run.list.length, right = tally.filter(Boolean).length, missed = run.list.filter((_, j) => tally[j] === false)
+    const count = d.from[check.kind + 1] - d.from[check.kind]
+    const below = (mu: number) => Math.max(0, Math.min(count, Math.round(mu / SCALE * count)))
+    const was = below(run.was), is = below(s.study.fits[check.kind].mu)
+    const left = s.sample(check.kind, check.level, CHECKED).length
+    return (
+      <section className="panel idle checked">
+        <h1>{n ? `${right} of ${n} right` : 'Nothing to check'}</h1>
+        {n === 0 ? <p className="muted">No {what} are taken as known without having been asked.</p>
+          : missed.length === 0 ? <p>You knew every one of the {n} {what} asked, out of those taken as known. What the app takes as known at this level looks right.</p>
+          : <>
+            <p>
+              {missed.length === 1 ? 'The one missed is' : `The ${missed.length} missed are`} being learned now, and will be asked again in a few minutes.
+              {is !== was && <> The app takes {is < was ? 'less' : 'more'} as known for it: your level in {KINDS_NAME[check.kind].toLowerCase()} is now put at about {is.toLocaleString('en')} of {count.toLocaleString('en')}, from {was.toLocaleString('en')}.</>}
+            </p>
+            {missed.length * 4 >= n && <p className="muted">That is a lot for a level taken as known. Check more of it, or choose an easier starting level in <a href="#settings">Settings</a>.</p>}
+            <ul className="rows">
+              {missed.map(i => { const me = shown(d, i); return <li key={i}><button onClick={() => setPeek(i)}><span className="what" lang="ja"><b>{me.form}</b></span><span className="muted">{me.gloss}</span></button></li> })}
+            </ul>
+          </>}
+        <div className="buttons">
+          {left > 0 && again && <button className="go" onClick={again}>Check {left} more</button>}
+          <a className="button" href="#learn">Back to learning</a>
+          <a className="button" href={`#browse/${KEYS[check.kind]}/${check.level}`}>Browse {what}</a>
+        </div>
+        {peek !== undefined && <CardView key={peek} s={s} i={peek} close={() => setPeek(undefined)} />}
+      </section>
+    )
+  }
 
   if (!q) return (
     <section className="panel idle">
@@ -184,7 +242,7 @@ export function Learn({ s }: { s: Session }) {
       <div className="meta">
         <span className={`badge n${me.level}`}>{levelName(me.level)}</span>
         <span>{kindName(me.kind)}</span>
-        <span className="muted">{isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
+        <span className="muted">{run ? 'check' : isNew ? 'new' : through ? <>review of <span lang="ja">{through}</span></> : 'review'}</span>
       </div>
       {/* a pattern asked by its use is not shown until its blank is filled */}
       {!done && steps && !byUse && prompt}
