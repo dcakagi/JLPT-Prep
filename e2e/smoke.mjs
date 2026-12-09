@@ -61,19 +61,28 @@ function rights(form, kind) {
   return out
 }
 
-// A pattern asked by its use is not named: what fills a blank is looked up by the sentence around it.
-const fills = new Map()
+// A pattern asked by its use is not named: what fills a blank is looked up by the sentence around it. It is the
+// pattern as the sentence has it (に限って for に限る), and `named` says which pattern that is.
+// inflected: a pattern every sentence of which has it in another form than its title, to see such a question.
+const fills = new Map(), named = new Map()
+let inflected
 {
   let row = 0
   for (const file of readdirSync(path.join(root, 'data/built')).filter(f => f.startsWith('g-')).sort())
     for (const item of JSON.parse(readFileSync(path.join(root, 'data/built', file), 'utf8'))) {
       const pat = index.g.pat[row++]
       if (!item.cf) continue
-      for (const [ja, , , ...marks] of item.ex) {
-        let text = plain(ja)
-        for (let j = marks.length - 2; j >= 0; j -= 2) text = text.slice(0, marks[j]) + '＿' + text.slice(marks[j + 1])
-        fills.set(text, bare(pat))
-      }
+      const taken = []
+      item.ex.forEach(([ja, , , ...marks], k) => {
+        if (!item.cf[k]) return
+        const full = plain(ja), cut = []
+        let text = full
+        for (let j = marks.length - 2; j >= 0; j -= 2) { cut.unshift(full.slice(marks[j], marks[j + 1])); text = text.slice(0, marks[j]) + '＿' + text.slice(marks[j + 1]) }
+        fills.set(text, cut.join('～'))
+        named.set(text, bare(pat))
+        taken.push(cut.join('～'))
+      })
+      if (!inflected && index.g.l[row - 1] <= '3' && taken.every(t => !bare(pat).split(' / ').includes(t) && /(?:て|た|ます)$/.test(t))) inflected = pat
     }
 }
 /** The sentence asked with, its blanks as ＿, without furigana; nothing if the question is not one with a blank. */
@@ -306,7 +315,7 @@ async function grammar(page, tag) {
       check(at >= 0, `the pattern is among them (${fill}: ${sentence})`)
       await options.nth(Math.max(0, at)).click()
       await page.locator('.prompt.pattern').waitFor()
-      check(bare(await page.locator('.prompt').innerText()) === fill, 'once the blank is filled, the pattern is named')
+      check(bare(await page.locator('.prompt').innerText()) === named.get(sentence), 'once the blank is filled, the pattern is named')
       check(await page.locator('.blank .gap').count() === 0 && await page.locator('.blank mark').count() >= 1, 'and stands in the sentence, marked')
       check(await page.locator('.step.use .opt.right').count() === 1 && await page.locator('.step.use .opt:visible').count() === 1, 'with the choice that was right')
       check(await page.locator('.step:not(.past) .opt:not(.dunno)').count() === 4, 'then its meaning is asked, among four')
@@ -386,6 +395,28 @@ async function grammar(page, tag) {
 
 /** The other tabs: everything can be looked through and found, marked as known or not, and noted on; the day's
  * work is counted and drawn; and the sources are named. */
+/** A pattern that its sentences have in other forms than its title: asked as the sentence has it, among others in
+ * that form. It is starred, so that it can be asked for. */
+async function fitted(page, tag) {
+  await page.goto(URL + '#browse/g/0/all/' + encodeURIComponent(bare(inflected)))
+  await page.getByRole('heading', { name: 'Browse' }).waitFor()
+  await page.locator('.list li', { has: page.locator('.what b', { hasText: new RegExp(`^${inflected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) }).first().locator('button').click()
+  await page.locator('.sheet').getByRole('button', { name: 'Star' }).click()
+  await page.keyboard.press('Escape')
+  await stored(page, 'stars')
+  await page.goto(URL + '#learn/starred')
+  await ready(page)
+  const sentence = await blankNow(page), fill = fills.get(sentence)
+  const options = await page.locator('.step.use .opt:not(.dunno) span').allInnerTexts()
+  check(sentence !== undefined && fill !== undefined && !bare(inflected).split(' / ').includes(fill), `${inflected} is asked where a sentence has it in a form of its own (${fill}: ${sentence})`)
+  check(options.length === 4 && new Set(options).size === 4 && options.includes(fill), `and that form is among the choices, each in a form to fit (${options.join(' ')})`)
+  check(options.filter(o => o.at(-1) === fill?.at(-1)).length >= 3, 'most of them ending as it does')
+  await shot(page, `${tag}-6-fitted`)
+  await page.locator('.step.use .opt:not(.dunno)').nth(Math.max(0, options.indexOf(fill))).click()
+  await page.locator('.prompt.pattern').waitFor()
+  check((await page.locator('.blank mark').allInnerTexts()).join('～') === fill, 'filled in, the sentence has it whole, marked')
+}
+
 async function pages(page, tag) {
   const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
   for (let q = 0; q < 7; q++) { await answer(page, q % 3 !== 0); await think(page); await goOn(page) }
@@ -788,11 +819,13 @@ try {
   await run('grammar', { width: 1100, height: 800 }, async page => {
     await firstRun(page, 'grammar')
     await grammar(page, 'grammar')
+    await fitted(page, 'grammar')
   })
 
   await run('grammar-phone', { width: 390, height: 844 }, async page => {
     await firstRun(page, 'grammar-phone')
     await grammar(page, 'grammar-phone')
+    await fitted(page, 'grammar-phone')
   })
 
   await run('phone', { width: 390, height: 844 }, async page => {

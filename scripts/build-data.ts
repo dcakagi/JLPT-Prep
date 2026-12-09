@@ -110,8 +110,12 @@ for (const f of readdirSync(built)) if (f.endsWith('.json')) rmSync(path.join(bu
 const write = (name: string, data: unknown) => writeFileSync(path.join(built, name), JSON.stringify(data))
 const two = (n: number) => String(n).padStart(2, '0')
 
-/** With this many real sentences a pattern needs none written for a lesson, and can be asked by filling one in. */
+/** With this many real sentences a pattern needs none written for a lesson; and with this many it can be asked
+ * with, it is asked by filling one in. */
 const REAL = 3
+// what to offer in a pattern's place where it is blanked out of a sentence: rows, so only now that the order is set
+const offered = confusable(grammar)
+const asked = (row: number) => offered[row].filter(o => o !== null).length >= REAL
 const index: Index = {
   v: 1,
   built: new Date().toISOString().slice(0, 10),
@@ -130,7 +134,7 @@ const index: Index = {
   },
   g: {
     id: grammar.map(p => p.id), pat: grammar.map(p => p.pat), g: grammar.map(p => p.gloss), l: grammar.map(p => p.level).join(''),
-    u: grammar.map(p => u(grammarUse.get(p)!)), cz: grammar.map(p => p.ex.length >= REAL ? 1 : 0).join(''),
+    u: grammar.map(p => u(grammarUse.get(p)!)), cz: grammar.map((_, row) => asked(row) ? 1 : 0).join(''),
   },
 }
 write('index.json', index)
@@ -156,13 +160,11 @@ const kanjiDetail = (k: KanjiCard): KanjiDetail => {
 }
 for (let c = 0; c * CHUNK.w < words.length; c++) write(`w-${two(c)}.json`, words.slice(c * CHUNK.w, (c + 1) * CHUNK.w).map(wordDetail))
 const text = (t?: string) => t?.trim() || undefined
-// what to offer in a pattern's place where it is blanked out of a sentence: rows, so only now that the order is set
-const offered = confusable(grammar)
 const grammarDetail = (p: Pattern, row: number): GrammarDetail => ({
   short: p.point.short_explanation.trim(), ...(text(p.point.long_explanation) && { long: text(p.point.long_explanation) }),
   ...(text(p.point.formation) && { form: text(p.point.formation) }),
   ...(p.ex.length && { ex: p.ex }), ...(p.ex.length < REAL && p.hx.length && { hx: p.hx }),
-  ...(p.ex.length >= REAL && { cf: offered[row] }),
+  ...(asked(row) && { cf: offered[row] }),
 })
 for (let c = 0; c * CHUNK.g < grammar.length; c++) write(`g-${two(c)}.json`, grammar.slice(c * CHUNK.g, (c + 1) * CHUNK.g).map((p, j) => grammarDetail(p, c * CHUNK.g + j)))
 for (let c = 0; c * CHUNK.k < kanji.length; c++) write(`k-${two(c)}.json`, kanji.slice(c * CHUNK.k, (c + 1) * CHUNK.k).map(kanjiDetail))
@@ -193,6 +195,20 @@ const files = readdirSync(built).filter(f => f.endsWith('.json')).sort()
 const total = files.reduce((a, f) => a + readFileSync(path.join(built, f)).length, 0)
 const sample = (l: number, n: number) => words.filter(w => w.level === l).filter((_, i, all) => i % Math.ceil(all.length / n) === 0)
 /** A sentence with the places marked in it in bold. */
+/** A choice for a blank, as it is shown. */
+const shownAs = (o: number | [number, string]) => typeof o === 'number' ? bare(grammar[o].pat) : o[1]
+/** Every sentence a pattern has, as a blank: what is taken out, and what is offered; own: not as the title has it. */
+const blanks = grammar.flatMap((p, r) => !p.search ? [] : p.ex.flatMap((ex, j) => {
+  const [ja, , , ...marks] = ex, text = plain(ja)
+  if (marks.length < 2) return []
+  const cut: string[] = []
+  let gapped = text
+  for (let k = marks.length - 2; k >= 0; k -= 2) { cut.unshift(text.slice(marks[k]!, marks[k + 1])); gapped = gapped.slice(0, marks[k]) + '＿＿' + gapped.slice(marks[k + 1]) }
+  const right = cut.join('～')
+  return [{ p, ex, right, gapped, offers: offered[r][j], own: !bare(p.pat).split(' / ').includes(right) }]
+}))
+/** About n of a list, evenly through it. */
+const every = <T>(list: T[], n: number) => list.filter((_, i) => i % Math.max(1, Math.ceil(list.length / n)) === 0)
 const bold = ([ja, , , ...marks]: Sentence) => {
   const t = plain(ja)
   let out = '', done = 0
@@ -285,12 +301,38 @@ ${grammar.filter(p => !p.search).map(p => `- N${p.level} ${p.pat}: ${p.why}`).jo
 
 Every pattern looked for, with how many of Tatoeba's sentences have it (and of the Kyoto corpus, where that was
 looked in) and the best one. To mend one, see data/overrides/grammar.json.
-Offered in its place: where a pattern has the ${REAL} sentences to be asked by filling it in, the patterns that may be
-offered as the wrong choices for the best sentence, the likeliest first. The app leaves out those that mean the same.
+Offered in its place: where a pattern has the ${REAL} sentences to be asked by filling it in, what may be offered as
+the wrong choices for the first of them, the likeliest first, each in the form the pattern has in that sentence.
 
 | Level | Pattern | Meaning | Sentences | The best | From | Offered in its place |
 |---|---|---|---|---|---|---|
-${grammar.map((p, row) => !p.search ? '' : `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count}${p.also ? ` + ${p.also}` : ''} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => fromKyoto(ex) ? 'K' : ex[2]).join(' ')} | ${p.ex.length >= REAL ? offered[row][0].map(d => bare(grammar[d].pat)).join('、') : ''} |\n`).join('')}
+${grammar.map((p, row) => !p.search ? '' : `| N${p.level} | ${p.pat} | ${p.gloss.replace(/\|/g, '/')} | ${p.count}${p.also ? ` + ${p.also}` : ''} | ${p.ex.length ? bold(p.ex[0]) : ''} | ${p.ex.map(ex => fromKyoto(ex) ? 'K' : ex[2]).join(' ')} | ${asked(row) ? (offered[row].find(o => o !== null) ?? []).map(shownAs).join('、') : ''} |\n`).join('')}
+
+### The forms patterns are asked in
+
+A sentence seldom has a pattern as its title does. Asked by a blank, the pattern is taken out with its endings
+(に限って, ざるを得ませんでした), and each wrong choice is given the same endings (scripts/lib/inflect.ts). A sentence
+whose form cannot be given to three others is not asked with.
+
+| | ${LEVELS.map(l => `N${l}`).join(' | ')} | all |
+|---|---|---|---|---|---|---|
+${row('Patterns asked by filling in', count(grammar.filter((_, r) => asked(r)), p => p.level))}
+${row('Sentences they are asked with', LEVELS.map(l => blanks.filter(b => b.p.level === l && b.offers).length))}
+${row('Of those, in a form of their own', LEVELS.map(l => blanks.filter(b => b.p.level === l && b.offers && b.own).length))}
+${row('Sentences not asked with', LEVELS.map(l => blanks.filter(b => b.p.level === l && !b.offers).length))}
+
+In a form of their own, a sample to read through: the sentence, what was taken out, and what is offered with it.
+
+| Level | Pattern | Sentence | Taken out | Offered in its place |
+|---|---|---|---|---|
+${every(blanks.filter(b => b.offers && b.own), 150).map(b => `| N${b.p.level} | ${b.p.pat} | ${b.gapped} | ${b.right} | ${b.offers!.slice(0, 6).map(shownAs).join('、')} |`).join('\n')}
+
+Not asked with:
+
+| Level | Pattern | Sentence |
+|---|---|---|
+${blanks.filter(b => !b.offers).map(b => `| N${b.p.level} | ${b.p.pat} | ${bold(b.ex)} |`).join('\n')}
+
 
 The sentences kept from the Kyoto corpus, to read through: their furigana is a machine's, and the pattern is found
 by form, not by sense.

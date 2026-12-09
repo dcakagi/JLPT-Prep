@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { plain } from '../../src/core/furigana.ts'
-import { confusable, finder, hits, learn, parseTitle, patterns, same, search, shortMeaning, toks, withFurigana, type Morph, type Point, type Real } from './grammar.ts'
+import { bare } from '../../src/quiz/cloze.ts'
+import { confusable, finder, fitOf, hits, learn, offerAs, parseTitle, patterns, same, search, shortMeaning, toks, withFurigana, type Fit, type Morph, type Pattern, type Point, type Real } from './grammar.ts'
 
 let tokenise: (text: string) => Morph[]
 beforeAll(async () => {
@@ -9,7 +10,8 @@ beforeAll(async () => {
   tokenise = text => tokenizer.tokenize(text)
 })
 
-const lesson = (title: string, examples: string[], short = "Means 'x'."): Point => ({ title, short_explanation: short, examples: examples.map(jp => ({ jp, en: '' })) })
+/** A lesson; its meaning is its own, as patterns that mean the same are not offered for one another. */
+const lesson = (title: string, examples: string[], short = `Means '${title.replace(/[ -~]/g, '')}'.`): Point => ({ title, short_explanation: short, examples: examples.map(jp => ({ jp, en: '' })) })
 const real = (id: number, ja: string): Real => ({ id, ja, furi: ja, reviewed: true, en: `sentence ${id}`, indexed: true, tokens: [] })
 /** The patterns of some lessons, learned from their examples. */
 const learned = (...lessons: [level: number, point: Point][]) => {
@@ -203,18 +205,139 @@ describe('what is offered in a pattern\'s place', () => {
       [2, lesson('あまり～ない', ['あまり高くない。', 'あまり食べない。', 'あまり好きではない。', 'あまり行かない。'])],
     )
     search(all, [real(1, '彼は一人で行かざるを得なかった。'), real(2, '私は彼に話すことができる。')], tokenise, new Map())
-    const names = (p: number, s = 0) => confusable(all)[p][s].map(d => all[d].pat)
+    const offered = confusable(all)
+    const as = (p: number, s = 0) => offered[p][s]!.map(o => typeof o === 'number' ? bare(all[o].pat) : o[1])
     const at = (pat: string) => all.findIndex(p => p.pat === pat)
-    // after 行か: the one other pattern seen after that form comes first; what ends a clause before what does not
-    const forced = names(at('～ざるを得ない'))
-    expect(forced[0]).toBe('～ずにはいられない')
-    expect(forced).not.toContain('～ざるを得ないほど')
-    expect(forced.at(-1)).toBe('あまり～ない')                                 // two pieces for one blank: only for want of others
-    expect(forced.indexOf('Verb べきだ')).toBeLessThan(forced.indexOf('Noun にとって'))
-    // after 話す: the pattern that follows a verb as the dictionary has it, and closes a clause
-    expect(names(at('Verb ることができる'))[0]).toBe('Verb べきだ')
+    // after 行か: the one other pattern seen after that form comes first. Each is in the past, as the pattern is
+    // there; what cannot be put in the past is not offered
+    expect(all[at('～ざるを得ない')].ex[0].slice(3)).toEqual([7, 15])
+    const forced = as(at('～ざるを得ない'))
+    expect(forced[0]).toBe('ずにはいられなかった')
+    expect(forced).toContain('べきだった')
+    expect(forced).toContain('ことができた')
+    expect(forced.at(-1)).toBe('あまり～なかった')                             // two pieces for one blank: only for want of others
+    expect(forced.some(o => /ほど|ものの|にとって/.test(o)), forced.join(' ')).toBe(false)
+    // after 話す, and as its title has it: the pattern that follows a verb as the dictionary has it, and closes a
+    // clause; what does not inflect is offered too, after what ends a clause as it does
+    const can = as(at('Verb ることができる'))
+    expect(can[0]).toBe('べきだ')
+    expect(can.indexOf('ざるを得ない')).toBeLessThan(can.indexOf('にとって'))
     // a pattern with no sentence kept has no blank to fill
-    expect(confusable(all)[at('Noun にとって')]).toEqual([])
+    expect(offered[at('Noun にとって')]).toEqual([])
+  })
+})
+
+describe('the form a pattern has in a sentence', () => {
+  let all: Pattern[]
+  beforeAll(() => {
+    all = learned(
+      [1, lesson('Noun に限る', ['夏はビールに限る。', '疲れたときは寝るに限る。', '冬は鍋に限る。', '旅行は京都に限る。'])],
+      [2, lesson('～ざるを得ない', ['行かざるを得ない。', '認めざるを得ない。', '彼に頼まざるを得ない。', '笑わざるを得ない。'])],
+      [2, lesson('～かねる', ['私には決めかねる。', '賛成しかねる。', 'その質問には答えかねる。', '理解しかねる。'])],
+      [2, lesson('～しかない', ['待つしかない。', '行くしかない。', 'やるしかない。', '謝るしかない。'])],
+      [3, lesson('～ことだ', ['大切なのは続けることだ。', '早く寝ることだ。', '無理をしないことだ。', '毎日練習することだ。'])],
+      [3, lesson('～にくい', ['この薬は飲みにくい。', '歩きにくい道だ。', '言いにくい話だ。', '分かりにくい説明だ。'])],
+      [4, lesson('Verb ている', ['本を読んでいる。', '雨が降っている。', '彼は寝ている。', '音楽を聞いている。'])],
+      [4, lesson('Verb ておく', ['切符を買っておく。', '窓を開けておく。', '名前を書いておく。', '先に読んでおく。'])],
+      [4, lesson('Verb 続ける', ['彼は走り続ける。', '雨が降り続ける。', '本を読み続ける。', '仕事を続ける。'])],
+      [4, lesson('Verb ようと思う', ['日本に行こうと思う。', '早く寝ようと思う。', '本を買おうと思う。', '彼に会おうと思う。'])],
+      [4, lesson('Verb てくれる', ['兄が手伝ってくれる。', '友達が教えてくれる。', '母が作ってくれる。', '彼が来てくれる。'])],
+      [5, lesson('Noun にします', ['コーヒーにします。', 'これにします。', '明日にします。', '魚にします。'])],
+      [1, lesson('Noun をよそに', ['親の心配をよそに、彼は出かけた。', '反対をよそに、計画は進んだ。', '不安をよそに、彼は笑った。', '批判をよそに、彼は続けた。'])],
+    )
+  })
+  const pattern = (pat: string) => all.find(p => p.pat === pat)!
+  /** A pattern in a sentence, as a blank. */
+  const fit = (pat: string, text: string): Fit | undefined => {
+    const p = pattern(pat), ts = toks(tokenise(text)), hit = hits(ts, p.alts).sort((a, b) => b.size - a.size)[0]
+    expect(hit, `${pat} in ${text}`).toBeDefined()
+    return fitOf(p, hit, ts)
+  }
+  /** What is taken out of the sentence, and the endings it has. */
+  const blank = (pat: string, text: string) => { const f = fit(pat, text); return f && [f.spans.map(([a, b]) => text.slice(a, b)).join('～'), f.tail?.join(' ')] }
+
+  it('is taken out with its endings', () => {
+    expect(blank('Noun に限る', '彼女に限ってそんなことはない。')).toEqual(['に限って', 'て'])
+    expect(blank('～ざるを得ない', '彼は行かざるを得なかった。')).toEqual(['ざるを得なかった', 'た'])
+    expect(blank('～かねる', '私には決めかねます。')).toEqual(['かねます', 'ます'])
+    expect(blank('～かねる', '私には決めかねています。')).toEqual(['かねて', 'て'])
+    expect(blank('～にくい', 'この道は歩きにくかった。')).toEqual(['にくかった', 'た'])
+    expect(blank('～にくい', 'この道は歩きにくくない。')).toEqual(['にくくない', 'ない'])
+    expect(blank('Verb ている', '本を読んでいました。')).toEqual(['でいました', 'ます た'])
+    expect(blank('Verb ておく', '切符を買っておけばよかった。')).toEqual(['ておけば', 'ば'])
+    expect(blank('Noun にします', '今日は魚にしましょう。')).toEqual(['にしましょう', 'ます う'])
+    expect(blank('Verb 続ける', '仕事を続けなさい。')).toEqual(['続け', 'stem'])
+  })
+  it('is plain or polite as the sentence has it, whatever its title is', () => {
+    expect(blank('Noun に限る', '夏はビールに限る。')).toEqual(['に限る', ''])
+    expect(blank('Noun にします', '私はコーヒーにします。')).toEqual(['にします', 'ます'])
+    expect(blank('～ことだ', '大切なのは続けることです。')).toEqual(['ことです', 'ます'])
+    expect(blank('～ことだ', '大切なのは続けることでした。')).toEqual(['ことでした', 'ます た'])
+    // a pattern that ends in ない is polite as the verb before it is, or as ありません
+    expect(blank('～ざるを得ない', '彼は行かざるを得ません。')).toEqual(['ざるを得ません', 'ます'])
+    expect(blank('～ざるを得ない', '彼は行かざるを得ませんでした。')).toEqual(['ざるを得ませんでした', 'ます た'])
+    expect(blank('～しかない', '待つしかありません。')).toEqual(['しかありません', 'ます'])
+    // and the copula's negative is its own
+    expect(blank('～ことだ', 'それは恥ずかしいことではない。')).toEqual(['ことではない', 'ない'])
+    expect(blank('～ことだ', 'それは恥ずかしいことではありません。')).toEqual(['ことではありません', 'ます ん'])
+  })
+  it('leaves the よう of a verb with the verb', () => {
+    expect(blank('Verb ようと思う', '来年は日本に行こうと思います。')).toEqual(['と思います', 'ます'])
+    expect(blank('Verb ようと思う', '早く寝ようと思った。')).toEqual(['と思った', 'た'])
+    expect(fit('Verb ようと思う', '早く寝ようと思った。')!.trim).toBe(true)
+  })
+  it('is not asked where its form is not one the endings make', () => {
+    expect(fit('Verb てくれる', '生きる意味を教えてくれ。')).toBeUndefined()        // told to: no ending says so
+    expect(fit('Verb 続ける', '彼は走り続け、倒れた。')).toMatchObject({ tail: ['stem'], open: true })
+  })
+  it('says whether a clause is left open after it, and what the word before it takes', () => {
+    expect(fit('Noun に限る', '彼女に限ってそんなことはない。')).toMatchObject({ open: true })
+    expect(fit('～かねる', '私には決めかねています。')!.open).toBeUndefined()        // the て is taken up by いる
+    expect(fit('Verb ておく', '切符を買っておけば、間に合った。')).toMatchObject({ open: true, te: { te: true, ta: true, voiced: false } })
+    expect(fit('Verb ておく', '切符を買っておけばよかった。')!.open).toBeUndefined()   // ばよかった is one thing said
+    expect(fit('Verb 続ける', '仕事を続けなければならない。')).toMatchObject({ tail: ['ない', 'ば'] })
+    expect(fit('Verb 続ける', '仕事を続けなければならない。')!.open).toBeUndefined()
+    expect(fit('Verb ている', '本を読んでいました。')!.te).toEqual({ te: true, ta: true, voiced: true })
+    expect(fit('～かねる', '私には決めかねます。')).toMatchObject({ short: false })
+    expect(fit('～ざるを得ない', '彼は行かざるを得なかった。')).toMatchObject({ short: true })
+    expect(fit('～ざるを得ない', '彼は行かざるを得なかった。')!.te).toBeUndefined()   // 行か takes neither て nor た
+  })
+
+  it('gives another pattern the same endings', () => {
+    const into = (d: string, f: Fit) => offerAs(pattern(d), f)?.as
+    const past = fit('～ざるを得ない', '彼は行かざるを得なかった。')!
+    expect(into('～かねる', past)).toBe('かねた')
+    expect(into('～しかない', past)).toBe('しかなかった')
+    expect(into('～ことだ', past)).toBe('ことだった')
+    expect(into('～にくい', past)).toBe('にくかった')
+    expect(into('Noun にします', past)).toBe('にした')                              // as plain as the pattern is there
+    expect(into('Noun をよそに', past)).toBeUndefined()                             // does not inflect
+    expect(into('Verb ている', past)).toBeUndefined()                               // 行か does not take て
+    const polite = fit('～かねる', '私には決めかねます。')!
+    expect(into('～ざるを得ない', polite)).toBe('ざるを得ません')
+    expect(into('～しかない', polite)).toBe('しかありません')
+    expect(into('～ことだ', polite)).toBe('ことです')
+    expect(into('～にくい', polite)).toBe('にくいです')
+    expect(into('Noun に限る', polite)).toBe('に限ります')
+    expect(into('Verb ている', polite)).toBe('ています')                            // 決め takes て
+    const te = fit('～かねる', '私には決めかねています。')!
+    expect(into('～ざるを得ない', te)).toBe('ざるを得なくて')
+    expect(into('Verb 続ける', te)).toBe('続けて')
+    expect(into('Noun をよそに', te)).toBeUndefined()                               // before いる only a verb will do
+    expect(into('Noun をよそに', fit('Noun に限る', '彼女に限ってそんなことはない。')!)).toBe('をよそに')
+    // after 読ん, て is で; and the passive is the sentence's own, not an ending to hand on
+    const read = fit('Verb ている', '本を読んでいました。')!
+    expect(into('Verb ておく', read)).toBe('でおきました')
+    expect(into('Verb てくれる', read)).toBe('でくれました')
+    expect(offerAs(pattern('～かねる'), { ...past, tail: ['られる', 'ない'] })?.as).toBe('かねない')
+    // without the よう a verb is in, only others that begin with it will do
+    expect(into('～かねる', fit('Verb ようと思う', '早く寝ようと思った。')!)).toBeUndefined()
+  })
+  it('gives nothing but the title where the pattern is as its title has it', () => {
+    const base = fit('Noun に限る', '夏はビールに限る。')!
+    expect(offerAs(pattern('～かねる'), base)).toEqual({ as: 'かねる', plain: true })
+    expect(offerAs(pattern('Noun にします'), base)).toEqual({ as: 'にする', plain: false })
+    expect(offerAs(pattern('Noun をよそに'), base)).toEqual({ as: 'をよそに', plain: true })
   })
 })
 

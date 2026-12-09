@@ -44,11 +44,16 @@ export type WordDetail = { a?: string[]; kn?: string[]; s: { p: string; g: strin
  * that means where it is known. Its example sentences are those of the words it is in. */
 export type KanjiDetail = { m: string[]; gr?: number; st?: string[]; parts?: [part: string, means: string][] }
 
-/** short, long: explanations. form: how it is formed. ex: real sentences; hx: examples written for the lesson,
- * with a machine's furigana: given where there are few real ones. cf: where the pattern is asked by filling it in
- * (cz), for each real sentence the rows of the patterns to offer in its place, the likeliest to be taken for it
- * first. */
-export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: Sentence[]; cf?: number[][] }
+/** What is offered for a blank in place of the pattern taken out: another pattern, by its row; with the form it
+ * is shown in where that is not as its title has it. A sentence has に限る as に限って, and then every choice is
+ * in that form: にすぎなくて, かねて. */
+export type Offer = number | [row: number, as: string]
+
+/** short, long: explanations. form: how it is formed. ex: real sentences, the pattern marked in each with the
+ * endings it has there; hx: examples written for the lesson, with a machine's furigana: given where there are few
+ * real ones. cf: where the pattern is asked by filling it in (cz), for each real sentence what to offer in its
+ * place, the likeliest to be taken for it first; or null, where the sentence is not one to ask with. */
+export type GrammarDetail = { short: string; long?: string; form?: string; ex?: Sentence[]; hx?: Sentence[]; cf?: (Offer[] | null)[] }
 
 export const KEYS = ['k', 'w', 'g'] as const
 export type Key = typeof KEYS[number]

@@ -12,7 +12,9 @@ answer checking are adapted here (MIT).
 - **Learn**: an endless stream of questions with no due dates. Each is the one most worth asking now: something
   about to be forgotten, or the most useful thing not yet met. What lies well below your level is taken as known.
 - Kanji and words are asked by choice among four while new, and by typing reading and meaning once known. Grammar
-  patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning.
+  patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning. As in
+  the test, every choice is in the form the blank needs: where the sentence has に限る as に限って, or かねる as
+  かねました, the other choices are inflected the same way.
 - Every card shows real example sentences (Tatoeba), with furigana over the kanji you have not learned; kanji
   cards have stroke order and components. Formal grammar that Tatoeba rarely uses also draws on Japanese
   Wikipedia articles translated by NICT. A bad example can be flagged, an item hidden, a note added.

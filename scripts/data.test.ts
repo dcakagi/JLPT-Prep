@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { plain } from '../src/core/furigana.ts'
 import { hasKanji, isKana, kanjiOf } from '../src/core/ja.ts'
 import { CHUNK, type GrammarDetail, type Index, type KanjiDetail, type WordDetail } from '../src/data/types.ts'
-import { bare } from '../src/quiz/cloze.ts'
+import { bare, taken } from '../src/quiz/cloze.ts'
 
 const dir = path.join(import.meta.dirname, '../data')
 const read = <T>(name: string) => JSON.parse(readFileSync(path.join(dir, 'built', name), 'utf8')) as T
@@ -117,23 +117,34 @@ describe('built data', () => {
   it('has sentences for every grammar pattern it can: real ones first, each with the pattern where it is said to be', () => {
     const files = readdirSync(path.join(dir, 'built')).filter(f => f.startsWith('g-')).sort()
     const real = [0, 0, 0, 0, 0, 0], none: string[] = []
-    let row = 0, kyoto = 0
+    let row = 0, kyoto = 0, blanks = 0, own = 0, unasked = 0
     for (const file of files) for (const item of read<GrammarDetail[]>(file)) {
       const pat = g.pat[row], level = +g.l[row], fill = g.cz[row++] === '1'
       const ex = item.ex ?? [], hx = item.hx ?? []
       expect(ex.length, pat).toBeLessThanOrEqual(5)
-      // with three real sentences a pattern can be asked by filling one in, and needs none written for a lesson
-      expect(fill, pat).toBe(ex.length >= 3)
-      expect(hx.length > 0, pat).toBe(!fill)
-      if (fill) real[level]++
+      // with three real sentences a pattern needs none written for a lesson; with three it can be asked with, it is
+      // asked by filling one in
+      expect(hx.length > 0, pat).toBe(ex.length < 3)
+      if (ex.length >= 3) real[level]++
       if (!ex.length && !hx.length) none.push(pat)
-      // what is offered in its place, for each sentence it may be asked with: other patterns, and enough of them
       expect(item.cf?.length, pat).toBe(fill ? ex.length : undefined)
-      for (const rows of item.cf ?? []) {
-        expect(rows.length, pat).toBeGreaterThanOrEqual(6)
-        expect(new Set(rows).size, pat).toBe(rows.length)
-        for (const r of rows) expect(Number.isInteger(r) && r >= 0 && r < g.id.length && r !== row - 1 && bare(g.pat[r]) !== bare(pat) && bare(g.pat[r]) !== '', `${pat}: ${g.pat[r]}`).toBe(true)
-      }
+      if (fill) expect(item.cf!.filter(Boolean).length, pat).toBeGreaterThanOrEqual(3)
+      // what is offered in its place, for each sentence it is asked with: other patterns, each in the form the
+      // pattern has there, none the same as it or as another, and three at least where that form is its own
+      const titles = bare(pat).split(' / ')
+      item.cf?.forEach((offers, j) => {
+        blanks++
+        if (!offers) { unasked++; return }
+        const right = taken(ex[j]), said = offers.map(o => typeof o === 'number' ? bare(g.pat[o]) : o[1])
+        expect(right, `${pat}: ${plain(ex[j][0])}`).not.toBe('')
+        if (!titles.includes(right)) { own++; expect(offers.length, `${pat}: ${right}`).toBeGreaterThanOrEqual(3) }
+        expect(new Set(said).size, `${pat}: ${said}`).toBe(said.length)
+        for (const o of offers) {
+          const r = typeof o === 'number' ? o : o[0]
+          expect(Number.isInteger(r) && r >= 0 && r < g.id.length && r !== row - 1 && bare(g.pat[r]) !== bare(pat), `${pat}: ${g.pat[r]}`).toBe(true)
+        }
+        for (const label of said) expect(label !== '' && label !== right && !/[A-Za-z\s]/.test(label.replace(' / ', '')), `${pat}: ${label}`).toBe(true)
+      })
       if (fill) expect(bare(pat), pat).not.toBe('')
       // real sentences are Tatoeba's, by number, then the Kyoto corpus's, by article, no two of one article
       const from = ex.map(([, , src]) => typeof src === 'number' ? 0 : 1)
@@ -158,6 +169,11 @@ describe('built data', () => {
     const of = perLevel(g.l)
     ;[0.65, 0.85, 0.82, 0.74, 0.4].forEach((floor, i) => expect(real[5 - i] / of[i], `N${5 - i}`).toBeGreaterThan(floor))
     expect(kyoto).toBeGreaterThan(120)
+    // asked by a blank: some 2,700 sentences when last built, 400 of them with the pattern in a form of its own
+    // (に限って, かねます), and few that could not be asked with
+    expect(blanks).toBeGreaterThan(2400)
+    expect(own).toBeGreaterThan(300)
+    expect(unasked / blanks).toBeLessThan(0.03)
   })
 
   it('has every kanji drawn, with as many strokes as it has', () => {
