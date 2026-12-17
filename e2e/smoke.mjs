@@ -44,6 +44,17 @@ const stored = (page, key) => page.evaluate(key => new Promise((done, fail) => {
   }
 }), key)
 
+/** Every card kept in the browser, by the item's name. */
+const cardsNow = page => page.evaluate(() => new Promise((done, fail) => {
+  const open = indexedDB.open('jlpt-prep')
+  open.onerror = () => fail(open.error)
+  open.onsuccess = () => {
+    const store = open.result.transaction('cards').objectStore('cards'), keys = store.getAllKeys(), values = store.getAll()
+    values.onsuccess = () => { open.result.close(); done(Object.fromEntries(keys.result.map((k, i) => [k, values.result[i]]))) }
+    values.onerror = () => fail(values.error)
+  }
+}))
+
 let failed = 0
 const check = (ok, what) => { console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`); if (!ok) failed++ }
 
@@ -200,7 +211,8 @@ async function lookUp(page, tag) {
 
 /** Thirty days pass (in steps: the clock takes no more than 24 days at once). */
 const monthOn = async page => { for (let d = 0; d < 3; d++) await page.clock.fastForward(10 * 86_400_000) }
-const goOn = async page => { await page.getByRole('button', { name: /Next/ }).click(); await ready(page) }
+/** On to the next question: by Next, or after a right answer by Easy, which takes its place. */
+const goOn = async page => { await page.locator('.after .go').click(); await ready(page) }
 
 /** Goes on, answering rightly, until a question is typed, about a word written like no other; false if none comes. */
 async function untilTyped(page, most = 40) {
@@ -247,7 +259,7 @@ async function typed(page, tag) {
   const ok = () => page.locator('.bar').innerText()
   await page.getByRole('button', { name: 'I was right' }).click()
   check(await page.locator('.verdict.good').count() === 1 && await page.locator('.typed .field.wrong').count() === 0, 'and "I was right" overrules it')
-  check(/in (about )?\d+ (days|months|years|weeks)|in a /.test(await page.locator('.verdict').innerText()), `and the card is as if it had been right: ${await page.locator('.verdict').innerText()}`)
+  check(/^\d+ (days?|months?|years?)$/.test(await page.locator('.grades .go .when').innerText()), `and the card is as if it had been right: ${await page.locator('.grades .go .when').innerText()}`)
   void ok
   await think(page)
   await goOn(page)
@@ -560,7 +572,7 @@ async function checking(page, tag) {
     asked.push(form)
     if (q % 5 === 2) missed.push(form)
     await think(page)
-    await page.getByRole('button', { name: /Next/ }).click()
+    await page.locator('.after .go').click()
     if (q < 19) await ready(page)
   }
   check(new Set(asked).size === 20 && asked.every(f => index.w.f.some((w, row) => w === f && index.w.l[row] === '4')), 'each an N4 word, none twice')
@@ -619,7 +631,7 @@ async function starring(page, tag, keys) {
   if (keys) { await page.keyboard.press('s'); check(await on() === 'false', 'and S takes the star off again'); await page.keyboard.press('s') }
   await shot(page, `${tag}-1-answer`)
   await think(page)
-  await page.getByRole('button', { name: /Next/ }).click()
+  await page.locator('.after .go').click()
   await ready(page)
   // from a card looked up: a pattern above the level, never asked, and a word far below it
   const sheet = page.locator('.sheet')
@@ -663,7 +675,7 @@ async function starring(page, tag, keys) {
     asked.push(await answer(page, q !== 0))
     if (q === 0) check(await on() === 'true', 'each says that it is starred')
     await think(page)
-    await page.getByRole('button', { name: /Next/ }).click()
+    await page.locator('.after .go').click()
     if (q < 2) await ready(page)
   }
   check(JSON.stringify([...asked].sort()) === JSON.stringify(['学校', pattern, first].sort()), `each of them once (${asked.join(' ')})`)
@@ -690,6 +702,56 @@ async function starring(page, tag, keys) {
   check(await page.locator('.list li').count() === 0 && !/\(/.test(await all.innerText()), 'and the stars of all that is listed can be taken off at once')
   await all.click()
   check(await page.locator('.list li').count() === 60 && /#browse\/a\/0\/all/.test(page.url()), 'from there, back to everything')
+}
+
+/** "a few minutes", "2 hours", "7 months", as said under a grade: in days. */
+const inDays = when => { const [, n, unit] = /^(\d+) (minute|hour|day|month|year)s?$/.exec(when) ?? [0, 0, 'minute']; return +n * { minute: 1 / 1440, hour: 1 / 24, day: 1, month: 30.4, year: 365 }[unit] }
+/** The names the item of the answer on screen, asked as `form`, can have: a pattern's, or a kanji's and words'. */
+async function namesOf(page, form) {
+  const pattern = await page.locator('.answer .form').first().evaluate(el => el.classList.contains('pattern'))
+  return pattern ? ['g:' + index.g.id[index.g.pat.indexOf(form)]] : ['k:' + form, ...rowsOf(form).map(row => 'w:' + index.w.id[row])]
+}
+const cardOf = async (page, names) => { const all = await cardsNow(page); return names.map(n => all[n]).find(Boolean) }
+const memories = c => [c.m.s, ...(c.r ? [c.r.s] : [])]
+
+/** A right answer graded once its card is seen: three buttons, hard, medium and easy, each saying when the item
+ * would come back. Hard: a guess, learned again and asked within minutes, and not counted as right. Medium: known
+ * only from the choices, asked again within the day where easy would wait months. keys: by H and M. */
+async function grading(page, tag, keys) {
+  const fitsNow = async () => !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+  const hard = await answer(page, true)
+  const names = await page.locator('.grades .name').allInnerTexts(), whens = await page.locator('.grades .when').allInnerTexts()
+  check(names.length === 3 && /^Hard/.test(names[0]) && /^Medium/.test(names[1]) && /^Easy/.test(names[2]), `a right answer is graded hard, medium or easy (${names.join(' / ').replace(/\n/g, ' ')})`)
+  check(whens[0] === 'a few minutes' && inDays(whens[1]) > 0 && inDays(whens[1]) < inDays(whens[2]), `each says when the item would come back (${whens.join(' / ')})`)
+  check(/Right\. How well did you know it\?/.test(await page.locator('.verdict').innerText()), 'and the answer asks for it')
+  check(await page.locator('.grades .go').evaluate(el => el === document.activeElement), 'easy has the focus, as Next had')
+  await shot(page, `${tag}-1-graded`)
+  check(await fitsNow(), 'the grades fit the screen')
+  const hardNames = await namesOf(page, hard)
+  if (keys) await page.keyboard.press('h'); else await page.getByRole('button', { name: /^Hard/ }).click()
+  await ready(page)
+  const guessed = await cardOf(page, hardNames)
+  check(guessed && memories(guessed).every(s => s < 1 / 24) && guessed.l === 1, `graded hard${keys ? ' by H' : ''}, it is learned again, as if missed`)
+
+  // medium, on the next right answer to an item never asked before
+  let medium = await answer(page, true)
+  for (let q = 0; q < 5 && (medium === hard || await page.locator('.meta', { hasText: 'review' }).count()); q++) { await goOn(page); medium = await answer(page, true) }
+  const [, mediumWhen, easyWhen] = await page.locator('.grades .when').allInnerTexts(), mediumNames = await namesOf(page, medium)
+  if (keys) await page.keyboard.press('m'); else await page.getByRole('button', { name: /^Medium/ }).click()
+  await ready(page)
+  const known = await cardOf(page, mediumNames)
+  check(known && memories(known).every(s => s >= 0.5 && s <= 2) && inDays(mediumWhen) < inDays(easyWhen), `graded medium${keys ? ' by M' : ''}, it has a day's memory: back in ${mediumWhen}, where easy said ${easyWhen}`)
+
+  // the guess comes back within minutes
+  let back = false
+  for (let q = 0; q < 15 && !back; q++) {
+    back = (await answer(page, true)) === hard
+    await think(page, 40)
+    await goOn(page)
+  }
+  check(back, 'what was guessed comes back within the sitting')
+  const days = Object.values(await stored(page, 'days') ?? {}), n = days.reduce((a, d) => a + d.n, 0), ok = days.reduce((a, d) => a + d.ok, 0)
+  check(n > 2 && ok === n - 1, `and the day counts it as not right (${ok} of ${n})`)
 }
 
 async function firstRun(page, tag) {
@@ -814,6 +876,16 @@ try {
   await run('starred-phone', { width: 390, height: 844 }, async page => {
     await firstRun(page, 'starred-phone')
     await starring(page, 'starred-phone', false)
+  })
+
+  await run('grading', { width: 1100, height: 800 }, async page => {
+    await firstRun(page, 'grading')
+    await grading(page, 'grading', true)
+  })
+
+  await run('grading-phone', { width: 390, height: 844 }, async page => {
+    await firstRun(page, 'grading-phone')
+    await grading(page, 'grading-phone', false)
   })
 
   await run('grammar', { width: 1100, height: 800 }, async page => {

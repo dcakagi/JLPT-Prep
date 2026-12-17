@@ -4,7 +4,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { pKnown } from '../core/placement.ts'
 import { GRAMMAR, KANJI, WORD } from '../core/queue.ts'
-import { DAY, MIN, status } from '../core/srs.ts'
+import { DAY, MIN, SHAKY, status } from '../core/srs.ts'
 import { edge, makeData, shown } from '../data/deck.ts'
 import type { Index } from '../data/types.ts'
 import { exportBackup, importBackup, parseBackup } from './backup.ts'
@@ -190,6 +190,100 @@ describe('an answer taken back, and a kanji named', () => {
     await s.tripped(gaku, ['r'], T0)
     expect(status(s.study.cards[gaku])).toBe('learning')
     expect(s.reads('学')).toBe(false)
+  })
+})
+
+describe('a right answer graded, once the card is seen', () => {
+  /** A learner at N2, and the first question asked of them: an item never seen. */
+  async function start() {
+    const store = memoryStore(), s = await Session.open(data, store, {}, T0)
+    await s.setLevel(2)
+    const a = s.next(T0)!
+    expect(a.kind).toBe('new')
+    return { s, store, a }
+  }
+
+  it('hard: a guess is a miss, for the card, the level and the day', async () => {
+    const one = await start(), two = await start()
+    await one.s.answer(one.a, right, T0, 0.5)
+    expect(status(one.s.study.cards[one.a.i])).toBe('known')
+    await one.s.amend(one.a, { ...right, grade: 'hard' })
+    // as a learner who said at once they did not know it
+    await two.s.answer({ i: one.a.i, kind: 'new' }, wrong, T0, 0.5)
+    expect(one.s.study.cards[one.a.i]).toEqual(two.s.study.cards[one.a.i])
+    expect(status(one.s.study.cards[one.a.i])).toBe('learning')
+    expect(one.s.study.places).toEqual(two.s.study.places)
+    expect(one.s.study.fits).toEqual(two.s.study.fits)
+    expect(one.s.today(T0)).toEqual({ n: 1, ok: 0, fresh: 1 })
+    // and it is what was written
+    const again = await Session.open(data, one.store, {}, T0)
+    expect(again.study.cards[one.a.i]).toEqual(two.s.study.cards[one.a.i])
+    expect(again.study.fits).toEqual(two.s.study.fits)
+    expect(again.today(T0).ok).toBe(0)
+  })
+
+  it('medium: known for the level, but asked again within the day; and graded anew, as it was', async () => {
+    const one = await start(), two = await start()
+    await one.s.answer(one.a, right, T0, 0.5)
+    await two.s.answer({ i: one.a.i, kind: 'new' }, right, T0, 0.5)
+    const easy = one.s.study.cards[one.a.i]!
+    await one.s.amend(one.a, { ...right, grade: 'medium' })
+    const c = one.s.study.cards[one.a.i]!
+    expect(c.m.s).toBe(SHAKY * 1.25)
+    expect(easy.m.s).toBeGreaterThan(30)
+    expect(one.s.dueIn(one.a.i, T0)).toBeLessThan(3 / 24)
+    expect(one.s.study.fits).toEqual(two.s.study.fits)
+    expect(one.s.study.places).toEqual(two.s.study.places)
+    expect(one.s.today(T0)).toEqual({ n: 1, ok: 1, fresh: 1 })
+    expect((await Session.open(data, one.store, {}, T0)).study.cards[one.a.i]).toEqual(c)
+    await one.s.amend(one.a, { ...right, grade: 'hard' })
+    await one.s.amend(one.a, right)
+    expect(one.s.study.cards[one.a.i]).toEqual(easy)
+    expect(one.s.study.fits).toEqual(two.s.study.fits)
+    expect(one.s.today(T0).ok).toBe(1)
+  })
+
+  it('says beforehand when each grade would bring the item back, and changes nothing by it', async () => {
+    const { s, a } = await start()
+    await s.answer(a, right, T0, 0.5)
+    const cards = [...s.study.cards], fits = [...s.study.fits], ll = s.study.places.map(p => p.ll.slice())
+    const [hard, medium, easy] = (['hard', 'medium', 'easy'] as const).map(g => s.dueIf(a, g, T0)!)
+    expect(hard).toBeLessThan(5 * MIN / DAY)
+    expect(medium).toBeGreaterThan(hard)
+    expect(easy).toBeGreaterThan(10 * medium)
+    expect(easy).toBe(s.dueIn(a.i, T0))
+    expect(s.study.cards).toEqual(cards)
+    expect(s.study.fits).toEqual(fits)
+    expect(s.study.places.map(p => p.ll)).toEqual(ll)
+    await s.amend(a, { ...right, grade: 'medium' })
+    expect(s.dueIn(a.i, T0)).toBe(medium)
+    // of an answer that is no longer the last, nothing
+    const b = s.next(T0 + MIN)!
+    await s.answer(b, right, T0 + MIN)
+    expect(s.dueIf(a, 'hard', T0 + MIN)).toBeUndefined()
+    await s.amend(a, { ...right, grade: 'hard' })
+    expect(s.dueIn(a.i, T0)).toBe(medium)
+  })
+
+  it('of a review: medium keeps the memory as it was and credits no kanji; hard is a miss', async () => {
+    const school = data.at.get('w:1206730:学校')!, [gaku, kou] = data.deck.parts[school]!
+    const s = await Session.open(data, memoryStore(), {}, T0)
+    await s.setLevel(2)
+    await s.mark([school, gaku, kou], true, T0)
+    const later = T0 + 30 * DAY, a = { i: school, kind: 'review' as const }, was = s.study.cards[school]!, kanji = s.study.cards[gaku]
+    await s.answer(a, right, later)
+    expect(s.study.cards[school]!.m.s).toBeGreaterThan(was.m.s)
+    expect(s.study.cards[gaku]).not.toEqual(kanji)                       // easy: its kanji were read too
+    await s.amend(a, { ...right, grade: 'medium' })
+    expect(s.study.cards[school]!.m).toEqual({ s: was.m.s, t: later })
+    expect(s.study.cards[school]!.r).toEqual({ s: was.r!.s, t: later })
+    expect(s.study.cards[gaku]).toEqual(kanji)
+    expect(s.today(later)).toEqual({ n: 1, ok: 1, fresh: 0 })
+    await s.amend(a, { ...right, grade: 'hard' })
+    expect(status(s.study.cards[school])).toBe('learning')
+    expect(s.study.cards[school]!.l).toBe(1)
+    expect(status(s.study.cards[gaku])).toBe('known')                    // a miss counts against the word alone
+    expect(s.today(later)).toEqual({ n: 1, ok: 0, fresh: 0 })
   })
 })
 
@@ -395,6 +489,10 @@ describe('a pattern that has gained sentences to be filled in', () => {
     const c = s.study.cards[i]!
     expect(c.r).toEqual({ s: 40, t: T0 })
     expect(c.k0).toBe(3)
+    // one whose meaning was known only from the choices stays so
+    const j = data.deck.two.findIndex((two, j) => two === 1 && data.deck.kind[j] === GRAMMAR && j !== i)
+    await store.write([{ store: 'cards', key: data.id[j], value: { m: { s: 1, t: T0 }, n: 1, l: 0, k0: 5, g: 0.25, c: T0 } }])
+    expect((await Session.open(data, store, {}, T0 + DAY)).study.cards[j]!.k0).toBe(7)
     // and each memory moves by its own answer
     await s.answer({ i, kind: 'review' }, { meaning: true, other: false }, T0 + 30 * DAY)
     expect(s.study.cards[i]!.m.s).toBeGreaterThan(40)

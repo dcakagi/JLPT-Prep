@@ -1,6 +1,6 @@
 // The first test is adapted from kanly's src/memory.test.ts (MIT, Copyright (c) 2026 Piotr Migdał).
 import { expect, it } from 'vitest'
-import { B, CONFIRMED, DAY, MIN, RELEARNED, S0, S1, answer, asked, credit, found, held, lapse, meet, missedFor, recall, status, type Mem } from './srs.ts'
+import { B, CONFIRMED, DAY, MIN, RELEARNED, S0, S1, SHAKY, answer, asked, credit, found, held, lapse, meet, missedFor, recall, status, type Mem } from './srs.ts'
 
 it('a memory lasts longer after each recall, the more the nearer it was to forgotten', () => {
   const c: Mem = { s: S0, t: 0 }
@@ -84,4 +84,36 @@ it('credit moves a memory as a right answer does, counts no question, and cannot
   const back = lapse(later, 'r', 31 * DAY)
   expect(status(back, 'r')).toBe('learning')
   expect(status(back, 'm')).toBe('known')
+})
+
+it('a right answer known only from the choices leaves the memory as it was, and a day after a wait', () => {
+  const learned: Mem = { s: S0, t: 0 }
+  expect(asked(learned, true, 3 * MIN, true).s).toBe(SHAKY)               // a day, where a recall makes days
+  expect(SHAKY).toBeLessThan(S1)
+  expect(asked(learned, true, 1000, true).s).toBeLessThan(asked(learned, true, 1000).s)  // asked again at once: little shown
+  expect(asked(learned, true, 1000, true).s).toBeLessThan(0.02)
+  const old: Mem = { s: 200, t: 0 }
+  expect(asked(old, true, 30 * DAY, true)).toEqual({ s: 200, t: 30 * DAY })  // asked again after the same wait, not a longer one
+  expect(asked(old, true, 30 * DAY).s).toBeGreaterThan(400)
+  // late, it was all but forgotten: a recall gains much, a choice recognised nothing
+  const late = asked({ s: 10, t: 0 }, true, 60 * DAY, true)
+  expect(late.s).toBe(10)
+  expect(asked({ s: 10, t: 0 }, true, 60 * DAY).s).toBeGreaterThan(100)
+})
+
+it('a first quiz known only from the choices: a day\'s memory, and never taken as known all along', () => {
+  const easy = meet(0, true, true, true, 0.5, 1 / 16, 0.5), medium = meet(0, true, true, true, 0.5, 1 / 16, 0.5, true)
+  expect(easy.m.s).toBeGreaterThan(100)
+  expect([medium.m.s, medium.r!.s]).toEqual([SHAKY * 1.25, SHAKY * 1.25])  // spread as any memory found
+  expect([medium.k0, medium.l, status(medium)]).toEqual([7, 0, 'known'])
+  expect(meet(0, false, true, false, 0.5, 1 / 4, 0.5, true).k0).toBe(5)
+  expect(meet(0, true, false, false, 0.5, 1 / 16, 0.5, true).k0).toBe(0)  // nothing right, nothing graded
+  // right again days later, easily: it grows by that recall, and is not put off for years
+  const again = answer(medium, true, true, 3 * DAY)
+  expect(again.m.s).toBeGreaterThan(medium.m.s * 5)
+  expect(again.m.s).toBeLessThan(100)
+  // nor is a first quiz known outright, when the next answer was known only from the choices
+  const guess = meet(0, true, true, true, 0.1, 1 / 4, 0.5)
+  expect(answer(guess, true, true, 3 * DAY).m.s).toBeGreaterThanOrEqual(CONFIRMED * 0.75)
+  expect(answer(guess, true, true, 3 * DAY, true).m.s).toBe(guess.m.s)
 })

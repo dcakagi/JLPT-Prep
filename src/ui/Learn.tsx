@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCALE } from '../core/placement.ts'
 import { GRAMMAR, hash, KANJI, WORD, type Ask, type Kind } from '../core/queue.ts'
-import { status, type Aspect } from '../core/srs.ts'
+import { status, type Aspect, type Grade } from '../core/srs.ts'
 import type { Result } from '../core/study.ts'
 import { rowOf, shown } from '../data/deck.ts'
 import { detail } from '../data/load.ts'
@@ -21,6 +21,15 @@ import { useSession } from './useSession.ts'
  * choices are Japanese. blank: for a pattern asked by its use, the sentence it is to be put back into. */
 type Step = { of: Aspect; asks: string; choices: Choices; ja?: boolean; blank?: Sentence }
 const DONT_KNOW = -1
+
+/** How well a right answer was known, said once the card is seen: each a button, easy the one Enter presses. key:
+ * the key that presses it; means: what it says, of a question by choices and of one typed. */
+const GRADES: { g: Grade; name: string; key: string; means: string; typed?: string }[] = [
+  { g: 'hard', name: 'Hard', key: 'H', means: 'Guessed it: learn it again, as if missed' },
+  { g: 'medium', name: 'Medium', key: 'M', means: 'Knew it only from the choices: ask it again sooner', typed: 'Unsure of it: ask it again sooner' },
+  { g: 'easy', name: 'Easy', key: '⏎', means: 'Knew it' },
+]
+const BY_KEY: Record<string, Grade> = { h: 'hard', m: 'medium', e: 'easy' }
 
 /** A sentence a pattern is asked with: the pattern left out until it is chosen, then put back and marked. The
  * translation gives much of the answer away, so it is shown only when asked for, or once all is answered (tell). */
@@ -146,21 +155,33 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
     setResult(r)
     wrote(s.amend(q.ask, r))
   }, [q, result, s, wrote])
-  const next = useCallback(() => {
-    applyUpdate()
+  // on to the next question; after a right answer, graded: easy is the answer as it was judged, the others judge
+  // it anew. A new version of the app is taken up between questions, once that is written
+  const next = useCallback((grade?: Grade) => {
+    const anew = grade && grade !== 'easy' && q && result ? s.amend(q.ask, { ...result, grade }) : undefined
+    if (anew) {
+      wrote(anew)
+      if (run && grade === 'hard') setTally(all => [...all.slice(0, -1), false])
+      anew.then(applyUpdate, () => {})
+    } else applyUpdate()
     setPicked([]); setResult(undefined); setSent([]); setPeek(undefined); setTurn(t => t + 1)
-  }, [])
+  }, [q, result, s, run, wrote])
 
   // once judged, the way on has the focus, without the page moving to it: the card is read from its top
   const goRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (done) goRef.current?.focus({ preventScroll: true }) }, [done])
 
-  // keys: 1 to 4 choose, 0 is "don't know", Enter goes on; once answered, S stars the item or takes its star off
-  const live = useRef({ pick, next, done, q, steps, at: picked.length, peek })
-  live.current = { pick, next, done, q, steps, at: picked.length, peek }
+  // how the answer was judged: all right, and so to be graded
+  const two = !!q && !!d.deck.two[q.i]
+  const allRight = !!result && result.meaning && (result.other || !two)
+
+  // keys: 1 to 4 choose, 0 is "don't know", Enter goes on; once answered, S stars the item or takes its star off,
+  // and a right answer is graded by H (hard) and M (medium), or E or Enter (easy)
+  const live = useRef({ pick, next, done, q, steps, at: picked.length, peek, allRight })
+  live.current = { pick, next, done, q, steps, at: picked.length, peek, allRight }
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      const { pick, next, done, q, steps, at, peek } = live.current
+      const { pick, next, done, q, steps, at, peek, allRight } = live.current
       if (peek !== undefined) { if (e.key === 'Escape') setPeek(undefined); return }
       const on = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey || !q) return
@@ -169,6 +190,7 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
         if (on?.closest?.('textarea')) return
         if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() }
         else if (e.key.toLowerCase() === 's' && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); void s.star([q.i], !s.starred(q.i), Date.now()) }
+        else if (allRight && BY_KEY[e.key.toLowerCase()] && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); next(BY_KEY[e.key.toLowerCase()]) }
         return
       }
       if (q.typed || !steps?.[at] || on?.closest?.('input, textarea, select')) return
@@ -280,13 +302,14 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
   const through = q.ask.via !== undefined ? shown(d, q.ask.i).form : undefined
   const twins = me.kind === WORD && d.index.w.f.indexOf(me.form) !== d.index.w.f.lastIndexOf(me.form)
   const right = picked.map((c, j) => c === steps?.[j].choices.answer)
-  const two = !!d.deck.two[q.i], byUse = !!steps?.[0]?.blank
+  const byUse = !!steps?.[0]?.blank
   const prompt = <>
     <div className={`prompt ${me.kind === KANJI ? 'kanji' : me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 5 ? 'long' : ''}`} lang="ja">{me.form}</div>
     {twins && <p className="hint muted">{POS_CLASS[d.index.w.p[me.row]]}</p>}
   </>
-  const allRight = !!result && result.meaning && (result.other || !two)
-  const due = done ? s.dueIn(q.i, Date.now()) : undefined
+  const now = Date.now(), due = done ? s.dueIn(q.i, now) : undefined
+  // when the item would come back, by each grade: "a few minutes", "2 hours", "7 months"
+  const back = (g: Grade) => { const d = s.dueIf(q.ask, g, now) ?? 0; return wait(d).replace(/^about /, '') }
   // after a miss on a word: its kanji that are not being learned already, any of which may be why
   const missed: Aspect[] = result ? [...(!result.meaning ? ['m' as const] : []), ...(two && !result.other ? ['r' as const] : [])] : []
   const suspects = done && !allRight && me.kind === WORD ? (d.deck.parts[q.i] ?? []).filter(k => sent.includes(k) || status(s.study.cards[k]) !== 'learning') : []
@@ -324,7 +347,8 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
           <div className="says">
           <p className={allRight ? 'verdict good' : 'verdict bad'}>
             {allRight ? 'Right.' : two && result && result.meaning !== result.other ? `Partly: the ${!result.meaning ? 'meaning' : me.kind === GRAMMAR ? 'blank' : 'reading'} was missed.` : 'Not yet.'}
-            {due !== undefined && <span className="muted"> {due === 0 || !allRight ? 'It comes back in a few minutes.' : `It comes back in ${wait(due)}.`}</span>}
+            {allRight ? <span className="muted"> How well did you know it?</span>
+              : due !== undefined && <span className="muted"> It comes back in a few minutes.</span>}
           </p>
           {suspects.length > 0 && (
             <p className="tripped">
@@ -338,7 +362,18 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
           )}
           {saved && <p className="verdict bad">Could not save this answer: {saved}</p>}
           </div>
-          <button className="go" ref={goRef} onClick={next}>Next <kbd>⏎</kbd></button>
+          {allRight ? (
+            <div className="grades" role="group" aria-label="How well did you know it?">
+              {GRADES.map(({ g, name, key, means, typed }) => {
+                const when = back(g)
+                return <button key={g} ref={g === 'easy' ? goRef : undefined} className={g === 'easy' ? 'go' : undefined}
+                  title={`${(q.typed && typed) || means}. It comes back in ${when}.`} onClick={() => next(g)}>
+                  <span className="name">{name} <kbd>{key}</kbd></span>
+                  <span className="when">{when}</span>
+                </button>
+              })}
+            </div>
+          ) : <button className="go" ref={goRef} onClick={() => next()}>Next <kbd>⏎</kbd></button>}
         </div>
       )}
       {foot}

@@ -45,6 +45,7 @@ export function About({ s }: { s: Session }) {
         <li>There are no due dates and no backlog. Each question is the one most worth asking now: something you are about to forget, or the most useful thing you have not met.</li>
         <li>What lies well below your level is taken as known and not asked. Your answers move that level, one for kanji, one for words and one for grammar.</li>
         <li>A right answer makes a memory last longer, the more so the closer it was to being forgotten. A wrong one brings the item back within minutes.</li>
+        <li>After a right answer, say how well you knew it. Easy: you knew it. Medium: you knew it only from the choices, which is not recall, so its memory does not grow: it comes back after the same wait as last time, or within the day if it is new or still being learned. Hard: you guessed, and it counts as missed. Each button says when the item would come back.</li>
         <li>New and shaky items are asked by choice among four. Words you know are asked by typing their reading and meaning. Grammar patterns are asked by filling a blank in a real sentence, where they have enough of those.</li>
         <li>Kanji come just before the first word that needs them, and kanji you know are reviewed through the words they are in.</li>
       </ul>

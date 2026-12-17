@@ -113,6 +113,15 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 .after .says { flex: 1 1 16rem; min-width: 0; }
 .after .verdict { margin: .2rem 0; }
 .after .go { margin-left: auto; }
+/* a right answer graded: hard, medium, easy, each with when it would come back */
+.grades { display: flex; gap: .45rem; margin-left: auto; }
+.grades button { display: flex; flex-direction: column; align-items: center; gap: .05rem; min-width: 6.4rem; padding: .4rem .9rem; line-height: 1.3; }
+.grades .go { margin-left: 0; padding: .4rem 1.1rem; }
+.grades .name { font-weight: 600; white-space: nowrap; }
+.grades .name kbd { margin-left: .25rem; }
+.grades .when { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.grades .go .when { color: inherit; opacity: .85; }
+@media (max-width: 30rem) { .grades { flex: 1 1 100%; } .grades button, .grades .go { flex: 1 1 0; min-width: 0; padding: .4rem .3rem; } }
 .after + .bar { margin-top: 0; border-top: 0; }
 .bar {
   display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: center; margin-top: 1.4rem; padding-top: .8rem;

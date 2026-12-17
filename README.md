@@ -15,6 +15,11 @@ answer checking are adapted here (MIT).
   patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning. As in
   the test, every choice is in the form the blank needs: where the sentence has に限る as に限って, or かねる as
   かねました, the other choices are inflected the same way.
+- After a right answer, with its card in view, say how well you knew it. **Easy** (Enter): you knew it, and the
+  answer counts as given. **Medium** (M): you knew it only from the choices. That is not recall, so its memory does
+  not grow: it comes back after the same wait as last time, or within the day if it is new or still being learned.
+  It still counts as known for your level, as the test asks by choices too. **Hard** (H): you guessed. It counts as
+  missed, and is learned again. Each button says when the item would come back.
 - Every card shows real example sentences (Tatoeba), with furigana over the kanji you have not learned; kanji
   cards have stroke order and components. Formal grammar that Tatoeba rarely uses also draws on Japanese
   Wikipedia articles translated by NICT. A bad example can be flagged, an item hidden, a note added.
