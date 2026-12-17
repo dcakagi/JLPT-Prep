@@ -1,9 +1,10 @@
 // One learner's progress: the cards, the level of each kind, what was set, and the count of each day. Kept in
 // memory while the app runs, and written after every answer.
-import { fit, MUS, pKnown, place, restart, TS, type Placement } from '../core/placement.ts'
-import { KANJI, KINDS, knows, next, owed, Q_ASK, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
-import { DAY, lapse, status, type Aspect, type Card } from '../core/srs.ts'
-import { first, mark, review, type Result, type Study } from '../core/study.ts'
+import { cleanPile, flip, free, isIn, order, suggest, type Flip, type Pile, type Place, type Suggestion } from '../core/pile.ts'
+import { fit, MUS, pKnown, place, restart, TS, type Fit, type Placement } from '../core/placement.ts'
+import { due, KANJI, KINDS, knows, next, owed, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
+import { DAY, lapse, status, type Aspect, type Card, type Grade } from '../core/srs.ts'
+import { counted, first, mark, review, type Result, type Study } from '../core/study.ts'
 import { edge, type Data } from '../data/deck.ts'
 import { itemId } from '../data/types.ts'
 import type { Put, Store } from './db.ts'
@@ -71,6 +72,8 @@ export class Session {
   hid = new Set<string>()
   /** The items the learner starred, to find again and go through (see Stars). */
   stars: Stars = {}
+  /** The flashcard pile: what is in it, and what was taken out (core/pile.ts). Apart from what Learn asks. */
+  pile: Pile = {}
   /** Rises with every change, for whatever shows the session. */
   version = 0
   private listeners = new Set<() => void>()
@@ -99,7 +102,7 @@ export class Session {
       if (i === undefined || s.study.cards[i]) s.orphans.set(name, card)
       // an item that has gained a second memory since its card was made (a pattern that now has the sentences to
       // be filled in): what is known of the first is taken for the second, until it is asked
-      else s.study.cards[i] = data.deck.two[i] && !card.r ? { ...card, r: { ...card.m }, k0: card.k0 & 1 ? 3 : card.k0 } : card
+      else s.study.cards[i] = data.deck.two[i] && !card.r ? { ...card, r: { ...card.m }, k0: card.k0 & 1 ? card.k0 | 2 : card.k0 } : card
     }
     const flags = kv.get('flags')
     if (flags && typeof flags === 'object') s.flags = flags as Flags
@@ -107,6 +110,7 @@ export class Session {
     if (notes && typeof notes === 'object') s.notes = notes as Record<string, string>
     const stars = kv.get('stars')
     if (stars && typeof stars === 'object') s.stars = stars as Stars
+    s.pile = cleanPile(kv.get('pile'))
     const hid = kv.get('off')
     if (Array.isArray(hid)) s.hid = new Set(hid.filter(name => typeof name === 'string'))
     s.study.off = new Uint8Array(data.deck.n)
@@ -134,17 +138,19 @@ export class Session {
     return out
   }
 
-  /** The last review, and the cards it could move as they were before it: what it takes to judge it anew. */
-  private last?: { a: Ask; now: number; before: [number, Card | undefined][]; ok: boolean }
-  private allRight(a: Ask, r: Result) { return r.meaning && (r.other || !this.data.deck.two[a.via ?? a.i]) }
+  /** The last answer, and what it could move as it was before it: what it takes to judge it anew. before: the
+   * cards; place, fit: for a first quiz the level learned from, of its kind; rnd: what spread its memory. */
+  private last?: { a: Ask; r: Result; now: number; rnd: number; before: [number, Card | undefined][]; place?: Placement; fit?: Fit; ok: boolean }
+  private allRight(a: Ask, r: Result) { const { meaning, other } = counted(r); return meaning && (other || !this.data.deck.two[a.via ?? a.i]) }
 
   /** After a question: the cards move, the day is counted, and all of it is written. */
   async answer(a: Ask, r: Result, now: number, rnd = Math.random()): Promise<void> {
-    const fresh = a.kind === 'new'
+    const fresh = a.kind === 'new', k = this.data.deck.kind[a.i] as Kind, teaches = fresh && !a.own
     const asked = a.via ?? a.i
     const before = [...new Set([asked, a.i, ...(this.data.deck.parts[asked] ?? [])])].map((i): [number, Card | undefined] => [i, this.study.cards[i]])
+    const was = this.study.places[k]
+    this.last = { a, r, now, rnd, before, ok: this.allRight(a, r), ...(teaches && { place: { ...was, ll: was.ll.slice() }, fit: this.study.fits[k] }) }
     const moved = fresh ? first(this.study, a.i, r, now, rnd, undefined, a.own) : review(this.study, a, r, now)
-    this.last = fresh ? undefined : { a, now, before, ok: this.allRight(a, r) }
     const day = this.days[dayOf(now)] ??= { n: 0, ok: 0, fresh: 0 }
     day.n++
     if (this.allRight(a, r)) day.ok++
@@ -155,23 +161,47 @@ export class Session {
     this.changed()
     await this.store.write([
       ...this.cardPuts(moved), { store: 'kv', key: 'days', value: this.days }, { store: 'kv', key: 'meta', value: this.meta },
-      ...(fresh && !a.own ? [this.placePut(this.data.deck.kind[a.i] as Kind)] : []),
+      ...(teaches ? [this.placePut(k)] : []),
     ])
   }
 
-  /** The answer just given to a review, judged anew: a meaning typed was right after all, in words the check does
-   * not know. The cards go back to where they were and move by the new result. Only the last answer can be, and
-   * only if a review: a first quiz also teaches the level. */
+  /** The answer just given, judged anew: a meaning typed was right after all, in words the check does not know; or
+   * the learner grades what was right, having seen the card (Result, grade). What the answer moved goes back to
+   * where it was, the cards and, after a first quiz, the level, and moves by the new result. Only the last answer
+   * can be. */
   async amend(a: Ask, r: Result): Promise<void> {
     const l = this.last
     if (!l || l.a !== a) return
+    const k = this.data.deck.kind[a.i] as Kind
     for (const [i, c] of l.before) this.study.cards[i] = c
-    review(this.study, a, r, l.now)
+    if (l.place && l.fit) { this.study.places[k] = { ...l.place, ll: l.place.ll.slice() }; this.study.fits[k] = l.fit }
+    if (a.kind === 'new') first(this.study, a.i, r, l.now, l.rnd, undefined, a.own)
+    else review(this.study, a, r, l.now)
     const day = this.days[dayOf(l.now)], ok = this.allRight(a, r)
     if (day) day.ok += +ok - +l.ok
     l.ok = ok
+    l.r = r
     this.changed()
-    await this.store.write([...this.cardPuts(l.before.map(([i]) => i).filter(i => this.study.cards[i])), { store: 'kv', key: 'days', value: this.days }])
+    await this.store.write([
+      ...this.cardPuts(l.before.map(([i]) => i).filter(i => this.study.cards[i])), { store: 'kv', key: 'days', value: this.days },
+      ...(l.place ? [this.placePut(k)] : []),
+    ])
+  }
+
+  /** In how many days the item of the last answer would come back (dueIn), were what was right in it graded so;
+   * nothing if the answer is not the last. Nothing is changed. */
+  dueIf(a: Ask, grade: Grade, now: number): number | undefined {
+    const l = this.last
+    if (!l || l.a !== a) return undefined
+    const cards = [...this.study.cards], fits = [...this.study.fits] as Study['fits'], r = { ...l.r, grade }
+    for (const [i, c] of l.before) cards[i] = c
+    if (l.fit) fits[this.data.deck.kind[a.i]] = l.fit
+    // as a first quiz chosen by the learner, which leaves the level alone: what was before is all its card needs
+    const st: Study = { ...this.study, cards, fits }
+    if (a.kind === 'new') first(st, a.i, r, l.now, l.rnd, undefined, true)
+    else review(st, a, r, l.now)
+    const c = cards[a.via ?? a.i]
+    return c && due(c, now)
   }
 
   /** A kanji the learner names as what a word was missed for: its memory of what was missed falls as by a wrong
@@ -189,6 +219,7 @@ export class Session {
    * looked up, and so the level learns from them too. */
   async mark(items: number[], known: boolean, now: number, asked = false): Promise<void> {
     const kinds = new Set<Kind>()
+    this.last = undefined
     for (const i of items) { mark(this.study, i, known, now, Math.random(), asked); if (asked) kinds.add(this.data.deck.kind[i] as Kind) }
     this.changed()
     await this.store.write([...this.cardPuts(items), ...[...kinds].map(k => this.placePut(k))])
@@ -196,6 +227,7 @@ export class Session {
 
   /** The level declared, for every kind: where the first answers are read from. Answers already given stay. */
   async setLevel(level: number): Promise<void> {
+    this.last = undefined
     for (const k of KINDS) {
       const mu = edge(this.data, k, level), p = this.study.places[k]
       this.study.places[k] = p.n ? restart(p, mu) : place(mu)
@@ -258,6 +290,61 @@ export class Session {
     return out
   }
 
+  inPile(i: number): boolean { return isIn(this.pile[this.data.id[i]]) }
+
+  /** What is in the flashcard pile, the last put in first. */
+  pileItems(): number[] {
+    const out: [number, number][] = []
+    for (const [name, p] of Object.entries(this.pile)) {
+      const i = isIn(p) ? this.data.at.get(name) : undefined
+      if (i !== undefined) out.push([i, p.t])
+    }
+    return out.sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([i]) => i)
+  }
+
+  /** Items are put in the flashcard pile, or taken out: by hand, or from a batch of suggestions, where what is left
+   * unchecked is taken out too, so that it is not suggested again for a while. What is in already stays as it is. */
+  async toPile(items: number[], on: boolean, now: number): Promise<void> {
+    const pile = { ...this.pile }
+    for (const i of items) {
+      const name = this.data.id[i], p = pile[name]
+      if (on && !isIn(p)) pile[name] = { t: now }
+      else if (!on) pile[name] = { t: -now, ...(p?.seen !== undefined && { seen: p.seen }) }
+    }
+    await this.writePile(pile)
+  }
+
+  /** A flashcard flipped: kept, to be seen again soon, or taken out as known. Returns how it stood before, to undo. */
+  async flipped(i: number, how: Flip, now: number): Promise<Place | undefined> {
+    const name = this.data.id[i], was = this.pile[name]
+    if (!isIn(was)) return was
+    await this.writePile({ ...this.pile, [name]: flip(was!, how, now) })
+    return was
+  }
+
+  /** An item's place in the pile put back as it was (flipped returned it): to undo what was done to it. */
+  async putBack(i: number, was: Place | undefined): Promise<void> {
+    const { [this.data.id[i]]: _, ...rest } = this.pile
+    await this.writePile(was ? { ...rest, [this.data.id[i]]: was } : rest)
+  }
+
+  /** The flashcards of a sitting, in the order they are flipped (core/pile.ts, order). What is hidden is left out. */
+  sitting(rnd: () => number = Math.random): number[] {
+    return order(this.pileItems().filter(i => !this.hidden(i)).map(i => ({ i, p: this.pile[this.data.id[i]] })), rnd)
+  }
+
+  /** A batch of suggestions for the pile (core/pile.ts, suggest): not what is in it, nor what was taken out or left
+   * unchecked lately. */
+  suggest(now: number, n?: number): Suggestion[] {
+    return suggest(this.study, i => free(this.pile[this.data.id[i]], now), now, n)
+  }
+
+  private async writePile(pile: Pile): Promise<void> {
+    this.pile = pile
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'pile', value: this.pile }])
+  }
+
   /** For how many days progress has gone without a backup, if that is long enough to say so; else nothing. */
   backupDue(now: number): number | undefined {
     const since = now - (this.meta.backup ?? this.meta.created)
@@ -309,9 +396,7 @@ export class Session {
   /** In how many days a card's turn comes, if nothing else is more worth asking: when 7% of it is lost. */
   dueIn(i: number, now: number): number | undefined {
     const c = this.study.cards[i]
-    if (!c) return undefined
-    const wait = (m: { s: number; t: number }) => m.s * -Math.log(1 - Q_ASK) - (now - m.t) / DAY
-    return Math.max(0, Math.min(wait(c.m), c.r ? wait(c.r) : Infinity))
+    return c && due(c, now)
   }
 
   today(now: number): Day { return this.days[dayOf(now)] ?? { n: 0, ok: 0, fresh: 0 } }

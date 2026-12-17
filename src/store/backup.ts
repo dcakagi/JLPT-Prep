@@ -1,4 +1,5 @@
 // Progress as one file: to keep a copy, and to carry it between devices. Nothing is sent anywhere.
+import { cleanPile, later, type Pile } from '../core/pile.ts'
 import { MUS, TS, type Placement } from '../core/placement.ts'
 import { KINDS } from '../core/queue.ts'
 import { lastAsked, type Card } from '../core/srs.ts'
@@ -20,6 +21,8 @@ export type Backup = {
   notes?: Record<string, string>
   /** What the learner starred, and what they took the star off, each with its time. */
   stars?: Stars
+  /** The flashcard pile: what is in it and what was taken out, each with its time. */
+  pile?: Pile
 }
 
 export function exportBackup(s: Session, now: number): Backup {
@@ -27,7 +30,7 @@ export function exportBackup(s: Session, now: number): Backup {
   s.study.cards.forEach((c, i) => { if (c) cards[s.data.id[i]] = c })
   return {
     app: 'jlpt-prep', v: 1, at: now, cards, settings: s.settings, days: s.days, meta: { ...s.meta, backup: now },
-    flags: s.flags, off: [...s.hid], notes: s.notes, stars: s.stars,
+    flags: s.flags, off: [...s.hid], notes: s.notes, stars: s.stars, pile: s.pile,
     // rounded: the fit does not need sixteen digits, and the file is a third the size
     places: s.study.places.map(p => ({ start: p.start, n: p.n, ll: Array.from(p.ll, v => Math.round(v * 1e4) / 1e4) })),
   }
@@ -62,7 +65,7 @@ const toPlace = (p: SavedPlace | undefined): Placement | undefined =>
 /** Writes a backup into the store. replace: this device's progress is dropped for the backup's. merge: of each
  * card the one asked more recently is kept, of each day the fuller count, and of each level's answers the longer
  * record; what was set on this device stays, what either hid or flagged is hidden and flagged, the notes of both
- * are kept, and an item is starred or not by whichever device said so last. Returns how many cards the backup had,
+ * are kept, and an item is starred or not, and in the flashcard pile or not, by whichever device said so last. Returns how many cards the backup had,
  * and how many were taken.
  * The session in memory is stale afterwards: open it again. */
 export async function importBackup(s: Session, store: Store, b: Backup, how: 'replace' | 'merge'): Promise<{ had: number; taken: number }> {
@@ -83,7 +86,7 @@ export async function importBackup(s: Session, store: Store, b: Backup, how: 're
     puts.push({ store: 'kv', key: 'settings', value: b.settings }, { store: 'kv', key: 'days', value: b.days ?? {} }, { store: 'kv', key: 'meta', value: b.meta })
     for (const k of KINDS) if (places[k]) puts.push({ store: 'kv', key: `place:${k}`, value: places[k] })
     puts.push({ store: 'kv', key: 'flags', value: flagsOf(b.flags) }, { store: 'kv', key: 'off', value: names(b.off) }, { store: 'kv', key: 'notes', value: notesOf(b.notes) })
-    puts.push({ store: 'kv', key: 'stars', value: starsOf(b.stars) })
+    puts.push({ store: 'kv', key: 'stars', value: starsOf(b.stars) }, { store: 'kv', key: 'pile', value: cleanPile(b.pile) })
   } else {
     // a note written on both devices: this device's stays
     puts.push({ store: 'kv', key: 'notes', value: { ...notesOf(b.notes), ...s.notes } })
@@ -91,6 +94,10 @@ export async function importBackup(s: Session, store: Store, b: Backup, how: 're
     const stars: Stars = { ...s.stars }
     for (const [name, at] of Object.entries(starsOf(b.stars))) if (Math.abs(at) > Math.abs(stars[name] ?? 0)) stars[name] = at
     puts.push({ store: 'kv', key: 'stars', value: stars })
+    // an item put in the pile or taken out on both devices: the later of the two stands
+    const pile: Pile = { ...s.pile }
+    for (const [name, p] of Object.entries(cleanPile(b.pile))) pile[name] = later(pile[name], p)!
+    puts.push({ store: 'kv', key: 'pile', value: pile })
     const flags: Flags = { ...s.flags }
     for (const [name, list] of Object.entries(flagsOf(b.flags))) flags[name] = [...new Set([...(flags[name] ?? []), ...list])]
     puts.push({ store: 'kv', key: 'flags', value: flags }, { store: 'kv', key: 'off', value: [...new Set([...s.hid, ...names(b.off)])] })

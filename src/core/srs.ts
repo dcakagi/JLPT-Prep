@@ -23,6 +23,9 @@ and an answer moves the s of what it was about:
 What is just learned starts at S0, ten minutes. What the first quiz found known starts at weeks to years: the
 longer the surer the level was that it would be known (see meet). There are no due dates and no steps: what is
 asked next, new or old, is chosen in queue.ts from these chances.
+
+A right answer can be graded by the learner once they have seen the card (Grade): known outright, known only from
+the choices, or guessed. Only the first is a recall; the other two move the memory less, or back.
 */
 export const S0 = 10 / 1440
 export const S1 = 3
@@ -33,12 +36,25 @@ export const LAPSE = 0.1
  * is surely forgotten and missed a second time for nothing. Half an hour is asked again after two minutes. */
 export const RELEARNED = 30 / 1440
 
+/** What a right answer known only from the choices leaves at least, after a wait: a day, where a recall leaves S1.
+ * A third, as with the "hard" of other schedulers (FSRS starts such an answer at 1.2 days, a recall at 3.2). */
+export const SHAKY = 1
+
+/** How well a right answer was known, as the learner says once they have seen the card.
+ * easy: known outright, recalled. The answer counts as it was judged.
+ * medium: known only from the choices, by recognising it among them (or, typed, unsure of it): that is no recall,
+ *   so the memory does not grow: it is asked again after the same wait as last time, not a longer one. After a
+ *   wait, one of minutes becomes one of a day (SHAKY). As known for the level: the test, too, asks by choices.
+ * hard: a guess that happened to be right: not known, and in every way as if missed. */
+export type Grade = 'easy' | 'medium' | 'hard'
+
 export type Mem = { s: number; t: number }
 export type Aspect = 'm' | 'r'
 
 /** What is kept of one item.
  * n: questions asked about it; l: of them, missed; k0: what the first quiz found (bit 1 the meaning right, bit 2
- * the reading or usage right), which is all the level estimate needs to be rebuilt from cards alone;
+ * the reading or usage right, bit 4 known only from the choices: graded medium), which is all the level estimate
+ * needs to be rebuilt from cards alone;
  * g: the chance that first quiz was all right by guessing; c: when the card was made;
  * x: when the current run of misses began (unset after a right answer). */
 export type Card = { m: Mem; r?: Mem; n: number; l: number; k0: number; g: number; c: number; x?: number }
@@ -63,12 +79,14 @@ export const lastAsked = (c: Card) => Math.max(c.m.t, c.r?.t ?? 0)
 export const RUN_GAP = 60 * MIN
 export const missedFor = (c: Card) => c.x === undefined ? 0 : Math.max(0, lastAsked(c) - c.x)
 
-/** A memory after an answer. */
-export function asked(m: Mem, ok: boolean, now: number): Mem {
+/** A memory after an answer. shaky: right, but known only from the choices (Grade, medium). */
+export function asked(m: Mem, ok: boolean, now: number, shaky = false): Mem {
   const q = 1 - recall(m, now)
   if (!ok) return { s: Math.max(S0, Math.min(RELEARNED, m.s * LAPSE)), t: now }
   // a day's memory only for a recall after some wait: one asked again at once has shown nothing
-  return { s: Math.max(m.s * (1 + B * q), S1 * Math.min(1, q / 0.1)), t: now }
+  const waited = Math.min(1, q / 0.1)
+  if (shaky) return { s: Math.max(m.s, SHAKY * waited), t: now }
+  return { s: Math.max(m.s * (1 + B * q), S1 * waited), t: now }
 }
 
 /** How long a memory found at the first quiz is taken to last, in days, before the spread.
@@ -91,18 +109,19 @@ export function found(p: number, g: number): number {
 
 /** An item seen for the first time, after its first quiz. What the quiz found known gets a long memory (found),
  * spread at random, as nothing says how long ago it was learned: hundreds known on one day then do not all come
- * back on another. The rest is ten minutes old.
+ * back on another. What was known only from the choices (shaky) gets a day's, spread the same way. The rest is
+ * ten minutes old.
  *
  * g1 is the chance of guessing one question right (1/4 among four choices, 0 when the learner said it outright).
  * With two memories each is asked by its own question: both right is a guess with chance g1², one of them right
  * with g1, so a single right answer far above the level is trusted little. `rnd` is a number in [0, 1). */
-export function meet(now: number, hasR: boolean, meaning: boolean, other: boolean, p: number, g1: number, rnd: number): Card {
-  const ok = meaning && (other || !hasR)
-  const before = found(p, hasR && ok ? g1 * g1 : g1) * (0.75 + rnd)
+export function meet(now: number, hasR: boolean, meaning: boolean, other: boolean, p: number, g1: number, rnd: number, shaky = false): Card {
+  const ok = meaning && (other || !hasR), some = meaning || (hasR && other)
+  const before = (shaky ? SHAKY : found(p, hasR && ok ? g1 * g1 : g1)) * (0.75 + rnd)
   const mem = (knew: boolean): Mem => ({ s: knew ? before : S0, t: now })
   return {
     m: mem(meaning), ...(hasR && { r: mem(other) }),
-    n: 1, l: ok ? 0 : 1, k0: (meaning ? 1 : 0) | (hasR && other ? 2 : 0), g: hasR ? g1 * g1 : g1, c: now,
+    n: 1, l: ok ? 0 : 1, k0: (meaning ? 1 : 0) | (hasR && other ? 2 : 0) | (shaky && some ? 4 : 0), g: hasR ? g1 * g1 : g1, c: now,
     ...(!ok && { x: now }),
   }
 }
@@ -111,17 +130,19 @@ export function meet(now: number, hasR: boolean, meaning: boolean, other: boolea
  * right quiz may be a guess, two are not (1 in 256 by guessing alone, and what was learned from the first quiz's
  * answer does not last days). Its memory is then at least this long, in days, before the spread: it is asked a
  * third time after months, not weeks. Without this, each of the thousands of items a learner at N2 already knows
- * near and above the edge of the level is asked five times in its first two months. */
+ * near and above the edge of the level is asked five times in its first two months.
+ * Not for what either answer was known by only from the choices: the learner has said it was not known all along. */
 export const CONFIRMED = 730
 
-/** After a question about a card: each memory moves by its own answer. */
-export function answer(c: Card, meaning: boolean, other: boolean, now: number): Card {
+/** After a question about a card: each memory moves by its own answer. shaky: what was right was known only from
+ * the choices (Grade, medium). */
+export function answer(c: Card, meaning: boolean, other: boolean, now: number, shaky = false): Card {
   const ok = meaning && (other || !c.r)
   const { x, ...rest } = c
   const all = c.r ? 3 : 1
   // the spread is fixed by when the card was made, so that the same answer gives the same card
-  const least = ok && c.n === 1 && c.k0 === all && now - c.c >= DAY ? CONFIRMED * (0.75 + ((Math.imul(c.c | 0, 2654435761) >>> 0) / 2 ** 32)) : 0
-  const moved = (m: Mem, right: boolean): Mem => { const a = asked(m, right, now); return a.s < least ? { s: least, t: now } : a }
+  const least = ok && !shaky && c.n === 1 && c.k0 === all && now - c.c >= DAY ? CONFIRMED * (0.75 + ((Math.imul(c.c | 0, 2654435761) >>> 0) / 2 ** 32)) : 0
+  const moved = (m: Mem, right: boolean): Mem => { const a = asked(m, right, now, shaky); return a.s < least ? { s: least, t: now } : a }
   return {
     ...rest, m: moved(c.m, meaning), ...(c.r && { r: moved(c.r, other) }),
     n: c.n + 1, l: c.l + (ok ? 0 : 1),

@@ -1,6 +1,6 @@
 // Adapted from kanly's src/levels.ts (https://github.com/stared/kanly), MIT, Copyright (c) 2026 Piotr Migdał.
 import { logPhi, pKnown, type Fit } from './placement.ts'
-import { B, held, lastAsked, missedFor, status, type Card } from './srs.ts'
+import { B, DAY, held, lastAsked, missedFor, status, type Card, type Mem } from './srs.ts'
 
 /*
 One queue. What is asked next is one item, never seen or seen before: the one with the largest weight.
@@ -224,6 +224,13 @@ function through(st: Sched, i: number, now: number): { via?: number } {
 /** Whether a new item is owed (Options.owed): none came in the last `every` − 1 questions. `since` counts the
  * questions since the last new item. With every = 10 at least one question in ten is new. 0 owes nothing. */
 export const owed = (since: number, every: number) => every > 0 && since >= every - 1
+
+/** In how many days a card's turn comes, if nothing else is more worth asking: when Q_ASK of its weaker memory is
+ * lost. 0 once it has come. */
+export function due(c: Card, now: number): number {
+  const wait = (m: Mem) => m.s * -Math.log(1 - Q_ASK) - (now - m.t) / DAY
+  return Math.max(0, Math.min(wait(c.m), c.r ? wait(c.r) : Infinity))
+}
 
 /** The chance an item is known now: a card by its recall, the rest by the chance it was known before. */
 export function knows(st: Sched, i: number, now: number): number {

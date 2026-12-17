@@ -138,11 +138,12 @@ function Note({ s, i, open }: { s: Session; i: number; open: boolean }) {
 }
 
 /** An item in full, as shown after its question. open: shows another item's card, where one is named.
- * At its head the learner can star the item, to find it again and go through it with the others starred (Browse).
+ * At its head the learner can put the item in their flashcard pile (pile: unless it is shown as a flashcard,
+ * which has its own way out), and star it, to find it again and go through it with the others starred (Browse).
  * At its foot they can hide it: one that is wrong, or not worth their while, is then never asked. */
-export function Answer({ s, i, level = true, open }: { s: Session; i: number; level?: boolean; open?: Open }) {
+export function Answer({ s, i, level = true, open, pile = true }: { s: Session; i: number; level?: boolean; open?: Open; pile?: boolean }) {
   useSession(s)
-  const d = s.data, me = shown(d, i), hidden = s.hidden(i), starred = s.starred(i)
+  const d = s.data, me = shown(d, i), hidden = s.hidden(i), starred = s.starred(i), carded = s.inPile(i)
   const [noting, setNoting] = useState<number>()        // the item a note was asked for
   return (
     <div className="answer">
@@ -150,6 +151,9 @@ export function Answer({ s, i, level = true, open }: { s: Session; i: number; le
         <span className={`form ${me.kind === GRAMMAR ? 'pattern' : [...me.form].length > 4 ? 'long' : ''}`} lang="ja">{me.form}</span>
         {me.kind === WORD && me.readings.length > 0 && <span className="reading" lang="ja">{me.readings.join('、')}</span>}
         {level && <span className={`badge n${me.level}`}>{levelName(me.level)}</span>}
+        {pile && <button className={`pile ${carded ? 'on' : ''}`} aria-pressed={carded}
+          title={carded ? 'In your flashcards. Take it out' : 'Put this in your flashcards'}
+          onClick={() => void s.toPile([i], !carded, Date.now())}>{carded ? '✓' : '+'} Flashcards</button>}
         <button className={`star ${starred ? 'on' : ''}`} aria-label="Star" aria-pressed={starred}
           title={starred ? 'Starred: listed under Browse. Take the star off' : 'Star this, to find it again under Browse'}
           onClick={() => void s.star([i], !starred, Date.now())}>{starred ? '★' : '☆'}</button>

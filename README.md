@@ -15,6 +15,11 @@ answer checking are adapted here (MIT).
   patterns are asked by filling a blank in a real sentence where there are enough of those, then by meaning. As in
   the test, every choice is in the form the blank needs: where the sentence has に限る as に限って, or かねる as
   かねました, the other choices are inflected the same way.
+- After a right answer, with its card in view, say how well you knew it. **Easy** (Enter): you knew it, and the
+  answer counts as given. **Medium** (M): you knew it only from the choices. That is not recall, so its memory does
+  not grow: it comes back after the same wait as last time, or within the day if it is new or still being learned.
+  It still counts as known for your level, as the test asks by choices too. **Hard** (H): you guessed. It counts as
+  missed, and is learned again. Each button says when the item would come back.
 - Every card shows real example sentences (Tatoeba), with furigana over the kanji you have not learned; kanji
   cards have stroke order and components. Formal grammar that Tatoeba rarely uses also draws on Japanese
   Wikipedia articles translated by NICT. A bad example can be flagged, an item hidden, a note added.
@@ -25,6 +30,12 @@ answer checking are adapted here (MIT).
 - **Star** any kanji, word or pattern on its card (☆, or the S key after an answer). What is starred is one list
   under Browse, the last starred first, and can be gone through as questions, 20 at a time. Stars do not change
   what the app asks otherwise, and travel in the backup file.
+- **Flashcards**: a pile of your own, kept apart from Learn. A card shows a kanji, word or pattern alone; flipped,
+  it shows the whole card. Keep it in the pile, see it again a few cards on, or take it out once you know it. Put
+  any item in from its card (+ Flashcards, or the F key after an answer), or ask for a batch of 20 suggestions: half
+  what Learn would teach next, a quarter what lies just below your level, a quarter what Learn finds hard for you.
+  Uncheck what is too easy and put in the rest; what was left out or taken out is not suggested again for three
+  months. Nothing done with flashcards changes what Learn asks.
 - Works offline once opened, and installs to a phone's home screen. Progress is exported to and imported from one
   file (Settings), which is also how a phone and a computer are brought together.
 
