@@ -121,7 +121,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 .grades .name kbd { margin-left: .25rem; }
 .grades .when { font-size: .78rem; color: var(--muted); white-space: nowrap; }
 .grades .go .when { color: inherit; opacity: .85; }
-@media (max-width: 30rem) { .grades { flex: 1 1 100%; } .grades button, .grades .go { flex: 1 1 0; min-width: 0; padding: .4rem .3rem; } }
+@media (max-width: 30rem) { .grades { flex: 1 1 100%; } .grades button, .grades .go { flex: 1 1 0; min-width: 0; padding: .4rem .3rem; } .grades kbd { display: none; } }
 .after + .bar { margin-top: 0; border-top: 0; }
 .bar {
   display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: center; margin-top: 1.4rem; padding-top: .8rem;
@@ -376,3 +376,29 @@ button.star:hover { background: var(--soft); }
 .browse .title h1 { margin: 0; }
 .browse .title button { padding: .35rem .75rem; font-size: .9rem; }
 .browse .title button.on { border-color: #d8a13a; background: var(--soft); }
+
+/* flashcards: the pile, a card's front, and suggestions to check */
+.flash h1 { text-transform: none; }
+a.button.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a.button.go:hover { background: var(--accent); filter: brightness(1.08); }
+button.pile { align-self: center; margin-left: auto; padding: .3rem .7rem; font-size: .85rem; color: var(--muted); border-radius: 2rem; white-space: nowrap; }
+button.pile.on { color: var(--accent); border-color: var(--accent); }
+button.pile + button.star { margin-left: 0; }
+.flash .front {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-height: 15rem;
+  margin: 1rem 0 .4rem; padding: 1.4rem 1rem 1rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--bg);
+}
+.flash .front:hover:not(:disabled) { background: var(--soft); }
+.flash .front .prompt { margin: 0; }
+.flash .front .turn { margin-top: .6rem; }
+.pilelist li { display: flex; align-items: center; }
+.pilelist li > button:first-child { flex: 1; min-width: 0; }
+.rows .out { flex: none; width: auto; padding: .4rem .7rem; color: var(--muted); border-radius: .4rem; }
+.rows .out:hover:not(:disabled) { color: var(--bad); background: var(--soft); }
+.proposals li { display: flex; align-items: center; gap: .2rem; }
+.proposals input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0 .35rem 0 .1rem; accent-color: var(--accent); cursor: pointer; }
+.proposals li > button { flex: 1; min-width: 0; }
+.proposals .off .what b { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+.suggest h2 { margin-top: 1.2rem; }
+.suggest .after .button { margin-left: auto; }
+.suggest .after .button + .go { margin-left: 0; }

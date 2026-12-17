@@ -478,6 +478,97 @@ describe('what the learner stars', () => {
   })
 })
 
+describe('the flashcard pile', () => {
+  const word = data.at.get('w:1206730:学校')!, kanji = data.kanji.indexOf('学'), pattern = data.at.get('g:2:～ざるを得ない')!
+
+  /** A learner at N2 who has answered some questions, and what Learn holds of them. */
+  async function learner(store = memoryStore()) {
+    const s = await Session.open(data, store, {}, T0)
+    await s.setLevel(2)
+    const end = await study(s, 30, edge(data, WORD, 2), T0)
+    const learn = () => JSON.stringify([s.study.cards, s.study.fits, s.study.places.map(p => [...p.ll]), s.days, s.meta])
+    return { s, store, end, learn }
+  }
+
+  it('is put in by hand, flipped, taken out and put back; outlasts a restart; and moves nothing in Learn', async () => {
+    const { s, store, end, learn } = await learner()
+    const before = learn()
+    await s.toPile([word, kanji, pattern], true, end)
+    expect([s.inPile(word), s.inPile(kanji), s.inPile(pattern), s.inPile(word + 1)]).toEqual([true, true, true, false])
+    expect(s.pileItems()).toEqual([kanji, word, pattern])                 // the last put in first; at once, in order
+    await s.toPile([word], true, end + MIN)                               // in already: stays as it was
+    expect(s.pile[data.id[word]]).toEqual({ t: end })
+    // flipped: kept, to be seen again soon; a sitting begins with that, then what has gone longest unseen
+    await s.flipped(word, 'keep', end + 2 * MIN)
+    await s.flipped(pattern, 'soon', end + 3 * MIN)
+    expect(s.sitting()).toEqual([pattern, kanji, word])
+    // taken out, and put back
+    const was = await s.flipped(kanji, 'out', end + 4 * MIN)
+    expect(s.inPile(kanji)).toBe(false)
+    await s.putBack(kanji, was)
+    expect(s.pile[data.id[kanji]]).toEqual({ t: end })
+    // what is hidden stays in the pile, and is not flipped
+    await s.hide([pattern], true)
+    expect(s.pileItems()).toContain(pattern)
+    expect(s.sitting()).toEqual([kanji, word])
+    const again = await Session.open(data, store, {}, end)
+    expect(again.pile).toEqual(s.pile)
+    // nothing of it is a question: no card, level or day moved
+    expect(learn()).toBe(before)
+    expect(JSON.stringify(again.study.cards)).toBe(JSON.stringify(s.study.cards))
+  })
+
+  it('is suggested to in batches: not what is in it, nor what was left out, until three months later', async () => {
+    const { s, end, learn } = await learner()
+    const before = learn(), now = end + DAY
+    const first = s.suggest(now).map(x => x.i)
+    expect(first).toHaveLength(20)
+    const [yes, no] = [first.slice(0, 12), first.slice(12)]
+    await s.toPile(yes, true, now)
+    await s.toPile(no, false, now)
+    expect(s.pileItems().sort()).toEqual([...yes].sort())
+    expect(no.some(i => s.inPile(i))).toBe(false)
+    const next = s.suggest(now + MIN).map(x => x.i)
+    expect(next).toHaveLength(20)
+    expect(next.some(i => first.includes(i))).toBe(false)
+    // left out three months ago: suggested again (of what Learn has no card of: what it finds hard is ranked by
+    // how much is remembered now, which three months change); and taken out by hand, as left out
+    expect(s.suggest(now + 89 * DAY).some(x => no.includes(x.i))).toBe(false)
+    const later = s.suggest(now + 90 * DAY).map(x => x.i), uncarded = no.filter(i => !s.study.cards[i])
+    expect(uncarded.length).toBeGreaterThan(2)
+    expect(uncarded.every(i => later.includes(i))).toBe(true)
+    expect(yes.some(i => later.includes(i))).toBe(false)
+    await s.toPile([yes[0]], false, now + 90 * DAY)
+    expect(s.suggest(now + 90 * DAY).map(x => x.i)).not.toContain(yes[0])
+    expect(learn()).toBe(before)
+  })
+
+  it('travels in a backup; of two devices, the one that did something last is right', async () => {
+    const phoneStore = memoryStore(), deskStore = memoryStore()
+    const phone = await Session.open(data, phoneStore, {}, T0), desk = await Session.open(data, deskStore, {}, T0)
+    await phone.toPile([word, pattern], true, T0)
+    await desk.toPile([pattern, kanji], true, T0 + MIN)
+    await desk.flipped(pattern, 'out', T0 + 2 * MIN)                     // taken out on the desk after the phone put it in
+    await desk.toPile([7], true, T0); await desk.toPile([7], false, T0 + MIN)
+    await phone.toPile([7], true, T0 + 3 * MIN)                          // and put in on the phone after the desk took it out
+    await phone.flipped(word, 'keep', T0 + 4 * MIN)
+    const file = parseBackup(JSON.stringify(exportBackup(phone, T0 + DAY)))
+    await importBackup(desk, deskStore, file, 'merge')
+    const both = await Session.open(data, deskStore, {}, T0 + DAY)
+    expect(both.pileItems().sort((a, b) => a - b)).toEqual([7, kanji, word].sort((a, b) => a - b))
+    expect(both.inPile(pattern)).toBe(false)
+    expect(both.pile[data.id[word]]).toEqual({ t: T0, seen: T0 + 4 * MIN })
+    await importBackup(both, deskStore, file, 'replace')
+    expect((await Session.open(data, deskStore, {}, T0 + DAY)).pile).toEqual(phone.pile)
+    // a backup from before there was a pile has none, and one damaged in part keeps what can be read
+    await importBackup(both, deskStore, parseBackup(JSON.stringify({ ...exportBackup(phone, T0 + DAY), pile: undefined })), 'replace')
+    expect((await Session.open(data, deskStore, {}, T0 + DAY)).pile).toEqual({})
+    const odd = parseBackup(JSON.stringify({ ...exportBackup(phone, T0 + DAY), pile: { [data.id[word]]: { t: 'x' }, [data.id[kanji]]: { t: T0 } } }))
+    await importBackup(both, deskStore, odd, 'replace')
+    expect((await Session.open(data, deskStore, {}, T0 + DAY)).pileItems()).toEqual([kanji])
+  })
+})
+
 describe('a pattern that has gained sentences to be filled in', () => {
   it('is asked both ways from then on: its card takes what was known of the meaning for the use', async () => {
     const i = data.at.get('g:2:～ざるを得ない')!

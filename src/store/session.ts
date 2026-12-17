@@ -1,5 +1,6 @@
 // One learner's progress: the cards, the level of each kind, what was set, and the count of each day. Kept in
 // memory while the app runs, and written after every answer.
+import { cleanPile, flip, free, isIn, order, suggest, type Flip, type Pile, type Place, type Suggestion } from '../core/pile.ts'
 import { fit, MUS, pKnown, place, restart, TS, type Fit, type Placement } from '../core/placement.ts'
 import { due, KANJI, KINDS, knows, next, owed, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
 import { DAY, lapse, status, type Aspect, type Card, type Grade } from '../core/srs.ts'
@@ -71,6 +72,8 @@ export class Session {
   hid = new Set<string>()
   /** The items the learner starred, to find again and go through (see Stars). */
   stars: Stars = {}
+  /** The flashcard pile: what is in it, and what was taken out (core/pile.ts). Apart from what Learn asks. */
+  pile: Pile = {}
   /** Rises with every change, for whatever shows the session. */
   version = 0
   private listeners = new Set<() => void>()
@@ -107,6 +110,7 @@ export class Session {
     if (notes && typeof notes === 'object') s.notes = notes as Record<string, string>
     const stars = kv.get('stars')
     if (stars && typeof stars === 'object') s.stars = stars as Stars
+    s.pile = cleanPile(kv.get('pile'))
     const hid = kv.get('off')
     if (Array.isArray(hid)) s.hid = new Set(hid.filter(name => typeof name === 'string'))
     s.study.off = new Uint8Array(data.deck.n)
@@ -284,6 +288,61 @@ export class Session {
       .sort((a, b) => a.p - b.p || a.tie - b.tie).slice(0, n).map(x => x.i)
     for (let j = out.length - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [out[j], out[k]] = [out[k], out[j]] }
     return out
+  }
+
+  inPile(i: number): boolean { return isIn(this.pile[this.data.id[i]]) }
+
+  /** What is in the flashcard pile, the last put in first. */
+  pileItems(): number[] {
+    const out: [number, number][] = []
+    for (const [name, p] of Object.entries(this.pile)) {
+      const i = isIn(p) ? this.data.at.get(name) : undefined
+      if (i !== undefined) out.push([i, p.t])
+    }
+    return out.sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([i]) => i)
+  }
+
+  /** Items are put in the flashcard pile, or taken out: by hand, or from a batch of suggestions, where what is left
+   * unchecked is taken out too, so that it is not suggested again for a while. What is in already stays as it is. */
+  async toPile(items: number[], on: boolean, now: number): Promise<void> {
+    const pile = { ...this.pile }
+    for (const i of items) {
+      const name = this.data.id[i], p = pile[name]
+      if (on && !isIn(p)) pile[name] = { t: now }
+      else if (!on) pile[name] = { t: -now, ...(p?.seen !== undefined && { seen: p.seen }) }
+    }
+    await this.writePile(pile)
+  }
+
+  /** A flashcard flipped: kept, to be seen again soon, or taken out as known. Returns how it stood before, to undo. */
+  async flipped(i: number, how: Flip, now: number): Promise<Place | undefined> {
+    const name = this.data.id[i], was = this.pile[name]
+    if (!isIn(was)) return was
+    await this.writePile({ ...this.pile, [name]: flip(was!, how, now) })
+    return was
+  }
+
+  /** An item's place in the pile put back as it was (flipped returned it): to undo what was done to it. */
+  async putBack(i: number, was: Place | undefined): Promise<void> {
+    const { [this.data.id[i]]: _, ...rest } = this.pile
+    await this.writePile(was ? { ...rest, [this.data.id[i]]: was } : rest)
+  }
+
+  /** The flashcards of a sitting, in the order they are flipped (core/pile.ts, order). What is hidden is left out. */
+  sitting(rnd: () => number = Math.random): number[] {
+    return order(this.pileItems().filter(i => !this.hidden(i)).map(i => ({ i, p: this.pile[this.data.id[i]] })), rnd)
+  }
+
+  /** A batch of suggestions for the pile (core/pile.ts, suggest): not what is in it, nor what was taken out or left
+   * unchecked lately. */
+  suggest(now: number, n?: number): Suggestion[] {
+    return suggest(this.study, i => free(this.pile[this.data.id[i]], now), now, n)
+  }
+
+  private async writePile(pile: Pile): Promise<void> {
+    this.pile = pile
+    this.changed()
+    await this.store.write([{ store: 'kv', key: 'pile', value: this.pile }])
   }
 
   /** For how many days progress has gone without a backup, if that is long enough to say so; else nothing. */

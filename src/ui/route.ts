@@ -1,4 +1,4 @@
-export const TABS = ['learn', 'browse', 'stats', 'settings', 'about'] as const
+export const TABS = ['learn', 'flashcards', 'browse', 'stats', 'settings', 'about'] as const
 export type Tab = typeof TABS[number]
 
 /** The tab and what follows it in the hash: `#browse/w/1` is the tab `browse` with the rest `w/1`. */

@@ -48,6 +48,7 @@ export function About({ s }: { s: Session }) {
         <li>After a right answer, say how well you knew it. Easy: you knew it. Medium: you knew it only from the choices, which is not recall, so its memory does not grow: it comes back after the same wait as last time, or within the day if it is new or still being learned. Hard: you guessed, and it counts as missed. Each button says when the item would come back.</li>
         <li>New and shaky items are asked by choice among four. Words you know are asked by typing their reading and meaning. Grammar patterns are asked by filling a blank in a real sentence, where they have enough of those.</li>
         <li>Kanji come just before the first word that needs them, and kanji you know are reviewed through the words they are in.</li>
+        <li>Flashcards are a pile of your own, apart from all of this: what you flip there is not a question, and changes nothing that Learn asks. Put items in from their cards, or from a batch of suggestions; take them out once you know them. What you take out, or leave out of a batch, is not suggested again for three months.</li>
       </ul>
 
       <h2>Your progress</h2>

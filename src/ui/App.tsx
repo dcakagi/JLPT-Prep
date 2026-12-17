@@ -9,6 +9,7 @@ import { Session } from '../store/session.ts'
 import aliases from '../../data/aliases.json'
 import { About } from './About.tsx'
 import { Browse } from './Browse.tsx'
+import { Flashcards } from './Flashcards.tsx'
 import { Check, Learn, Starred } from './Learn.tsx'
 import { TABS, route } from './route.ts'
 import { Settings } from './Settings.tsx'
@@ -29,6 +30,8 @@ function Ready({ s, tab, rest }: { s: Session; tab: typeof TABS[number]; rest: s
     if (starred) return <Starred key={rest} s={s} kind={!starred[1] || starred[1] === 'a' ? undefined : KEYS.indexOf(starred[1] as Key) as Kind} level={+(starred[2] ?? 0)} />
     return <Learn s={s} />
   }
+  // #flashcards: the pile; #flashcards/study: a sitting; #flashcards/suggest: a batch of suggestions
+  if (tab === 'flashcards') return <Flashcards key={rest} s={s} rest={rest} />
   if (tab === 'browse') return <Browse s={s} rest={rest} />
   if (tab === 'stats') return <Stats s={s} />
   return <Settings s={s} />

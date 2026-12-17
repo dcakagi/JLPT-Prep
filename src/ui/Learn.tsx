@@ -176,7 +176,8 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
   const allRight = !!result && result.meaning && (result.other || !two)
 
   // keys: 1 to 4 choose, 0 is "don't know", Enter goes on; once answered, S stars the item or takes its star off,
-  // and a right answer is graded by H (hard) and M (medium), or E or Enter (easy)
+  // F puts it in the flashcard pile or takes it out, and a right answer is graded by H (hard) and M (medium), or E
+  // or Enter (easy)
   const live = useRef({ pick, next, done, q, steps, at: picked.length, peek, allRight })
   live.current = { pick, next, done, q, steps, at: picked.length, peek, allRight }
   useEffect(() => {
@@ -190,6 +191,7 @@ export function Learn({ s, run, again }: { s: Session; run?: Run; again?: () => 
         if (on?.closest?.('textarea')) return
         if ((e.key === 'Enter' || (e.key === ' ' && !on?.closest?.('input'))) && !e.repeat && !on?.closest?.('button:not(.go), a, select')) { e.preventDefault(); next() }
         else if (e.key.toLowerCase() === 's' && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); void s.star([q.i], !s.starred(q.i), Date.now()) }
+        else if (e.key.toLowerCase() === 'f' && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); void s.toPile([q.i], !s.inPile(q.i), Date.now()) }
         else if (allRight && BY_KEY[e.key.toLowerCase()] && !e.repeat && !on?.closest?.('input, select')) { e.preventDefault(); next(BY_KEY[e.key.toLowerCase()]) }
         return
       }
