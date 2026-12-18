@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { fakeDeck, rng, type Fake } from './fake.ts'
-import { AWAY, BATCH, SURE, cleanPile, flip, free, isIn, later, order, suggest, type Place } from './pile.ts'
+import { AWAY, BATCH, MOST, SURE, cleanPile, flip, free, isIn, later, order, suggest, type Place } from './pile.ts'
 import { fit, pKnown, place } from './placement.ts'
-import { GRAMMAR, KINDS, next, type Sched } from './queue.ts'
+import { GRAMMAR, KANJI, KINDS, WORD, next, type Sched } from './queue.ts'
 import { DAY, MIN, meet, status, type Card } from './srs.ts'
 
 /** A learner who declared N2 for every kind, with nothing answered yet. */
@@ -15,50 +15,69 @@ const kinds = (st: Sched, list: number[]) => KINDS.map(k => list.filter(i => st.
 /** A card missed twice, and so hard in Learn, though known for now. */
 const missed = (t: number): Card => ({ m: { s: 5, t }, r: { s: 5, t }, n: 4, l: 2, k0: 0, g: 1 / 16, c: t })
 
-it('a batch is half what Learn would bring in next, a quarter what lies just below the level, a quarter what Learn finds hard', () => {
+it('of each kind as many as asked: half what Learn would bring in next, a quarter just below the level, a quarter what Learn finds hard', () => {
   const st = sched(), now = 30 * DAY
   // cards: some hard (missed twice, or being learned), and some known well, which are not suggested
   const edge = (k: number) => st.deck.first[k] + Math.round((st.deck.first[k + 1] - st.deck.first[k]) * 0.5)
   for (const k of KINDS) for (let j = 0; j < 6; j++) {
     st.cards[edge(k) + j] = j < 2 ? missed(now - DAY) : j < 4 ? meet(now - MIN, !!st.deck.two[edge(k) + j], false, false, 0.5, 1 / 16, 0.5) : meet(now - 5 * DAY, !!st.deck.two[edge(k) + j], true, true, 0.5, 1 / 16, 0.5)
   }
-  const batch = suggest(st, () => true, now)
-  expect(batch).toHaveLength(BATCH)
-  expect(new Set(batch.map(x => x.i)).size).toBe(BATCH)
-  const of = (why: string) => batch.filter(x => x.why === why).map(x => x.i)
-  const [fresh, near, hard] = [of('next'), of('near'), of('trouble')]
-  expect([fresh.length, near.length, hard.length]).toEqual([10, 5, 5])
-  // grouped: next first, then near, then trouble
-  expect(batch.map(x => x.why)).toEqual([...fresh.map(() => 'next'), ...near.map(() => 'near'), ...hard.map(() => 'trouble')])
-  for (const i of fresh) expect(!st.cards[i] && p(st, i) < 0.5).toBe(true)
-  for (const i of near) expect(!st.cards[i] && p(st, i) >= 0.5 && p(st, i) < SURE).toBe(true)
-  for (const i of hard) expect(st.cards[i]!.l >= 2 || status(st.cards[i]) === 'learning').toBe(true)
+  const batch = suggest(st, () => true, now, BATCH)
+  expect(BATCH).toEqual([5, 10, 5])
+  expect(batch).toHaveLength(20)
+  expect(new Set(batch.map(x => x.i)).size).toBe(20)
+  // kanji, then words, then grammar; of each, next, then near, then trouble
+  const kind = (i: number) => st.deck.kind[i]
+  expect(batch.map(x => kind(x.i))).toEqual([...Array(5).fill(KANJI), ...Array(10).fill(WORD), ...Array(5).fill(GRAMMAR)])
+  const rank = { next: 0, near: 1, trouble: 2 }
+  for (let j = 1; j < batch.length; j++) if (kind(batch[j].i) === kind(batch[j - 1].i)) expect(rank[batch[j].why]).toBeGreaterThanOrEqual(rank[batch[j - 1].why])
+  const of = (k: number) => (['next', 'near', 'trouble'] as const).map(why => batch.filter(x => kind(x.i) === k && x.why === why).length)
+  expect([of(KANJI), of(WORD), of(GRAMMAR)]).toEqual([[3, 1, 1], [5, 3, 2], [3, 1, 1]])
+  for (const { i, why } of batch) {
+    if (why === 'next') expect(!st.cards[i] && p(st, i) < 0.5).toBe(true)
+    if (why === 'near') expect(!st.cards[i] && p(st, i) >= 0.5 && p(st, i) < SURE).toBe(true)
+    if (why === 'trouble') expect(st.cards[i]!.l >= 2 || status(st.cards[i]) === 'learning').toBe(true)
+  }
   expect(batch.filter(x => x.missed).every(x => x.missed === 2)).toBe(true)
-  // each shared among the kinds by the mix, 1:4:2
-  expect(kinds(st, fresh)).toEqual([1, 6, 3])
-  expect(kinds(st, near)).toEqual([1, 3, 1])
   // what Learn would bring in next is what it would ask first, of a kind
   const words = sched({ on: [false, true, false] })
-  expect(suggest(words, () => true, 0)[0].i).toBe(next(words, 0)!.i)
+  expect(suggest(words, () => true, 0, [0, 1, 0])[0].i).toBe(next(words, 0)!.i)
+  // and what Learn studies, and its mix, change nothing here: the pile is the learner's own
+  const other = sched({ on: [false, false, true], mix: [0, 0, 1] })
+  expect(suggest(other, () => true, 0, [5, 10, 5]).map(x => x.i)).toEqual(suggest(sched(), () => true, 0, [5, 10, 5]).map(x => x.i))
 })
 
-it('what one source cannot fill comes from the others, and a kind not studied, or an item hidden, is not suggested', () => {
-  const st = sched({ on: [true, true, false] })
-  const batch = suggest(st, () => true, 0)
-  expect(batch).toHaveLength(BATCH)
-  expect(batch.filter(x => x.why === 'trouble')).toHaveLength(0)            // no cards: nothing hard in Learn
-  expect(batch.filter(x => x.why === 'next')).toHaveLength(15)
-  expect(kinds(st, batch.map(x => x.i))[GRAMMAR]).toBe(0)
+it('a kind is made up from its own sources, last from what Learn is sure of, and never from another kind', () => {
+  const st = sched()
+  // only kanji: nothing hard in Learn, so its share goes to what comes next
+  const kanji = suggest(st, () => true, 0, [20, 0, 0])
+  expect(kinds(st, kanji.map(x => x.i))).toEqual([20, 0, 0])
+  expect(['next', 'near', 'trouble'].map(why => kanji.filter(x => x.why === why).length)).toEqual([15, 5, 0])
+  expect(suggest(st, () => true, 0, [0, 0, 4]).map(x => x.why)).toEqual(['next', 'next', 'next', 'near'])
+  // grammar all but surely known: what Learn is surest of last, as near
+  const sure = sched()
+  sure.fits[GRAMMAR] = { mu: 9000, T: 100 }
+  const deep = suggest(sure, () => true, 0, [0, 0, 5])
+  expect(deep).toHaveLength(5)
+  expect(deep.every(x => x.why === 'near' && p(sure, x.i) >= SURE)).toBe(true)
+  const ps = deep.map(x => p(sure, x.i))
+  expect(ps).toEqual([...ps].sort((a, b) => a - b))
+  // a kind with only three left gives three, and the rest of the count is not made up with words
+  const few = new Set(Array.from({ length: 3 }, (_, j) => st.deck.first[GRAMMAR] + 100 + j))
+  const short = suggest(st, i => st.deck.kind[i] !== GRAMMAR || few.has(i), 0, [0, 2, 5])
+  expect(kinds(st, short.map(x => x.i))).toEqual([0, 2, 3])
+  // what is hidden, or may not be suggested, is passed over for the next best
+  const batch = suggest(st, () => true, 0, [5, 10, 5])
   st.off = new Uint8Array(st.deck.n)
   st.off[batch[0].i] = 1
-  expect(suggest(st, () => true, 0).map(x => x.i)).not.toContain(batch[0].i)
-  // and what may not be suggested is passed over for the next best
+  expect(suggest(st, () => true, 0, [5, 10, 5]).map(x => x.i)).not.toContain(batch[0].i)
   const left = new Set(batch.map(x => x.i))
-  const again = suggest(st, i => !left.has(i), 0)
-  expect(again).toHaveLength(BATCH)
+  const again = suggest(st, i => !left.has(i), 0, [5, 10, 5])
+  expect(again).toHaveLength(20)
   expect(again.some(x => left.has(x.i))).toBe(false)
-  // a small batch is shared the same way: 2, 1 and 1, and with nothing hard in Learn, its one to what comes next
-  expect(suggest(sched(), () => true, 0, 4).map(x => x.why)).toEqual(['next', 'next', 'next', 'near'])
+  // counts are whole numbers from 0 to MOST
+  expect(suggest(st, () => true, 0, [999, -3, 2.7]).length).toBe(MOST + 2)
+  expect(suggest(st, () => true, 0, [0, 0, 0])).toEqual([])
 })
 
 it('what is in the pile, or was taken out lately, is not suggested; what was taken out comes back after some months', () => {

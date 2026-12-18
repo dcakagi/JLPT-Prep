@@ -543,6 +543,22 @@ describe('the flashcard pile', () => {
     expect(learn()).toBe(before)
   })
 
+  it('is suggested to as many of each kind as last set, whatever Learn studies; the counts outlast a restart', async () => {
+    const store = memoryStore()
+    const { s, end } = await learner(store)
+    expect(s.settings.batch).toEqual([5, 10, 5])
+    await s.set({ batch: [8, 0, 0], on: [false, true, true] })
+    const batch = s.suggest(end)
+    expect(batch).toHaveLength(8)
+    expect(batch.every(x => data.deck.kind[x.i] === KANJI)).toBe(true)
+    expect(s.suggest(end, [0, 3, 1]).map(x => data.deck.kind[x.i])).toEqual([WORD, WORD, WORD, GRAMMAR])
+    const again = await Session.open(data, store, {}, end)
+    expect(again.settings.batch).toEqual([8, 0, 0])
+    // counts that cannot be read are the batch's own
+    await store.write([{ store: 'kv', key: 'settings', value: { ...again.settings, batch: [1, 'x', 2] } }])
+    expect((await Session.open(data, store, {}, end)).settings.batch).toEqual([5, 10, 5])
+  })
+
   it('travels in a backup; of two devices, the one that did something last is right', async () => {
     const phoneStore = memoryStore(), deskStore = memoryStore()
     const phone = await Session.open(data, phoneStore, {}, T0), desk = await Session.open(data, deskStore, {}, T0)

@@ -400,5 +400,15 @@ button.pile + button.star { margin-left: 0; }
 .proposals li > button { flex: 1; min-width: 0; }
 .proposals .off .what b { text-decoration: line-through; color: var(--muted); font-weight: 400; }
 .suggest h2 { margin-top: 1.2rem; }
+.suggest h2 + p { margin: -.2rem 0 .5rem; }
+.counts { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .6rem 0 .8rem; }
+.count { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.count input { width: 4.2rem; min-height: 2.5rem; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); font-variant-numeric: tabular-nums; text-align: right; }
+.count input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 30rem) {
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .count { flex-direction: column; align-items: stretch; gap: .2rem; font-size: .875rem; }
+  .count input { width: 100%; text-align: center; }
+}
 .suggest .after .button { margin-left: auto; }
 .suggest .after .button + .go { margin-left: 0; }
