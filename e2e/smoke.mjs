@@ -789,17 +789,20 @@ async function flashcards(page, tag, keys) {
   check(await fitsNow(), 'the pile fits the screen')
 
   // a batch of suggestions: three near the level left out as too easy, the rest put in
-  await page.getByRole('link', { name: 'Suggest 20 cards' }).click()
+  await page.getByRole('link', { name: 'Suggest cards' }).click()
   await page.getByRole('heading', { name: 'Suggested cards' }).waitFor()
   const rows = page.locator('.proposals li'), offered = await named(rows)
+  const counts = () => Promise.all(['Kanji', 'Words', 'Grammar'].map(k => page.getByLabel(k, { exact: true }).inputValue()))
+  check(JSON.stringify(await counts()) === '["5","10","5"]', 'to start with, 5 kanji, 10 words and 5 grammar patterns are asked for')
   check(offered.length === 20 && !offered.some(x => mine.includes(x)), 'twenty are suggested, none of them in the pile')
-  // grouped by where they come from; what Learn finds hard only once it has something to find hard
+  // grouped by kind, each row of its kind
   const groups = (await page.locator('.suggest h2').allInnerTexts()).map(h => h.toLowerCase())
-  check(JSON.stringify(groups) === JSON.stringify(['next to learn', 'near your level', 'hard for you in learn'].slice(0, groups.length)) && groups.length >= 2, `grouped by where they come from (${groups.join(', ')})`)
+  const ofKind = async (k, key) => (await named(page.locator('.suggest .kind', { has: page.locator('h2', { hasText: k }) }).locator('li'))).every(x => x.startsWith(key + ':'))
+  check(JSON.stringify(groups) === JSON.stringify(['kanji · 5', 'words · 10', 'grammar · 5']) && await ofKind('Kanji', 'k') && await ofKind('Words', 'w') && await ofKind('Grammar', 'g'), `grouped by kind (${groups.join(', ')})`)
   check(await rows.first().locator('.gloss').innerText() === '', 'each shows the item alone')
   await rows.first().locator('button').click()
   check((await rows.first().locator('.gloss').innerText()).length > 0, 'and its meaning at a tap')
-  const near = page.locator('.suggest > div', { has: page.locator('h2', { hasText: 'Near your level' }) }).locator('li')
+  const near = page.locator('.proposals li', { hasText: 'near your level' })
   const easy = []
   for (let j = 0; j < 3; j++) { easy.push(...await named(near.nth(j))); await near.nth(j).locator('input').uncheck() }
   check(/17 of 20 checked/.test(await page.locator('.after').innerText()), 'what is too easy is unchecked')
@@ -810,10 +813,18 @@ async function flashcards(page, tag, keys) {
   check(/17 cards put in your pile\. The 3 left out will not be suggested again for 3 months/.test(await page.locator('.verdict').innerText()), 'the rest are put in the pile')
   const all = await named(page.locator('.pilelist li'))
   check(all.length === 19 && easy.every(x => !all.includes(x)), `nineteen in all, not those left out (${all.length}; ${easy.filter(x => all.includes(x)).join(' ')})`)
-  await page.getByRole('link', { name: 'Suggest 20 cards' }).click()
+  await page.getByRole('link', { name: 'Suggest cards' }).click()
   await page.getByRole('heading', { name: 'Suggested cards' }).waitFor()
+  // kanji alone: 8 of them, and no words or grammar
+  await page.getByLabel('Words', { exact: true }).fill('0')
+  await page.getByLabel('Grammar', { exact: true }).fill('0')
+  await page.getByLabel('Kanji', { exact: true }).fill('8')
+  await page.locator('.suggest h2', { hasText: '8' }).waitFor()
   const again = await named(page.locator('.proposals li'))
-  check(again.length > 0 && !again.some(x => easy.includes(x) || all.includes(x)), `the next batch has none of the pile, nor what was left out (${again.filter(x => easy.includes(x) || all.includes(x)).join(' ')})`)
+  check(again.length === 8 && again.every(x => x.startsWith('k:')) && await page.locator('.suggest h2').count() === 1, `as many of each kind as asked for: 8 kanji alone (${again.length})`)
+  check(!again.some(x => easy.includes(x) || all.includes(x)), `none of the pile, nor what was left out (${again.filter(x => easy.includes(x) || all.includes(x)).join(' ')})`)
+  await shot(page, `${tag}-1-kanji`)
+  check(await fitsNow(), 'the counts fit the screen')
   await page.getByRole('link', { name: 'Cancel' }).click()
   await page.getByRole('heading', { name: 'Flashcards' }).waitFor()
 
@@ -864,6 +875,11 @@ async function flashcards(page, tag, keys) {
   await page.getByRole('heading', { name: 'Flashcards' }).waitFor()
   check((await piled()).length === 17, 'the pile has what was kept')
   await shot(page, `${tag}-5-pile`)
+  await page.getByRole('link', { name: 'Suggest cards' }).click()
+  await page.getByRole('heading', { name: 'Suggested cards' }).waitFor()
+  check(JSON.stringify(await counts()) === '["8","0","0"]', 'the counts last set are kept')
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await page.getByRole('heading', { name: 'Flashcards' }).waitFor()
   check(await learn() === before, 'and Learn is as it was: no question counted, no card moved')
 }
 

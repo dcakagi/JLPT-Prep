@@ -32,10 +32,11 @@ answer checking are adapted here (MIT).
   what the app asks otherwise, and travel in the backup file.
 - **Flashcards**: a pile of your own, kept apart from Learn. A card shows a kanji, word or pattern alone; flipped,
   it shows the whole card. Keep it in the pile, see it again a few cards on, or take it out once you know it. Put
-  any item in from its card (+ Flashcards, or the F key after an answer), or ask for a batch of 20 suggestions: half
-  what Learn would teach next, a quarter what lies just below your level, a quarter what Learn finds hard for you.
-  Uncheck what is too easy and put in the rest; what was left out or taken out is not suggested again for three
-  months. Nothing done with flashcards changes what Learn asks.
+  any item in from its card (+ Flashcards, or the F key after an answer), or ask for a batch of suggestions: as many
+  kanji, words and grammar patterns as you set (5, 10 and 5 to start, apart from what Learn studies). Of each kind,
+  half are what Learn would teach next, a quarter what lies just below your level, a quarter what Learn finds hard
+  for you. Uncheck what is too easy and put in the rest; what was left out or taken out is not suggested again for
+  three months. Nothing done with flashcards changes what Learn asks.
 - Works offline once opened, and installs to a phone's home screen. Progress is exported to and imported from one
   file (Settings), which is also how a phone and a computer are brought together.
 

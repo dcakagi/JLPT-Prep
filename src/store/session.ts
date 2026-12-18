@@ -1,6 +1,6 @@
 // One learner's progress: the cards, the level of each kind, what was set, and the count of each day. Kept in
 // memory while the app runs, and written after every answer.
-import { cleanPile, flip, free, isIn, order, suggest, type Flip, type Pile, type Place, type Suggestion } from '../core/pile.ts'
+import { BATCH, cleanPile, flip, free, isIn, MOST, order, suggest, type Counts, type Flip, type Pile, type Place, type Suggestion } from '../core/pile.ts'
 import { fit, MUS, pKnown, place, restart, TS, type Fit, type Placement } from '../core/placement.ts'
 import { due, KANJI, KINDS, knows, next, owed, standing, type Ask, type Kind, type Standing } from '../core/queue.ts'
 import { DAY, lapse, status, type Aspect, type Card, type Grade } from '../core/srs.ts'
@@ -13,7 +13,9 @@ import type { Put, Store } from './db.ts'
  * on: the kinds studied (kanji, words, grammar); mix: how often a new item of each kind leads.
  * pace: above 0 more new items against reviews, below 0 fewer (queue.ts).
  * every: at least one new item in this many questions, however many cards wait; 0 for no such floor.
- * typing: type the answers of words that are known, not choose them. */
+ * typing: type the answers of words that are known, not choose them.
+ * batch: how many kanji, words and grammar patterns a batch of flashcard suggestions has (core/pile.ts). Apart
+ * from what Learn studies. */
 export type Settings = {
   level?: number
   on: [boolean, boolean, boolean]
@@ -21,11 +23,14 @@ export type Settings = {
   pace: number
   every: number
   typing: boolean
+  batch: Counts
 }
 /** How likely a kanji never asked must be known, for sentences to leave its furigana out. */
 const READS = 0.8
 
-export const DEFAULTS: Settings = { on: [true, true, true], mix: [1, 4, 2], pace: 0, every: 10, typing: true }
+export const DEFAULTS: Settings = { on: [true, true, true], mix: [1, 4, 2], pace: 0, every: 10, typing: true, batch: BATCH }
+/** Counts as kept, or the batch's own where they cannot be read: three whole numbers from 0 to MOST. */
+const goodBatch = (b: unknown): b is Counts => Array.isArray(b) && b.length === 3 && b.every(n => Number.isInteger(n) && n >= 0 && n <= MOST)
 
 /** A day's count: questions, those all right, and new items among them. */
 export type Day = { n: number; ok: number; fresh: number }
@@ -90,6 +95,7 @@ export class Session {
   static async open(data: Data, store: Store, aliases: Record<string, string | null> = {}, now = Date.now()): Promise<Session> {
     const [cards, kv] = await Promise.all([store.all<Card>('cards'), store.all<unknown>('kv')])
     const settings = { ...DEFAULTS, ...(kv.get('settings') as Partial<Settings> | undefined) }
+    if (!goodBatch(settings.batch)) settings.batch = BATCH
     const meta = (kv.get('meta') as Meta | undefined) ?? { seed: (Math.random() * 2 ** 32) >>> 0, created: now, sinceNew: 0 }
     const days = (kv.get('days') as Record<string, Day> | undefined) ?? {}
     const places = KINDS.map(k => {
@@ -333,10 +339,10 @@ export class Session {
     return order(this.pileItems().filter(i => !this.hidden(i)).map(i => ({ i, p: this.pile[this.data.id[i]] })), rnd)
   }
 
-  /** A batch of suggestions for the pile (core/pile.ts, suggest): not what is in it, nor what was taken out or left
-   * unchecked lately. */
-  suggest(now: number, n?: number): Suggestion[] {
-    return suggest(this.study, i => free(this.pile[this.data.id[i]], now), now, n)
+  /** A batch of suggestions for the pile (core/pile.ts, suggest), of as many of each kind as `counts` says (by
+   * default as the learner last set): not what is in it, nor what was taken out or left unchecked lately. */
+  suggest(now: number, counts: readonly number[] = this.settings.batch): Suggestion[] {
+    return suggest(this.study, i => free(this.pile[this.data.id[i]], now), now, counts)
   }
 
   private async writePile(pile: Pile): Promise<void> {

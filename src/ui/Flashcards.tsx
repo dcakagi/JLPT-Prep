@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { AWAY, BATCH, SOON, type Flip, type Place, type Suggestion, type Why } from '../core/pile.ts'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AWAY, MOST, SOON, type Counts, type Flip, type Place, type Why } from '../core/pile.ts'
 import { GRAMMAR, KANJI, KINDS, WORD, type Kind } from '../core/queue.ts'
 import { DAY } from '../core/srs.ts'
 import { shown } from '../data/deck.ts'
 import type { Session } from '../store/session.ts'
 import { Answer } from './Answer.tsx'
 import { CardView } from './CardView.tsx'
-import { KIND_NAME, levelName, POS_CLASS } from './text.ts'
+import { KIND_NAME, KINDS_NAME, levelName, POS_CLASS } from './text.ts'
 import { useSession } from './useSession.ts'
 
 /** Below this many cards the pile is running low, and suggestions are what is offered first. */
@@ -47,7 +47,7 @@ function PileList({ s }: { s: Session }) {
       </p>
       <div className="buttons">
         {ready > 0 && <a className="button go" href="#flashcards/study">Start</a>}
-        <a className={`button ${low ? 'go' : ''}`} href="#flashcards/suggest">Suggest {BATCH} cards</a>
+        <a className={`button ${low ? 'go' : ''}`} href="#flashcards/suggest">Suggest cards</a>
       </div>
       {low && items.length > 0 && <p className="muted small">Your pile is running low: a batch of suggestions brings in what Learn would teach next, what lies near your level, and what Learn finds hard for you.</p>}
       {items.length > ready && <p className="muted small">{cards(items.length - ready)} {items.length - ready === 1 ? 'is' : 'are'} of items you hid, and {items.length - ready === 1 ? 'is' : 'are'} not shown.</p>}
@@ -159,7 +159,7 @@ function Pass({ s, again }: { s: Session; again: () => void }) {
         {left === 0 && <p className="muted">Your pile is empty. Take a batch of suggestions, or put items in from their cards (+ Flashcards).</p>}
         <div className="buttons">
           {left > 0 && <button className="go" autoFocus onClick={again}>Go again</button>}
-          <a className={`button ${left ? '' : 'go'}`} href="#flashcards/suggest">Suggest {BATCH} cards</a>
+          <a className={`button ${left ? '' : 'go'}`} href="#flashcards/suggest">Suggest cards</a>
           <a className="button" href="#flashcards">Back to the pile</a>
         </div>
         {nudge}
@@ -202,22 +202,45 @@ function Pass({ s, again }: { s: Session; again: () => void }) {
   )
 }
 
-/** Where suggestions come from, as headings. */
-const FROM: Record<Why, string> = { next: 'Next to learn', near: 'Near your level', trouble: 'Hard for you in Learn' }
+/** Where a suggestion comes from, as said beside it. */
+const FROM: Record<Why, string> = { next: 'next to learn', near: 'near your level', trouble: 'being learned' }
 const months = Math.round(AWAY / DAY / 30)
 
-/** A batch of suggestions (core/pile.ts, suggest), all checked: what is too easy is unchecked, then the rest put in
- * the pile. Each shows the item alone, its meaning a tap away, so that it is judged before the answer is seen. What
- * is left unchecked is not suggested again for some months. */
+/** How many of a kind a batch has: typed, or stepped by the arrows. What is typed counts once it is a whole number;
+ * more than MOST is MOST. */
+function Count({ kind, value, set }: { kind: Kind; value: number; set: (n: number) => void }) {
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => setDraft(String(value)), [value])
+  return (
+    <label className="count">
+      <span>{KINDS_NAME[kind]}</span>
+      <input type="number" inputMode="numeric" min={0} max={MOST} step={1} value={draft}
+        onChange={e => {
+          setDraft(e.target.value)
+          const n = Number(e.target.value)
+          if (e.target.value.trim() !== '' && Number.isInteger(n) && n >= 0) set(Math.min(MOST, n))
+        }}
+        onBlur={() => setDraft(String(value))} />
+    </label>
+  )
+}
+
+/** A batch of suggestions (core/pile.ts, suggest): as many kanji, words and grammar patterns as the learner sets
+ * here, kept as their own setting, apart from Learn's. All are checked: what is too easy is unchecked, then the rest
+ * put in the pile. Each shows the item alone, its meaning a tap away, so that it is judged before the answer is
+ * seen. What is left unchecked is not suggested again for some months. A count changed draws the batch again;
+ * what was unchecked stays so. */
 function Suggest({ s }: { s: Session }) {
   useSession(s)
-  const d = s.data
-  const [list] = useState<Suggestion[]>(() => s.suggest(Date.now()))
+  const d = s.data, counts = s.settings.batch
+  const [at] = useState(() => Date.now())
+  const list = useMemo(() => s.suggest(at, counts), [s, at, counts])
   const [left, setLeft] = useState<number[]>([])          // unchecked
   const [open, setOpen] = useState<number[]>([])          // their meanings shown
   const [failed, setFailed] = useState<string>()
   const [busy, setBusy] = useState(false)
   const yes = list.filter(x => !left.includes(x.i)).map(x => x.i), no = list.filter(x => left.includes(x.i)).map(x => x.i)
+  const setCount = (k: Kind, n: number) => { const batch = [...counts] as Counts; batch[k] = n; void s.set({ batch }) }
   const add = async () => {
     setBusy(true)
     try {
@@ -229,24 +252,25 @@ function Suggest({ s }: { s: Session }) {
     } catch (e) { setFailed(String(e)); setBusy(false) }
   }
 
-  if (!list.length) return (
-    <section className="panel idle flash">
-      <h1>Nothing to suggest</h1>
-      <p className="muted">What would be suggested is in your pile already, or was left out in the last {months} months.</p>
-      <a className="button" href="#flashcards">Back to the pile</a>
-    </section>
-  )
-
   return (
     <section className="panel flash suggest">
       <h1>Suggested cards</h1>
-      <p className="muted small">Uncheck what is too easy: it will not be suggested again for {months} months. Tap an item to see what it means.</p>
-      {(['next', 'near', 'trouble'] as const).map(why => {
-        const some = list.filter(x => x.why === why)
-        return some.length > 0 && <div key={why}>
-          <h2>{FROM[why]}</h2>
+      <div className="counts" role="group" aria-label="How many of each kind to suggest">
+        {KINDS.map(k => <Count key={k} kind={k} value={counts[k]} set={n => setCount(k, n)} />)}
+      </div>
+      <p className="muted small">
+        Of each kind, about half are what Learn would teach you next, a quarter what lies just below your level, and a
+        quarter what Learn finds hard for you. Uncheck what is too easy: it will not be suggested again for {months} months.
+        Tap an item to see what it means.
+      </p>
+      {counts.every(n => !n) && <p className="muted">Set how many of each kind to suggest.</p>}
+      {KINDS.map(k => {
+        const some = list.filter(x => d.deck.kind[x.i] === k)
+        return counts[k] > 0 && <div key={k} className="kind">
+          <h2>{KINDS_NAME[k]} · {some.length}</h2>
+          {some.length < counts[k] && <p className="muted small">{some.length ? `Only ${some.length}` : 'None'} to suggest: the rest are in your pile, or were left out in the last {months} months.</p>}
           <ul className="rows list proposals">
-            {some.map(({ i, missed }) => {
+            {some.map(({ i, why, missed }) => {
               const me = shown(d, i), on = !left.includes(i), seen = open.includes(i)
               return <li key={i} className={on ? undefined : 'off'} data-item={d.id[i]}>
                 <input type="checkbox" checked={on} aria-label={`Put ${me.form} in the pile`}
@@ -255,8 +279,7 @@ function Suggest({ s }: { s: Session }) {
                   <span className={`what ${me.kind === GRAMMAR ? 'pattern' : ''}`} lang="ja"><b>{me.form}</b>{seen && me.kind === WORD && me.readings[0] ? <span className="muted"> {me.readings[0]}</span> : null}</span>
                   <span className="muted gloss">{seen ? me.gloss : ''}</span>
                   <span className="marks">
-                    {why === 'trouble' && <span className="muted kind">{missed ? `missed ${missed} times` : 'being learned'}</span>}
-                    <span className="muted kind">{KIND_NAME[me.kind].toLowerCase()}</span>
+                    <span className="muted kind why">{missed ? `missed ${missed} times` : FROM[why]}</span>
                     <span className={`badge n${me.level}`}>{levelName(me.level)}</span>
                   </span>
                 </button>
@@ -269,7 +292,7 @@ function Suggest({ s }: { s: Session }) {
       <div className="after">
         <div className="says"><p className="muted small">{yes.length} of {list.length} checked</p></div>
         <a className="button" href="#flashcards">Cancel</a>
-        <button className="go" disabled={busy} onClick={() => void add()}>{yes.length ? `Put ${cards(yes.length)} in the pile` : 'Leave them all out'}</button>
+        <button className="go" disabled={busy || !list.length} onClick={() => void add()}>{yes.length ? `Put ${cards(yes.length)} in the pile` : list.length ? 'Leave them all out' : 'Nothing to put in'}</button>
       </div>
     </section>
   )

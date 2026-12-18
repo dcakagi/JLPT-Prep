@@ -62,10 +62,14 @@ export function order(items: { i: number; p: Place }[], rnd: () => number): numb
 export type Why = 'next' | 'near' | 'trouble'
 export type Suggestion = { i: number; why: Why; missed?: number }
 
-export const BATCH = 20
-/** How a batch is shared among where suggestions come from: half, a quarter, a quarter. */
+/** How many of each kind a batch has, kanji, words and grammar: what it starts at, until the learner sets their
+ * own, and the most of one kind. */
+export type Counts = [number, number, number]
+export const BATCH: Counts = [5, 10, 5]
+export const MOST = 50
+/** How each kind's count is shared among where suggestions come from: half, a quarter, a quarter. */
 export const SHARES: [Why, number][] = [['next', 0.5], ['near', 0.25], ['trouble', 0.25]]
-/** What Learn is this sure is known is not suggested as near the level: it is surely known. */
+/** What Learn is this sure is known is suggested as near the level only to make up a count nothing else can. */
 export const SURE = 0.9
 
 /** Whole numbers adding up to the sum of `parts`, each as near its part as can be (largest remainders). */
@@ -76,57 +80,49 @@ function apportion(parts: number[]): number[] {
   return out
 }
 
-/** Up to `want` items from one list per kind, best first, shared among the kinds by the mix; what a kind cannot
- * fill goes to the others. `at` is how far each list has been taken from, and moves on. */
-function share(lists: number[][], at: number[], want: number, mix: readonly number[]): number[] {
-  const out: number[] = []
-  while (out.length < want) {
-    const open: number[] = KINDS.filter(k => at[k] < lists[k].length)
-    if (!open.length) break
-    const total = open.reduce((a, k) => a + mix[k], 0)
-    const quota = apportion(open.map(k => (want - out.length) * (total > 0 ? mix[k] / total : 1 / open.length)))
-    let got = 0
-    open.forEach((k, j) => { for (let q = 0; q < quota[j] && at[k] < lists[k].length; q++, got++) out.push(lists[k][at[k]++]) })
-    if (!got) break
-  }
-  return out
-}
-
-/** A batch of suggestions for the pile: half what Learn would bring in next, a quarter what lies just below the
- * level, a quarter what Learn finds hard; each shared among the kinds studied by the learner's mix, and what one
- * cannot fill taken from the others. `may` says whether an item may be suggested at all (see free); what is hidden,
- * or of a kind not studied, is not. Grouped by where each comes from, the best of each first.
+/** A batch of suggestions for the pile: of each kind as many as `counts` says, kanji, words and grammar. Of a kind,
+ * half what Learn would bring in next, a quarter what lies just below the level, a quarter what Learn finds hard;
+ * what one of these cannot fill comes from the others of the same kind, and last from what Learn is sure is known,
+ * the least sure first. A kind is never made up with another: the learner asked for so many of each. Fewer come
+ * only where a kind has no more to give.
  *
- * Next and near are ranked as Learn ranks new items (queue.ts, lnNew: how useful, by the chance it is not known);
- * trouble by how much of it is remembered now, the least first. */
-export function suggest(st: Sched, may: (i: number) => boolean, now: number, n = BATCH): Suggestion[] {
-  const { deck, cards, fits, on, off, mix } = st
-  const lists = SHARES.map(() => KINDS.map((): number[] => []))
+ * `may` says whether an item may be suggested at all (see free); what is hidden is not. Kinds are not as Learn
+ * studies them: the pile is the learner's own. In the order kanji, words, grammar; of each, by where it comes from,
+ * the best first: next and near ranked as Learn ranks new items (queue.ts, lnNew: how useful, by the chance it is
+ * not known), trouble by how much of it is remembered now, the least first. */
+export function suggest(st: Sched, may: (i: number) => boolean, now: number, counts: readonly number[] = BATCH): Suggestion[] {
+  const { deck, cards, fits, off } = st
+  const want = KINDS.map(k => Math.max(0, Math.min(MOST, Math.floor(counts[k] || 0))))
+  // of each kind: next, near, trouble, and what Learn is sure of
+  const lists = KINDS.map(() => [[], [], [], []] as number[][])
   const weight = new Float64Array(deck.n)
   for (let i = 0; i < deck.n; i++) {
     const k = deck.kind[i] as Kind, c = cards[i]
-    if (!on[k] || off?.[i] || !may(i)) continue
+    if (!want[k] || off?.[i] || !may(i)) continue
     if (c) {
-      if (c.l >= 2 || status(c) === 'learning') { lists[2][k].push(i); weight[i] = -held(c, now) }
+      if (c.l >= 2 || status(c) === 'learning') { lists[k][2].push(i); weight[i] = -held(c, now) }
       continue
     }
     const p = pKnown(deck.x[i], fits[k])
-    if (p >= SURE) continue
-    lists[p < 0.5 ? 0 : 1][k].push(i)
-    weight[i] = lnNew(deck.use[i], 1 - p)
+    lists[k][p < 0.5 ? 0 : p < SURE ? 1 : 3].push(i)
+    weight[i] = p < SURE ? lnNew(deck.use[i], 1 - p) : -p
   }
-  for (const source of lists) for (const list of source) list.sort((a, b) => weight[b] - weight[a] || a - b)
-  const at = SHARES.map(() => [0, 0, 0])
-  const quota = apportion(SHARES.map(([, part]) => n * part))
-  const picked = SHARES.map((_, j) => share(lists[j], at[j], quota[j], mix))
-  // what one source could not fill, from the others in turn
-  for (let j = 0, short = n - picked.flat().length; j < SHARES.length && short > 0; j++) {
-    const more = share(lists[j], at[j], short, mix)
-    picked[j].push(...more)
-    short -= more.length
+  const out: Suggestion[] = []
+  for (const k of KINDS) {
+    const own = lists[k], at = [0, 0, 0, 0]
+    for (const list of own) list.sort((a, b) => weight[b] - weight[a] || a - b)
+    const take = (j: number, n: number) => { const got = own[j].slice(at[j], at[j] + n); at[j] += got.length; return got }
+    const picked = apportion(SHARES.map(([, part]) => want[k] * part)).map((n, j) => take(j, n))
+    // what one source could not fill, from the others in turn, and last from what is surely known, as near
+    for (let j = 0, short = want[k] - picked.flat().length; j < 4 && short > 0; j++) {
+      const more = take(j, short)
+      picked[j === 3 ? 1 : j].push(...more)
+      short -= more.length
+    }
+    out.push(...picked.flatMap((list, j) => list.map((i): Suggestion => {
+      const why = SHARES[j][0], c = cards[i]
+      return why === 'trouble' && c && c.l >= 2 ? { i, why, missed: c.l } : { i, why }
+    })))
   }
-  return picked.flatMap((list, j) => list.map((i): Suggestion => {
-    const why = SHARES[j][0], c = cards[i]
-    return why === 'trouble' && c && c.l >= 2 ? { i, why, missed: c.l } : { i, why }
-  }))
+  return out
 }
